@@ -72,11 +72,18 @@ function renderMarkdown(markdown) {
   return html.join('\n');
 }
 
-const documents = [
+const allDocuments = [
   ['main-report.md', 'HW04 Automation Testing Report'],
   ['ai-audit.md', 'AI Audit Report'],
   ['ai-critique.md', 'AI Critique'],
 ];
+const requestedSources = process.argv.slice(2);
+const documents = requestedSources.length
+  ? allDocuments.filter(([source]) => requestedSources.includes(source))
+  : allDocuments;
+if (requestedSources.length && documents.length !== requestedSources.length) {
+  throw new Error(`Unknown document source: ${requestedSources.join(', ')}`);
+}
 const systemBrowsers = [
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',

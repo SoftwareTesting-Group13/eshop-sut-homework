@@ -1,37 +1,54 @@
-# HW04 Automation Testing Report - FR-04, FR-09, FR-15
+# HW04 Automation Testing Report
 
-**Student ID:** 23120102 (inferred from the existing HW03 submission folder; verify)  
-**SUT:** EShop web frontends  
-**Framework:** Playwright  
-**Browsers:** Chromium, Firefox, WebKit
+**Student:** Nguyễn Ngọc Minh Tuấn (`23120102`)  
+**System under test:** EShop web application  
+**Automation framework:** Playwright  
+**Browsers:** Chromium, Firefox, WebKit  
+**Selected features:** FR-04 Profile, FR-09 Coupons, FR-15 Product CRUD
 
-## Scope and method
+## Executive summary
 
-The three selected features are FR-04 personal profile management, FR-09 discount coupons, and FR-15 admin product CRUD. They cover Pools A, B, and C respectively, as required by HW04. Test inputs are separated into JSON files. The suite uses multiple assertion patterns: visible state and text, form values and disabled/focused state, and observed request behavior.
+This suite automates 38 test cases across three web features. Each feature runs on Chromium, Firefox, and WebKit, producing nine HTML reports and 114 browser executions. The final run produced **78 passes and 36 failures**. Four frontend behavior candidates were recorded as GitHub Issues (#124–#127); the tests use intercepted API responses, so they do not establish backend behavior or persistence.
 
-Each feature has at least 12 data rows. `run-matrix.js` executed each feature independently in each browser and created nine Playwright HTML reports. Reports include a `Run by: 23120102` test annotation and an ISO timestamp. The final matrix was regenerated on 2026-11-17 after the test-script refinements; machine-readable per-run results are in `matrix-results.json`.
+## Scope and test design
+
+The features represent Pools A, B, and C as required by the assignment. Test inputs are stored separately in JSON files. Assertions cover visible content and state, form values, disabled/focused controls, arithmetic, and outgoing request payloads.
 
 | Feature | Cases | Chromium | Firefox | WebKit |
 |---|---:|---|---|---|
-| FR-04 Profile | 13 | 7 pass / 6 fail | 7 pass / 6 fail | 7 pass / 6 fail |
-| FR-09 Coupons | 12 | 12 pass / 0 fail | 12 pass / 0 fail | 12 pass / 0 fail |
-| FR-15 Product CRUD | 13 | 7 pass / 6 fail | 7 pass / 6 fail | 7 pass / 6 fail |
-| Total | 38 | 26 pass / 12 fail | 26 pass / 12 fail | 26 pass / 12 fail |
+| FR-04 Profile | 13 | 7 passed / 6 failed | 7 passed / 6 failed | 7 passed / 6 failed |
+| FR-09 Coupons | 12 | 12 passed / 0 failed | 12 passed / 0 failed | 12 passed / 0 failed |
+| FR-15 Product CRUD | 13 | 7 passed / 6 failed | 7 passed / 6 failed | 7 passed / 6 failed |
+| **Total** | **38** | **26 passed / 12 failed** | **26 passed / 12 failed** | **26 passed / 12 failed** |
 
-**Overall:** 114 browser executions, 78 passed and 36 failed.
+**Overall:** 114 executions, 78 passed, 36 failed. Each report records `Run by: 23120102` and an ISO timestamp. The machine-readable summary is `matrix-results.json`; the nine reports are in `reports/`.
 
-These reports correspond to the final committed spec revision. The local video file is 9 minutes 20 seconds at 1280×720 and contains both video and audio streams. The student must review its narration and visible scenes before uploading. Unlisted YouTube URL: **[ADD VIDEO URL]**.
+## Results and review findings
 
-## Test isolation and limits
+- **FR-04:** Across all three browsers, the form rejected valid phone examples beginning with `0` and submitted an invalid 10-digit number beginning with `1`.
+- **FR-09:** All 36 browser executions passed against controlled API responses. These results cover frontend interaction and display behavior only.
+- **FR-15:** The frontend submitted a 256-character name, zero/negative/empty prices, and a request when the category list was empty. The edit-isolation assertion also failed in all three browsers.
 
-The current suite intercepts API responses to make frontend flows deterministic and avoid changing the shared SQLite database. This provides frontend form, feedback, navigation, and request-payload coverage. It does not validate live persistence, server-side coupon eligibility, token enforcement, or database constraints. The assignment's browser-automation requirement does not make a real-database run mandatory; the report limits its conclusions to the mocked frontend behavior. The 36 FR-09 passes do not confirm server-side coupon rules.
+During review, the generated tests were refined to use exact coupon amount matching, reject an empty phone value, model the empty-category state directly, and use a value that can be entered in an HTML number field. The edit-isolation check was strengthened to assert that the edited product changes while the other product remains unchanged.
 
-## Review findings
+The four GitHub Issues below report frontend/mock-test candidates. They are not independent confirmation of backend defects; the test suite intercepts the API routes.
 
-FR-04 failures were consistent across all three browsers: the form accepts a 10-digit number beginning with `1` and rejects valid examples beginning with `0`. FR-15 failures show the form submits a 256-character name, zero/negative/empty prices, and submits with no categories. In the final run, the edit-isolation assertion failed in all three browsers. These failures were observed with intercepted API responses; confirm candidates against the real SUT before filing public issues.
+| GitHub issue | Observation | Repository evidence |
+|---|---|---|
+| [#124 FR-04 phone validation](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/124) | Valid and invalid phone formats appear inconsistently accepted | [Issue-page image](bugs/evidence/github-issue-124-fr04-phone-validation.png) |
+| [#125 FR-15 name length](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/125) | A 256-character product name appears to be submitted | [Issue-page image](bugs/evidence/github-issue-125-fr15-name-length.png) |
+| [#126 FR-15 price validation](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/126) | Zero, negative, and empty prices appear to reach the request | [Issue-page image](bugs/evidence/github-issue-126-fr15-price-validation.png) |
+| [#127 FR-15 required category](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/127) | Submission appears possible with an empty category list | [Issue-page image](bugs/evidence/github-issue-127-fr15-category-required.png) |
 
-The AI-generated tests were reviewed and corrected for an ambiguous coupon amount locator, an incorrect expectation for an empty phone, an unrealistic category-selection action, and an alphabetic value that cannot be typed into a numeric HTML input. The first matrix reported 70 passes and 44 failures; the final matrix reports 78 passes and 36 failures. The updated FR-15 edit-isolation assertion fails in all three browsers; verify the underlying behavior before calling it a confirmed product defect.
+## AI-assisted work and appendices
 
-## Remaining submission evidence
+AI was used to interpret the requirements, draft the Playwright tests and data, and review the generated assertions. Human review corrected the issues described above. The AI interaction record is in `ai-audit.md`; the critique of AI-generated work is in `ai-critique.md`. Their PDF versions are in `output/pdf/`.
 
-The student must upload the recorded demo as an unlisted YouTube video, insert its URL, confirm the repository is public and push the local commits, and attach the Git commit log. Create GitHub Issues with screenshots only for defects confirmed against the real SUT; current failures were observed with mocked API responses and remain candidates. Do not present the mocked reports as backend verification.
+The test suite intercepts API responses for repeatability and to avoid modifying the shared SQLite database. It verifies frontend behavior and requests, but does not verify live persistence, server-side coupon eligibility, token enforcement, or database constraints. The assignment's browser-automation task does not require a real-database run; claims in this report are limited to the tested frontend behavior.
+
+## Demo, repository, and commit history
+
+- **Unlisted demo video:** [https://youtu.be/GV_AVXcWjWs](https://youtu.be/GV_AVXcWjWs)
+- **GitHub submission branch:** [hw04/23120102](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/tree/hw04/23120102)
+- **Test-script commit log:** `git-commit-log.txt` lists eight commits that change `.spec.js` files.
+- **Self-assessment:** 90/100, as detailed in the README.

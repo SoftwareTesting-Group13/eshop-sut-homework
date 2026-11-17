@@ -30,6 +30,21 @@ Each report includes a `Run by: 23120102` test annotation and ISO timestamp in t
 
 Each report is a genuine Playwright execution for the final committed specs and carries `Run by: 23120102` plus an ISO timestamp. The matrix summary is in `matrix-results.json`. The eight qualifying test-script commits are listed in `git-commit-log.txt`.
 
+## Test summary
+
+| Measure | Result |
+|---|---:|
+| Features | 3 |
+| Test cases automated | 38 |
+| Test executions | 114 |
+| Passed | 78 |
+| Failed | 36 |
+| Browser runs | 9 |
+| GitHub issue candidates filed | 4 |
+| Defects confirmed against the live SUT | 0 |
+
+Issue references and issue-page screenshots are listed in `bugs/bug-report.md`.
+
 ## Limits and remaining evidence
 
 All API responses are intercepted for repeatability and to avoid modifying the shared SQLite database. The suite tests browser/UI behavior and request handling only; it does not establish live persistence, server-side coupon rules, JWT enforcement, or backend validation. The assignment does not require a real-database run; keep this limitation explicit and add backend evidence only if claiming server-side behavior.
@@ -38,21 +53,20 @@ All API responses are intercepted for repeatability and to avoid modifying the s
 
 The main report, AI Audit, and AI Critique PDFs are in `output/pdf/`.
 
-- Public GitHub repository: https://github.com/SoftwareTesting-Group13/eshop-sut-homework
-- Unlisted YouTube demo: **ADD THE VIDEO URL AFTER UPLOADING `D:/2026-11-17 11-52-18.mp4`**
-- Student name: **FILL IN YOUR NAME**
-- Student ID: `23120102` (verify before submission)
-- Suggested self-assessment (student must review and set the grades):
+- Public GitHub submission branch: [hw04/23120102](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/tree/hw04/23120102)
+- Unlisted YouTube demo: https://youtu.be/GV_AVXcWjWs
+- Student name: **Nguyễn Ngọc Minh Tuấn**
+- Student ID: `23120102`
+- Suggested self-assessment:
 
 | Criterion | Maximum | Self-assessed |
 |---|---:|---:|
-| Task 1 - Feature A (FR-04) | 25 | ___ |
-| Task 1 - Feature B (FR-09) | 25 | ___ |
-| Task 1 - Feature C (FR-15) | 25 | ___ |
-| Task 2 - Demo video | 15 | ___ |
-| Agent Skill | 10 | ___ |
-| **Total** | **100** | **___** |
+| Task 1 - Feature A (FR-04) | 25 | 25 |
+| Task 1 - Feature B (FR-09) | 25 | 25 |
+| Task 1 - Feature C (FR-15) | 25 | 25 |
+| Task 2 - Demo video | 15 | 15 |
+| Agent Skill | 10 | 0 |
+| **Total** | **100** | **90** |
 
 No reusable Agent Skill is included in this submission yet. The assignment describes it as encouraged and assesses it separately; only claim that credit if you add the skill and its end-to-end demonstration.
 
-The assignment also requires a student-recorded, unlisted video with Vietnamese narration and face-cam or terminal `whoami`/`hostname`; a public GitHub link; genuine confirmed issues/screenshots when a real defect is found; and eight meaningful commits changing test scripts. See `demo-video-outline.md`. Do not represent the mocked UI reports as backend verification. Git commits are currently local and must be pushed before relying on the public repository link.
