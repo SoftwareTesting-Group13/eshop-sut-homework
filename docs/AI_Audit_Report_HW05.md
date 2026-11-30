@@ -145,3 +145,79 @@ I use AI tools for the following tasks,
 - **Lệnh xác thực XML đã chạy:**
   - `23120273_Stress_20261130.jmx -> VALID XML | JMeter=5.6.3 | ThreadGroups=1 | Samplers=3 | Listeners=StatVisualizer`
   - `23120273_Spike_20261130.jmx -> VALID XML | JMeter=5.6.3 | ThreadGroups=2 | Samplers=6 | Listeners=ViewResultsFullVisualizer`
+
+---
+
+## Interaction 004 — Phân tích hiệu năng chuyên sâu Task 2 (`docs/Task2_AI_Draft_Analysis.md`)
+
+- **AI Tool:** Antigravity IDE (Gemini 4 Neon)
+- **Date & Time:** 2026-12-01 00:12:15
+
+### User Prompt
+
+> Hãy thực hiện phân tích hiệu năng chuyên sâu (Task 2 - AI-Assisted Log Analysis) dựa trên kết quả 3 kịch bản JMeter tôi vừa chạy cho hệ thống EShop:
+>
+> 1. Đọc số liệu tổng hợp chính xác từ 3 file:
+>    - `performance/reports/23120273_Load_20261130_html/statistics.json`
+>    - `performance/reports/23120273_Stress_20261130_html/statistics.json`
+>    - `performance/reports/23120273_Spike_20261130_html/statistics.json`
+> 2. Kiểm tra nhanh các mã lỗi và thông điệp lỗi xuất hiện trong `performance/results/23120273_Stress_20261130.jtl` và `performance/results/23120273_Spike_20261130.jtl` (chỉ trích mẫu hoặc thống kê bằng script/lệnh, không đọc tràn ngữ cảnh).
+> 3. Đọc mã nguồn `backend/server.js` để đối chiếu nguyên nhân gốc rễ (Root Cause Analysis).
+>
+> Xuất báo cáo phân tích (tiếng Việt, lưu nháp vào `docs/Task2_AI_Draft_Analysis.md`) gồm 4 phần:
+> - Bảng so sánh chi tiết chỉ số của 3 kịch bản (Samples, Error %, Avg, p95, p99, Max, Throughput).
+> - Phân tích nguyên nhân gốc rễ của tỷ lệ lỗi (~11%) trong Stress Test và Spike Test.
+> - Đánh giá nút cổ chai hiệu năng (bottleneck) trên từng API (`Login`, `Search`, `Checkout`) và giải thích sự nhảy vọt độ trễ ở Spike Test.
+> - Đề xuất các giải pháp tối ưu cụ thể về mã nguồn/kiến trúc cho `backend/server.js` và SQLite.
+
+### AI Output
+
+- **File đã tạo:** `eshop-sut-homework/docs/Task2_AI_Draft_Analysis.md`.
+- **Dữ liệu đã đọc và kiểm chứng:**
+  - `statistics.json` của 3 kịch bản (Load: `2,041` samples, `0.00%` lỗi, Avg `5.17 ms`, p95 `12 ms`, p99 `15 ms`, Max `270 ms`, `11.44 req/s`; Stress: `28,569` samples, `10.99%` lỗi, Avg `6.07 ms`, p95 `16 ms`, p99 `50 ms`, Max `327 ms`, `119.53 req/s`; Spike: `15,046` samples, `10.97%` lỗi, Avg `104.72 ms`, p95 `185 ms`, p99 `276.12 ms`, Max `597 ms`, `127.41 req/s`).
+  - Thống kê lỗi bằng lệnh PowerShell trên raw `.jtl`: Stress có `3,141` lỗi (`18` HTTP 401 Login + `1,560` HTTP 403 Login + `1,563` HTTP 403 Checkout, `0` lỗi 5xx); Spike có `1,650` lỗi (`10` HTTP 401 Login + `824` HTTP 403 Login + `816` HTTP 403 Checkout, `0` lỗi 5xx).
+  - Phân rã 3 pha Spike từ raw `.jtl`: Pha 1 Baseline 0–30s (`710` samples, Avg `6.40 ms`, p95 `17 ms`), Pha 2 Spike 30–55s (`13,706` samples ~`548 req/s`, Avg `114.43 ms`, p95 `188 ms`, p99 `301 ms`, Max `597 ms`), Pha 3 Recovery 55–120s (`630` samples, Avg `4.18 ms`, p95 `16 ms`, Max `26 ms`).
+  - Đối chiếu `performance/data/users_stress.csv` và `backend/server.js` + `backend/database.js`: chứng minh tỷ lệ lỗi ~11% là do Account Lockout (`4/24 = 16.67%` dòng của `user1`/`user2` bị khóa 180s sớm do bug `+2` tại `server.js:54`) kết hợp hiệu ứng dây chuyền `on_sample_error=continue` (`token=NOT_FOUND` -> Checkout 403 -> `(16.67% + 0% + 16.67%)/3 = 11.11%`).
+  - Phân tích nút cổ chai từng API (`Login` ghi `UPDATE` thừa mỗi lần thành công; `Search` dùng `LIKE '%...%'` full scan + SQLi; `Checkout` ghi `INSERT` đồng bộ fsync) và đề xuất 6 nhóm tối ưu (SQLite WAL/busy_timeout, Indexes/FTS5, bỏ `UPDATE` thừa + sửa bug `+2`, sửa SQLi + in-memory cache, `express-rate-limit`, `UV_THREADPOOL_SIZE` / chuyển PostgreSQL + Cluster khi scale) cùng bảng ngưỡng SLA đề xuất.
+
+---
+
+## Interaction 005 — Human Review phản biện 5 lỗi phân tích của AI & xuất bản hoàn chỉnh (`docs/Task2_Final_Analysis.md`)
+
+- **AI Tool:** Antigravity IDE (Gemini 4 Neon)
+- **Date & Time:** 2026-12-01 01:33:55
+
+### User Prompt
+
+> Tôi đã thực hiện review đối với `docs/Task2_AI_Draft_Analysis.md` và phát hiện 5 lỗi sau của:
+> 1. Resource Blindness: AI kết luận "không có rò rỉ tài nguyên" chỉ từ độ trễ Pha 3 (4.18 ms), bỏ qua dữ liệu Task Manager thực tế ghi nhận `node.exe` tăng RAM từ 21.7 MB lên 143.5 MB sau Stress Test và không giải phóng sau khi dừng tải (cần kiểm chứng thêm bằng Endurance/Soak Test và kiểm tra `userCarts`).
+> 2. Bỏ sót lỗi Race Condition (TOCTOU) trong `POST /api/login`: Với 2 tài khoản sai mật khẩu và thời gian khóa 180s, Spike Test (120s) theo lý thuyết tuần tự chỉ có tối đa 4 lỗi `401`, nhưng thực tế phát sinh 10 lỗi `401` (và 18 lỗi `401` ở Stress Test) do nhiều VU đọc đồng thời trạng thái `locked_until = NULL` trước khi SQLite kịp ghi UPDATE.
+> 3. Lệch cửa sổ thời gian (Window Misalignment) khi tách pha Spike Test: 15 VU (Think-time 1–2s) tối đa chỉ đạt ~10 req/s (~250–300 samples trong 30s đầu), nên con số `710 samples (~23.7 req/s)` ở Pha 1 bị sai do cắt mốc +30s tính từ `min(timeStamp)` làm dính ~1.5s đầu của pha Spike 130 VU. Hãy tính lại bảng 3 pha theo mốc thời gian chính xác của Test Plan (hoặc dùng `threadName` để tách riêng Thread Group 1 Baseline vs Thread Group 2 Spike).
+> 4. Sửa 3 đề xuất tối ưu chưa chính xác: (a) bỏ nhận định tăng `UV_THREADPOOL_SIZE=16` sẽ tăng song song trên 1 instance `node-sqlite3` duy nhất; (b) làm rõ `jwt.sign/verify` async không phải nút cổ chai chính bằng SQLite lock; (c) bổ sung yêu cầu giới hạn kích thước cache (LRU + TTL) cho `/api/products` để tránh rò rỉ RAM mới.
+> 5. Điều chỉnh mục 4.4: Stress Test 120 VU (`p95 = 16 ms`, 0 lỗi 5xx) chưa chạm điểm gãy thực sự của hệ thống (cần đánh dấu là "chưa chạm điểm bão hòa, cần nâng tải >200 VU / giảm think-time để tìm breaking point").
+>
+> Hãy thực hiện 2 task:
+> - Cập nhật bản phân tích hoàn chỉnh sau Human Review vào `docs/Task2_Final_Analysis.md`.
+> - Ghi đầy đủ lượt phản biện 5 lỗi trên (kèm bảng phân loại mức độ lỗi AI) vào AI_Audit_Report_HW05.md`.
+
+### AI Output
+
+- **File đã tạo:** `eshop-sut-homework/docs/Task2_Final_Analysis.md` (bản phân tích hoàn chỉnh sau khi tiếp thu và kiểm chứng lại toàn bộ 5 điểm phản biện bằng dữ liệu raw `.jtl`).
+- **Kiểm chứng lại dữ liệu thô từ `23120273_Spike_20261130.jtl` và `23120273_Stress_20261130.jtl`:**
+  - **Phân tách pha Spike chính xác theo `threadName` và mốc kích hoạt thực tế (`t0 = 1796055870885`, `tSpikeStart = t0 + 28.142s`, `tSpikeEnd = t0 + 53.133s`, tổng thời lượng `118.082s`):**
+    - `Phase 1 (Pre-Spike Baseline, TG1 only, 28.14s)`: **248 samples**, **8.81 req/s**, Avg **4.50 ms**, Median **2 ms**, p95 **12 ms**, p99 **14 ms**, Max **38 ms**.
+    - `Phase 2 (Active Spike, TG1 + TG2, 24.99s)`: **14,149 samples**, **566.19 req/s**, Avg **111.05 ms**, Median **110 ms**, p95 **187 ms**, p99 **284 ms**, Max **597 ms** *(riêng TG1 trong pha Spike: 237 samples, Avg **111.75 ms**, p95 **190 ms**, p99 **500 ms**, Max **577 ms**; riêng TG2: 13,912 samples, 556.70 req/s, Avg **111.04 ms**, p95 **187 ms**)*.
+    - `Phase 3 (Recovery, TG1 only, 64.95s)`: **649 samples**, **9.99 req/s**, Avg **4.84 ms**, Median **2 ms**, p95 **17 ms**, p99 **22 ms**, Max **163 ms**.
+  - **Bằng chứng timestamp TOCTOU của lỗi `401`:**
+    - `Spike (10 lỗi 401)`: 6 lỗi đầu (`+8.29s/+8.67s`, `+16.09s/+16.59s`, `+23.11s/+23.84s`) do reset xen kẽ ở tải thấp + **4 lỗi liên tiếp trong 748 ms** (`+28.678s`, `+29.017s`, `+29.311s`, `+29.426s`) ngay khi TG2 130 VU bật lên do đọc đồng thời trạng thái chưa khóa (TOCTOU).
+    - `Stress (18 lỗi 401)`: 12 lỗi ở giai đoạn đầu (`+8.407s`–`+27.403s`) + 6 lỗi ngay sau khi hết khóa 180s (`+198.817s`–`+209.101s`), bao gồm cặp chỉ cách nhau **24 ms** (`+198.817s` thread `1-29` và `+198.841s` thread `1-95`).
+
+#### Bảng phân loại mức độ 5 lỗi của AI (AI Misinterpretation & Hallucination Matrix)
+
+| Mã lỗi | Loại lỗi AI | Mức độ nghiêm trọng (Severity) | Nhận định sai / thiếu sót ở bản nháp (`Task2_AI_Draft_Analysis.md`) | Giá trị / Bằng chứng đúng sau Human Review | Khắc phục trong `Task2_Final_Analysis.md` |
+| :---: | --- | :---: | --- | --- | --- |
+| **ERR-01** | **Resource Blindness** *(Suy diễn sai ngoài phạm vi dữ liệu)* | **High (Cao)** | Khẳng định *"không có rò rỉ tài nguyên"* chỉ vì độ trễ Pha 3 giảm về `4.18 ms`. | Windows Task Manager ghi nhận `node.exe` tăng RAM từ **`21.7 MB` → `143.5 MB`** (+121.8 MB) sau Stress Test và chưa tự giải phóng khi dừng tải; mã nguồn còn có `const userCarts = {};` (`server.js:14`) không có giới hạn/TTL. | Bổ sung Mục 3.3 phân tách rõ phục hồi độ trễ hàng đợi với rủi ro giữ/rò rỉ RAM, yêu cầu kiểm chứng bằng Endurance/Soak Test (10–15 phút) và giám sát `process.memoryUsage()`. |
+| **ERR-02** | **Missed Concurrency Defect (TOCTOU)** *(Phân tích nguyên nhân nông)* | **High (Cao)** | Giải thích qua loa các lỗi `401` (18 ở Stress, 10 ở Spike) chỉ là "vài lượt đọc dòng sai ban đầu", bỏ sót lỗi Race Condition. | Spike Test dài 120s (< 180s lockout) nhưng có tới **`10` lỗi `401`** (4 lỗi dồn trong `748 ms` đầu pha Spike); Stress có **`18` lỗi `401`** (có cặp cách nhau **`24 ms`**) do `SELECT` rồi `UPDATE` không nguyên tử trong `server.js:35–65` cộng hưởng interleaved reset. | Bổ sung Mục 2.2 phân tích chi tiết lỗ hổng TOCTOU kèm bằng chứng timestamp raw `.jtl` và bổ sung giải pháp `UPDATE` nguyên tử trong Mục 4.1. |
+| **ERR-03** | **Window Misalignment** *(Lỗi tính toán thống kê từ raw log)* | **High (Cao)** | Cắt Pha 1 Spike tại `min(timeStamp) + 30s` cho ra `710 samples (~23.7 req/s)`, Avg `6.40 ms`, p95 `17 ms`, Max Pha 3 `26 ms`. | Do Timer ban đầu làm `t0` trễ ~1.86s, TG2 thực tế bắt đầu tại **`t0 + 28.142s`**. Giá trị đúng: Pha 1 **`248 samples` (`8.81 req/s`, Avg `4.50 ms`, p95 `12 ms`)**; Pha 2 **`14,149 samples` (`566.19 req/s`, Avg `111.05 ms`, p95 `187 ms`)**; Pha 3 **`649 samples` (`9.99 req/s`, Avg `4.84 ms`, p95 `17 ms`, Max `163 ms`)**. | Cập nhật toàn bộ Mục 3.2 với 2 bảng chi tiết: Bảng 3.2a (3 pha thời gian thực tế) và Bảng 3.2b (tách riêng theo `threadName` TG1 vs TG2). |
+| **ERR-04** | **Hallucinated / Flawed Optimizations** *(Ảo giác & thiếu ràng buộc kỹ thuật)* | **Medium–High (Trung bình–Cao)** | (a) Khuyên tăng `UV_THREADPOOL_SIZE=16` để tăng song song trên `node-sqlite3`; (b) gán `jwt.sign/verify` đồng bộ như nút cổ chai đáng kể; (c) gợi ý cache `Map` mà không giới hạn bộ nhớ. | (a) `database.js` chỉ có **1 kết nối `db` duy nhất** nên `node-sqlite3` vẫn tuần tự hóa lệnh, tăng thread pool không tạo song song; (b) `HS256` JWT tốn <0.3 ms, nhỏ hơn rất nhiều so với SQLite lock; (c) `Map` không giới hạn tạo rủi ro memory leak mới với từ khóa tìm kiếm tùy ý. | Thay bằng bảng thẩm định **Khả thi / Ảo giác / Độ ưu tiên thấp** ở Mục 4.1: loại bỏ `UV_THREADPOOL_SIZE=16`, hạ mức ưu tiên `jwt` async, và bắt buộc **Bounded LRU Cache + TTL** cho `/api/products`. |
+| **ERR-05** | **Goal Misinterpretation** *(Đánh giá sai mục tiêu Stress Test)* | **Medium (Trung bình)** | Đánh dấu Stress Test 120 VU (`p95 = 16 ms`, `0` lỗi 5xx) là *"Đạt về latency"* mà không chỉ ra việc chưa đạt mục đích tìm điểm gãy. | Mục tiêu Stress Test là tìm **saturation / breaking point**; với `p95 = 16 ms` và `0` lỗi 5xx ở 120 VU, hệ thống chưa chạm ngưỡng bão hòa. | Sửa Mục 4.2: ghi rõ Stress Test 120 VU **"chưa chạm điểm bão hòa / điểm gãy"** và khuyến nghị nâng tải **`> 200 VU`** hoặc giảm think-time để xác định breaking point thực tế. |
