@@ -221,3 +221,69 @@ I use AI tools for the following tasks,
 | **ERR-03** | **Window Misalignment** *(Lỗi tính toán thống kê từ raw log)* | **High (Cao)** | Cắt Pha 1 Spike tại `min(timeStamp) + 30s` cho ra `710 samples (~23.7 req/s)`, Avg `6.40 ms`, p95 `17 ms`, Max Pha 3 `26 ms`. | Do Timer ban đầu làm `t0` trễ ~1.86s, TG2 thực tế bắt đầu tại **`t0 + 28.142s`**. Giá trị đúng: Pha 1 **`248 samples` (`8.81 req/s`, Avg `4.50 ms`, p95 `12 ms`)**; Pha 2 **`14,149 samples` (`566.19 req/s`, Avg `111.05 ms`, p95 `187 ms`)**; Pha 3 **`649 samples` (`9.99 req/s`, Avg `4.84 ms`, p95 `17 ms`, Max `163 ms`)**. | Cập nhật toàn bộ Mục 3.2 với 2 bảng chi tiết: Bảng 3.2a (3 pha thời gian thực tế) và Bảng 3.2b (tách riêng theo `threadName` TG1 vs TG2). |
 | **ERR-04** | **Hallucinated / Flawed Optimizations** *(Ảo giác & thiếu ràng buộc kỹ thuật)* | **Medium–High (Trung bình–Cao)** | (a) Khuyên tăng `UV_THREADPOOL_SIZE=16` để tăng song song trên `node-sqlite3`; (b) gán `jwt.sign/verify` đồng bộ như nút cổ chai đáng kể; (c) gợi ý cache `Map` mà không giới hạn bộ nhớ. | (a) `database.js` chỉ có **1 kết nối `db` duy nhất** nên `node-sqlite3` vẫn tuần tự hóa lệnh, tăng thread pool không tạo song song; (b) `HS256` JWT tốn <0.3 ms, nhỏ hơn rất nhiều so với SQLite lock; (c) `Map` không giới hạn tạo rủi ro memory leak mới với từ khóa tìm kiếm tùy ý. | Thay bằng bảng thẩm định **Khả thi / Ảo giác / Độ ưu tiên thấp** ở Mục 4.1: loại bỏ `UV_THREADPOOL_SIZE=16`, hạ mức ưu tiên `jwt` async, và bắt buộc **Bounded LRU Cache + TTL** cho `/api/products`. |
 | **ERR-05** | **Goal Misinterpretation** *(Đánh giá sai mục tiêu Stress Test)* | **Medium (Trung bình)** | Đánh dấu Stress Test 120 VU (`p95 = 16 ms`, `0` lỗi 5xx) là *"Đạt về latency"* mà không chỉ ra việc chưa đạt mục đích tìm điểm gãy. | Mục tiêu Stress Test là tìm **saturation / breaking point**; với `p95 = 16 ms` và `0` lỗi 5xx ở 120 VU, hệ thống chưa chạm ngưỡng bão hòa. | Sửa Mục 4.2: ghi rõ Stress Test 120 VU **"chưa chạm điểm bão hòa / điểm gãy"** và khuyến nghị nâng tải **`> 200 VU`** hoặc giảm think-time để xác định breaking point thực tế. |
+
+---
+
+## Interaction 006 — Tạo 4 GitHub Issues chuẩn kỹ thuật từ bằng chứng HW05 (`#137` – `#140`)
+
+- **AI Tool:** Antigravity IDE (Gemini 4 Neon)
+- **Date & Time:** 2026-12-01 02:31:32
+
+### User Prompt
+
+> Đọc bằng chứng thực nghiệm và số liệu đã kiểm chứng trong `docs/Task2_Final_Analysis.md`, hãy tạo 4 GitHub Issues chuẩn kỹ thuật (gồm: Mô tả lỗi, Vị trí mã nguồn, Bằng chứng từ JMeter/Task Manager, Mức độ nghiêm trọng, và Đề xuất khắc phục) cho các vấn đề sau:
+> 1. [Bug/Security] Account Lockout khóa sớm sau 2 lần sai (`login_attempts + 2`) và lỗ hổng TOCTOU Race Condition tại `POST /api/login` (`backend/server.js:35-65`).
+> 2. [Performance] SQLite Write Amplification (`UPDATE users` thừa khi login thành công) và thiếu WAL/Index gây nhảy vọt độ trễ pha Spike (`p95 = 187 ms`, `566.19 req/s`) (`backend/server.js:47-50`, `backend/database.js`).
+> 3. [Performance/Memory] Nguy cơ rò rỉ bộ nhớ từ biến toàn cục `userCarts` (`backend/server.js:14`) và RAM `node.exe` tăng `21.7 MB -> 143.5 MB` không tự giải phóng sau Stress Test.
+> 4. [Security] Lỗ hổng SQL Injection trong `GET /api/products?search=` (`backend/server.js:144`).
+>
+> Quy tắc thực thi bắt buộc:
+> - Trước tiên kiểm tra `git remote -v` để chắc chắn đang thao tác trên repo cá nhân của tôi, và kiểm tra `gh auth status`.
+> - Nếu `gh` đã đăng nhập: tạo trực tiếp 4 Issues bằng lệnh `gh issue create --title ... --body ...` (dùng label có sẵn trên repo như `bug`, `enhancement` hoặc bỏ qua flag `--label` nếu repo chưa có label tương ứng).
+> - Nếu máy chưa có `gh` hoặc chưa đăng nhập: xuất sẵn nội dung 4 Issues ra file `docs/hw05_github_issues_draft.md` để tôi copy lên GitHub.
+> - Ghi lại lượt tương tác này vào `docs/AI_Audit_Report_HW05.md`.
+
+### AI Output
+
+- **Kiểm tra điều kiện tiên quyết:**
+  - `git remote -v`: `origin https://github.com/SoftwareTesting-Group13/eshop-sut-homework.git` (đúng repo bài tập nhóm, không phải repo gốc của giảng viên).
+  - `gh auth status` (`C:\Program Files\GitHub CLI\gh.exe`): đã đăng nhập tài khoản `GiaHuyHCMUS05` với đầy đủ quyền `repo`.
+  - Kiểm tra label sẵn có trên repo (`gh label list`): sử dụng các label đã tồn tại (`bug`, `security`, `backend`, `enhancement`, `database`, `cart`, `critical-severity`).
+- **4 GitHub Issues đã được tạo trực tiếp trên `SoftwareTesting-Group13/eshop-sut-homework` (đầy đủ 5 mục: Mô tả lỗi, Vị trí mã nguồn, Bằng chứng JMeter/Task Manager, Mức độ nghiêm trọng, Đề xuất khắc phục):**
+  1. **#137** — `[HW05][Bug/Security] Account Lockout khóa sớm sau 2 lần sai (login_attempts + 2) và lỗ hổng TOCTOU Race Condition tại POST /api/login` (`bug`, `security`, `backend`) — https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/137
+  2. **#138** — `[HW05][Performance] SQLite Write Amplification khi login thành công và thiếu WAL/Index gây nhảy vọt độ trễ pha Spike (p95 = 187 ms)` (`enhancement`, `backend`, `database`) — https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/138
+  3. **#139** — `[HW05][Performance/Memory] Nguy cơ rò rỉ bộ nhớ từ biến toàn cục userCarts và RAM node.exe tăng 21.7 MB -> 143.5 MB không tự giải phóng sau Stress Test` (`bug`, `backend`, `cart`) — https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/139
+  4. **#140** — `[HW05][Security] Lỗ hổng SQL Injection trong endpoint GET /api/products?search=` (`bug`, `security`, `backend`, `critical-severity`) — https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/140
+
+---
+
+## Interaction 007 — Viết đề xuất Kiểm thử Hiệu năng Liên tục Task 3 (`docs/Task3_Continuous_Perf_Proposal.md`)
+
+- **AI Tool:** Antigravity IDE (Gemini 4 Neon)
+- **Date & Time:** 2026-12-01 02:44:33
+
+### User Prompt
+
+> Hãy viết chi tiết Task 3 — Đề xuất mô hình Kiểm thử Hiệu năng Liên tục (Continuous Performance Testing Proposal — Bloom-AI G9.6) lưu tại `docs/Task3_Continuous_Perf_Proposal.md` cho hệ thống EShop (`Node.js + Express + SQLite`), dựa trên các phát hiện thực tế từ `docs/Task2_Final_Analysis.md`.
+>
+> Yêu cầu bắt buộc phải có đầy đủ 4 phần sau (viết bằng tiếng Việt chuẩn kỹ thuật):
+> 1. Kiến trúc tổng thể & cơ chế theo dõi commit (Commit-Aware Triggering):
+>    - Cách pipeline (GitHub Actions + JMeter CLI / k6) theo dõi commit/PR trên repo SUT.
+>    - Bộ quy tắc phân tầng quyết định (Change-based Decision Gate): bỏ qua nếu chỉ sửa `docs/`, `README.md`, comment; chạy Smoke/Load nhanh (25 VU, 60–90s) nếu chạm `frontend/` hoặc route phụ; chạy Full Performance Suite (Load + Stress/Spike + kiểm tra RAM) nếu commit chạm vào các tệp nhạy cảm về hiệu năng (`backend/server.js`, `backend/database.js`, schema SQL, middleware xác thực, `package.json`).
+> 2. Sơ đồ luồng (Flowchart):
+>    - Vẽ bằng cú pháp Mermaid (`flowchart TD`) thể hiện rõ toàn bộ vòng đời: `Git Push / PR` -> `Diff Analyzer (phân loại thay đổi)` -> `Skip / Smoke Perf / Full Perf` -> `Reset & Seed DB sạch` -> `Run JMeter Non-GUI + Monitor RAM` -> `So sánh p95 & Error 5xx với Baseline động (rolling baseline)` -> `Phát hiện Regression (vượt ngưỡng p95)` -> `Block PR / Cảnh báo GitHub Comment + Artifact HTML` hoặc `Pass & cập nhật Baseline`.
+> 3. Cơ chế phát hiện suy giảm p95 (p95 Regression Detection):
+>    - Lấy mốc thực tế từ bài đo của EShop làm ví dụ minh họa (Load baseline `p95 = 12 ms`, Spike recovery `p95 = 17 ms`, RAM nền `21.7 MB`).
+>    - Kết hợp ngưỡng tương đối (ví dụ `p95` tăng > 20–25% so với trung bình trượt 5 lần chạy gần nhất trên nhánh `main`) VÀ ngưỡng tuyệt đối tối thiểu (ví dụ chênh lệch tối thiểu > 10 ms) để tránh nhiễu khi độ trễ nền quá nhỏ (12 ms -> 15 ms là +25% nhưng chỉ lệch 3 ms).
+>    - Tách biệt lỗi hệ thống (HTTP 5xx, timeout) với lỗi nghiệp vụ cố ý (`401/403` từ kịch bản Account Lockout).
+> 4. Phân tích đánh đổi (Trade-offs: Cost vs. False Alarms):
+>    - Bảng phân tích chi tiết giữa Chi phí (Compute/CI minutes, thời gian chờ của dev, chi phí duy trì dedicated runner) và Cảnh báo giả (False Alarms / Noisy Neighbors trên GitHub-hosted runner chia sẻ CPU/I/O, dao động GC của V8/JVM, nhiễu môi trường) cùng giải pháp giảm thiểu cụ thể (chạy trên self-hosted runner cố định hoặc chạy lặp xác nhận — retry-on-regression trước khi block PR, tách luồng PR gate nhẹ với nightly Stress/Soak test).
+
+### AI Output
+
+- **File đã tạo:** `eshop-sut-homework/docs/Task3_Continuous_Perf_Proposal.md`.
+- **Cấu trúc đầy đủ 4 phần bám sát số liệu EShop (`docs/Task2_Final_Analysis.md` và Issues `#137`–`#140`):**
+  1. **Kiến trúc & Commit-Aware Triggering:** Thiết kế pipeline GitHub Actions + Apache JMeter CLI (Non-GUI) cùng bảng **Change-Based Decision Gate 4 tầng** (Tier 0 Skip cho `docs/`/`*.md`/comment; Tier 1 Smoke Load 25 VU 60–90s cho `frontend-*/` và route phụ; Tier 2 Full Perf Suite Load + Spike + RAM Monitor cho `backend/server.js`, `backend/database.js`, SQL, auth middleware, `package.json`, `.jmx`; Tier 3 Nightly Deep Stress >200 VU & Soak 15 phút) kèm mẫu YAML `dorny/paths-filter`.
+  2. **Sơ đồ luồng Mermaid (`flowchart TD`):** Bao phủ trọn vòng đời từ `Git Push / PR / Nightly Cron` → `Diff Analyzer` → 4 tầng thực thi → `Reset & Seed DB sạch` → `JMeter Non-GUI + Telemetry RAM/CPU` → `Rolling Baseline (5 lần chạy main gần nhất)` → `Retry-on-Regression (2/2)` → `Block PR + Comment + Artifact HTML` hoặc `Pass & cập nhật Rolling Baseline`.
+  3. **Cơ chế phát hiện suy giảm p95 (Dual-Guard Threshold):** Công thức kết hợp điều kiện kép `(C_p95 - B_p95)/B_p95 > 25%` VÀ `(C_p95 - B_p95) > 10 ms` (kèm Golden Release Anchor chống baseline drift), minh họa trực tiếp bằng số liệu EShop (`12 ms → 15 ms` và `17 ms → 22 ms` không báo giả; `12 ms → 25 ms` và `187 ms → 245 ms` bắt regression), tách 3 rổ lỗi (`HTTP 5xx`/timeout hard fail; `401/403` lockout kiểm soát riêng kèm đếm `401` bắt hồi quy TOCTOU; giám sát RAM nền `21.7 MB` và độ dốc heap/rss trong Nightly Soak).
+  4. **Phân tích đánh đổi (Cost vs. False Alarms):** Bảng 5 trục đánh đổi chi tiết (phạm vi chạy trên commit, GitHub-hosted Noisy Neighbors vs. Self-hosted runner, độ nhạy ngưỡng p95/GC jitter, Blocking vs. Advisory PR gate, Reset DB & Soak Test) kèm chiến lược giảm thiểu tối ưu (2-Tier PR vs. Nightly, Self-hosted runner cố định, Warm-up 15–30s, Dual-Guard, Retry-on-Regression 2/2).
