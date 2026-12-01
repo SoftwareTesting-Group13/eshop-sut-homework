@@ -259,3 +259,22 @@ _(Không có prompt mới — AI xử lý kết quả Spike run nền theo lện
 - Spike (5→200 VU trong 10s, giữ 300s): **46985 samples, Err 0.00%**, RPS 157.3, p95 max 7ms (checkout), max đơn lẻ 374ms. Đối chiếu: 7778 checkout ↔ 7778 orders; locked = 0; hệ hồi phục về nền sau spike (RSS cuối 39MB).
 - Tài nguyên: RSS 61→39MB (răng cưa GC, đỉnh thoáng 132MB) — không rò rỉ đơn điệu ở tải spike 5 phút.
 - Soak (reuse Load plan, override `-Jthreads=100 -JrampUp=60 -Jduration=720` = 12′): tải ~40 RPS kỳ vọng, mục tiêu đo xu hướng RSS/CPU dài + chốt ngưỡng endurance. Restart → seed 200 → preflight 200 → chạy nền.
+
+---
+
+## Interaction AI-HW05-014 — Soak pass + Task 2 + Task 3
+
+- **AI tool:** OpenCode agent — Muse Spark 1.3 Contributor (`opencode-go`)
+- **Date and time:** 2026-12-01 19:03–19:20 ICT
+- **Commit liên quan:** (commit `test(hw05)` + `docs(hw05)` sau interaction này)
+
+### Your prompt
+
+_(Không có prompt mới — AI xử lý kết quả soak + viết Task 2/3 theo lệnh "triển tiếp" ở AI-HW05-008.)_
+
+### The AI output
+
+- Soak (100 VU, 12′): **27426 samples, Err 0%**, RPS 38.21 phẳng (~2400/phút), p95 max 7ms; RSS răng cưa 49–127MB, cuối 53MB — không rò rỉ đơn điệu. HTML xuất bằng `jmeter -g`.
+- **Ngưỡng endurance chốt:** sustained ổn định ≥38 RPS/12′ (và 62 RPS/15′ ở Stress), p95 ≤ 7ms; đỉnh quan sát 157 RPS (spike 5′); breaking point **không chạm tới** trong 200 VU; RAM < 150MB (<1% máy 16GB) — memory ceiling chưa tới.
+- `reports/task2-ai-analysis.md`: AI first-pass (bảng 4 run, ngưỡng đề xuất, 6 tối ưu) + human review 5 misinterpretations (M1 avg-vs-p95 checkout 7.0ms; M2 max 748ms outlier/56049; M3 62.4 samples/s ≈ 10.4 workflow/s; M4 CPU% 1-core vs máy; M5 RSS Load +12MB không kết luận leak) + verdict 2 feasible (WAL, phân trang) / 2 hallucinated (index LIKE-wildcard-đầu, cluster mất cart-RAM) / 2 chữa sai bệnh.
+- `reports/task3-continuous-testing.md`: pipeline CI (smoke 3′/PR + full nightly), flow chart Mermaid, ngưỡng kép 20% + 3-sigma, bảng trade-off cost/false-alarm.
