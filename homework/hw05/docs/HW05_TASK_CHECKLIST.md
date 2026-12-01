@@ -23,7 +23,10 @@
 | Chạy Load lần 2 (30 VU, 10′) + thu `.jtl` + HTML + sampler | ✅ | pass 01/12 18:20: 6806 samples, Err 0%, RPS 11.39, p95 max 8ms (checkout); RSS 34→46MB, CPU ≤6% |
 | Chạy Stress (10→150 VU, ramp 300s, 15′) + reset lockout + evidence | ✅ | pass 01/12 18:39: 56049 samples, Err 0%, RPS 62.4, p95 max 7ms; 9303 orders, locked=0; RSS 38→66MB (đỉnh thoáng 125MB). **Không gãy trong phạm vi 150 VU** |
 | Chạy Spike (5→200 VU, ramp 10s, 5′) + evidence | ✅ | pass 01/12 18:47: 46985 samples, Err 0%, RPS 157.3, p95 max 7ms; 7778 orders, locked=0; RSS 61→39MB (đỉnh thoáng 132MB) — hồi phục tốt |
-| Chạy soak 12′ (100 VU, reuse Load plan) + chốt ngưỡng endurance | 🔄 | đang chạy nền; mục tiêu xu hướng RSS/CPU dài |
+| Chạy soak 12′ (100 VU, reuse Load plan) + chốt ngưỡng endurance | ✅ | pass 01/12 19:02: 27426 samples, Err 0%, RPS 38.2 phẳng; RSS răng cưa 49–127MB cuối 53MB — không leak. Ngưỡng: sustained ≥38 RPS, đỉnh 157 RPS, breaking point không chạm tới trong 200 VU |
+| Task 2 (AI analysis + misinterpretation hunt) | ✅ | `reports/task2-ai-analysis.md`: 5 misinterpretations kèm số `.jtl`, verdict 2 feasible/2 hallucinated/2 sai bệnh |
+| Task 3 (CI proposal) + Agent Skill | ✅ | `reports/task3-continuous-testing.md` (flow Mermaid + trade-off) + `skills/performance-test-writer/` (SKILL + demo-script; video do bạn quay) |
+| Report + audit + critique + video + zip nộp | 🔄 | main report + README + critique + PDF + evidence ảnh + video (cần bạn) + zip |
 | Task 2 (AI analysis + misinterpretation hunt) | ⬜ | chưa tới |
 | Task 3 (CI proposal) + Agent Skill | ⬜ | chưa tới |
 | Report + audit + critique + video + zip nộp | ⬜ | video cần bạn quay |

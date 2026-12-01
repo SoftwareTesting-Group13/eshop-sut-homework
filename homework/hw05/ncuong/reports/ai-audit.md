@@ -278,3 +278,21 @@ _(Không có prompt mới — AI xử lý kết quả soak + viết Task 2/3 the
 - **Ngưỡng endurance chốt:** sustained ổn định ≥38 RPS/12′ (và 62 RPS/15′ ở Stress), p95 ≤ 7ms; đỉnh quan sát 157 RPS (spike 5′); breaking point **không chạm tới** trong 200 VU; RAM < 150MB (<1% máy 16GB) — memory ceiling chưa tới.
 - `reports/task2-ai-analysis.md`: AI first-pass (bảng 4 run, ngưỡng đề xuất, 6 tối ưu) + human review 5 misinterpretations (M1 avg-vs-p95 checkout 7.0ms; M2 max 748ms outlier/56049; M3 62.4 samples/s ≈ 10.4 workflow/s; M4 CPU% 1-core vs máy; M5 RSS Load +12MB không kết luận leak) + verdict 2 feasible (WAL, phân trang) / 2 hallucinated (index LIKE-wildcard-đầu, cluster mất cart-RAM) / 2 chữa sai bệnh.
 - `reports/task3-continuous-testing.md`: pipeline CI (smoke 3′/PR + full nightly), flow chart Mermaid, ngưỡng kép 20% + 3-sigma, bảng trade-off cost/false-alarm.
+
+---
+
+## Interaction AI-HW05-015 — Agent Skill + tick checklist
+
+- **AI tool:** OpenCode agent — Muse Spark 1.3 Contributor (`opencode-go`)
+- **Date and time:** 2026-12-01 19:20–19:30 ICT
+- **Commit liên quan:** (commit `feat(hw05)` sau interaction này)
+
+### Your prompt
+
+_(Không có prompt mới — tiếp tục lệnh "triển tiếp" ở AI-HW05-008.)_
+
+### The AI output
+
+- `skills/performance-test-writer/SKILL.md`: trigger/input-output, ladder 6 bước, hard rules từ sự cố HW05 thật (restart mất fixture, 403 NO_TOKEN, OOM View Results Tree, đơn vị sample/workflow), output contract.
+- `skills/performance-test-writer/demo-script.md`: kịch bản quay video demo skill 4–5 phút (do sinh viên tự quay — cần giọng thật).
+- Tick checklist: soak/Task 2/Task 3/skill ✅; còn lại main report + README + critique + PDF + ảnh evidence + video + zip.
