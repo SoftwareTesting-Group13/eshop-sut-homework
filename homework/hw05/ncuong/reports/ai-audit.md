@@ -202,3 +202,23 @@ Uh restart backend là reset lại database mà, check cái @backend/database.js
 - Sinh viên đúng: `initDatabase()` DROP toàn bộ bảng + seed lại mặc định là **thiết kế của SUT từ đầu** (dùng chung mọi homework) — AI đã suy diễn sai thành "ứng viên GitHub Issue". **Rút lại** đề xuất log issue trong AI-HW05-009 (giữ nguyên dòng đó trong audit để lưu vết sai, không sửa lịch sử).
 - Kết luận điều chỉnh: đây thuần túy là **lỗi quy trình test** (restart mất fixture mà không seed lại). Fix vẫn giữ nguyên và vẫn đúng: `preflight.sh` bắt buộc trước mọi scenario (restart → seed → preflight → chạy).
 - Bài học human-review: phân biệt "hành vi SUT theo thiết kế" (đọc code gốc trước khi kết luận) với "bug thật" — AI thiếu ngữ cảnh lịch sử các HW trước nên dễ gán nhãn bug sai.
+
+---
+
+## Interaction AI-HW05-011 — Load lần 2 pass + chuẩn bị Stress
+
+- **AI tool:** OpenCode agent — Muse Spark 1.3 Contributor (`opencode-go`)
+- **Date and time:** 2026-12-01 18:10–18:25 ICT
+- **Commit liên quan:** (commit `test(hw05)` + `docs(hw05)` sau interaction này)
+
+### Your prompt
+
+_(Không có prompt mới — AI xử lý kết quả Load run nền theo lệnh "triển tiếp" ở AI-HW05-008.)_
+
+### The AI output
+
+- Load lần 2 (30 VU, ramp 60s, 10′): **6806 samples, Err 0.00%**, RPS 11.39 (≈ 30 VU / ~15s think+latency/iteration — khớp lý thuyết), p95 cao nhất ở Checkout 8.0ms, các endpoint còn lại p95 ≤ 5ms.
+- Đối chiếu nhất quán: 1126 checkout ↔ 1126 orders trong DB, 60/60 users có order — workflow chạy đúng end-to-end.
+- Tài nguyên backend: RSS 34→46MB (+12MB/10′, tích giỏ RAM), CPU ≤ 6% — tải Load chưa gây áp lực.
+- HTML dashboard xuất thành công (`results/load/html/index.html`).
+- Chuẩn bị Stress (150 VU > 60 users hiện có): seed thêm lên **150 users** (`seed-users.sh 150 perf`, idempotent), restart backend xả RAM → seed lại → `preflight.sh 150` → chạy Stress nền (~20′).
