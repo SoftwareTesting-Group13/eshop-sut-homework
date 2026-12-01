@@ -16,8 +16,9 @@
 | Sinh 3 plan JMeter từ 1 workflow chung | ✅ | `23120223_{Load,Stress,Spike}_20261201.jmx`, XML hợp lệ, listener 3 loại khác nhau |
 | Script tiện ích (`jtl-stats`, `reset-db`, `teardown` + lệnh uninstall) | ✅ | `scripts/` |
 | Hardware spec table | ✅ | `evidence/hardware/spec-table.txt` (`mbpm1.local`, M1, 16GB) — còn thiếu ảnh chụp màn hình |
-| Cài JDK (Temurin) + JMeter | 🔄 | `brew install` đang chạy nền |
-| Dry-run 1 VU kiểm tra token/cart/checkout | ⏳ | chờ JMeter cài xong |
+| Cài JDK (Temurin) + JMeter | ✅ | Temurin cần sudo → bỏ; `jmeter 5.6.3` + `openjdk@21` qua brew OK |
+| Dry-run 1 VU kiểm tra token/cart/checkout | ✅ | 32 samples, Err 0% (17:50) — plan chạy được, phát hiện & sửa 2 lỗi XML do AI sinh |
+| Sửa lỗi `.jmx` (TestPlan/hashTree nesting, saveConfig) | ✅ | generator có self-check cấu trúc từ nay |
 | Chạy Load / Stress / Spike + soak, thu `.jtl` + HTML + screenshot | ⬜ | chưa tới |
 | Task 2 (AI analysis + misinterpretation hunt) | ⬜ | chưa tới |
 | Task 3 (CI proposal) + Agent Skill | ⬜ | chưa tới |
@@ -167,11 +168,11 @@ Ngày gợi ý trong tài liệu: `20261128` — **đổi theo ngày bạn chạ
 
 ### 3.1. Chuẩn bị môi trường (≈30 phút)
 
-- [ ] Cài JMeter: `brew install --cask temurin` (JDK) rồi `brew install jmeter`; kiểm tra `jmeter -v`. — 🔄 đang chạy nền (bắt đầu 01/12 17:36)
+- [x] Cài JMeter: `brew install --cask temurin` (JDK) rồi `brew install jmeter`; kiểm tra `jmeter -v`. — ✅ xong 01/12: Temurin cần sudo nên bỏ (brew tự purge, máy sạch); giữ `jmeter 5.6.3` + `openjdk@21` (brew formula, không cần sudo). Lệnh gỡ xem `scripts/teardown.sh --uninstall-tools`.
       *(Máy hiện **chưa có Java/JMeter/k6**. k6 là bonus nhưng rubric ghi rõ `.jtl`/HTML → **JMeter an toàn hơn**; nếu chọn k6 phải map đủ 3 output tương đương và ghi rõ trong report.)*
 - [x] Backup DB, chạy backend, xác nhận `curl http://localhost:3000/api/products`. — ✅ xong 01/12 (`database.hw05.backup.sqlite`, backend 200 OK)
 - [x] Seed account + sinh `users.csv`. — ✅ xong 01/12 (`seed-users.sh`: created=60)
-- [ ] Chạy dry run 1 VU, 1 iteration: kiểm tra token extract, cart, checkout trả 200. — ⏳ chờ JMeter cài xong
+- [x] Chạy dry run 1 VU, 1 iteration: kiểm tra token extract, cart, checkout trả 200. — ✅ xong 01/12 17:50: `-Jthreads=1 -Jduration=90` → 32 samples, Err 0%, avg 6ms. Lộ 2 lỗi XML do AI sinh (nesting TestPlan/hashTree, saveConfig dùng boolProp) — đã sửa + thêm self-check vào generator.
 - [ ] `brew install screenfetch` (hoặc dùng `system_profiler`) để chụp hardware report. — ✅ một nửa: `spec-table.txt` xong 01/12 bằng `system_profiler` (khỏi cài thêm); còn thiếu ảnh chụp màn hình. Máy hiện tại: **MacBook Pro, Apple M1, 8 core (4P+4E), 16 GB RAM, hostname `mbpm1.local`** — hostname này phải khớp HW trước.
 
 ### 3.2. Thiết kế workflow data-driven
