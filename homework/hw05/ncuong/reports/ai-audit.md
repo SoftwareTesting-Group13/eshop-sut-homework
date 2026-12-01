@@ -144,24 +144,35 @@ AI Audit log lại các commit + prompt cũ giùm t nhé. T quên nhắc
 - Rà soát: HW04 audit đã log tới AI-009 (bao gồm skill HW04, commit `98873a0`); **2 commit sau đó chưa có audit**: `4bc8829` (skill English-only + repo-agnostic, 18/11 08:31) và `f8bfcc8` (tách demo-video guide, 18/11 08:35) — AI không có prompt của 2 commit này (khác phiên làm việc) nên **không bịa**, để mẫu cho sinh viên tự điền ở Phụ lục A.
 - Từ nay mỗi đợt việc HW05 sẽ ghi audit ngay (không dồn cuối).
 
+
 ---
 
-## Phụ lục A — Mẫu bổ sung cho 2 commit cũ (sinh viên tự điền)
+## Interaction AI-HW05-008 — Bỏ 2 commit ngoài phạm vi + lệnh chạy tiếp
 
-> AI không thể khôi phục prompt của phiên làm việc khác — **không được bịa prompt/output**. Sinh viên copy mẫu dưới, điền đúng nội dung đã chat ngày 18/11 rồi báo AI append vào file này.
+- **AI tool:** OpenCode agent — Muse Spark 1.3 Contributor (`opencode-go`)
+- **Date and time:** 2026-12-01 ~18:00 ICT
 
-```markdown
-## Interaction AI-HW04-010 — Skill English-only + repo-agnostic (commit 4bc8829)
+### Your prompt
 
-- **AI tool:** (VD: OpenCode agent — Muse Spark 1.3 Contributor)
-- **Date and time:** 2026-11-18 ~08:31 ICT
-- **Your prompt:** (dán nguyên văn)
-- **The AI output:** SKILL.md 93 dòng sửa, demo-script.md, examples/eshop-hw04.md mới, workflow.md (từ `git show --stat 4bc8829`)
+```text
+Rà soát git log thấy 2 commit ngày 18/11 chưa có trong bất kỳ audit nào:
 
-## Interaction AI-HW04-011 — Tách demo-video guide (commit f8bfcc8)
+4bc8829 — skill English-only + repo-agnostic (08:31)
+f8bfcc8 — tách demo-video guide (08:35)
 
-- **AI tool:** (VD: OpenCode agent — Muse Spark 1.3 Contributor)
-- **Date and time:** 2026-11-18 ~08:35 ICT
-- **Your prompt:** (dán nguyên văn)
-- **The AI output:** demo-script.md → skill-demo-video.md, SKILL.md/workflow.md/new-feature.sh (từ `git show --stat f8bfcc8`)
+Bỏ 2 commit này nhé, 2 commit này của homework tuần khác, ko cần quan tâm.
+
+Triển tiếp những gì cần làm đi, khi nào cần t thao tác thì nhắn lại. Nhớ tick checklist để biết tiến độ + AI Audit nhé.
 ```
+
+### The AI output
+
+- Phụ lục A (mẫu điền prompt cho `4bc8829`/`f8bfcc8`) **đã bỏ**: sinh viên xác nhận 2 commit thuộc homework tuần khác, out-of-scope HW05.
+- Tiếp tục Task 1: reset backend + chạy Load thật (30 VU, 10 phút); checklist + audit tick theo từng đợt.
+- Nguyên tắc từ nay: mỗi đợt việc = 1 commit + 1 audit entry + tick checklist.
+
+---
+
+## Phụ lục A — (ĐÃ BỎ — out-of-scope)
+
+Sinh viên xác nhận (01/12): `4bc8829` và `f8bfcc8` thuộc homework tuần khác, **không cần audit trong HW05**. Không bịa prompt/output cho 2 commit này.
