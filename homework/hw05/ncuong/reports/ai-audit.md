@@ -183,3 +183,22 @@ _(Không có prompt mới — AI tự phân tích kết quả Load run nền v�
 - Đây là **lỗi执行 của test (fixture sai), không phải bug performance của SUT** → `.jtl` lần 1 invalid, chuyển vào `evidence/runs/load-invalid-fixture/` (giữ làm bằng chứng phương pháp, không dùng làm kết quả), không âm thầm xoá.
 - Phát hiện phụ (ứng viên GitHub Issue, cần check trùng #128–136): **restart backend xoá toàn bộ dữ liệu** (users/orders/products tự tạo) — demo app nhưng là hành vi mất dữ liệu; `cart` RAM cũng mất theo.
 - Fix quy trình: `scripts/preflight.sh` (fail-fast: backend 200, users ≥ threads, locked = 0, seed login OK) — **bắt buộc chạy trước mọi scenario**; re-seed 60 users; verify login perf01 OK (RSS 55MB); chạy lại Load lần 2 (preflight OK, đang chạy nền ~18:00–18:10).
+
+---
+
+## Interaction AI-HW05-010 — Đính chính: DROP-on-boot là hành vi mặc định, không phải bug
+
+- **AI tool:** OpenCode agent — Muse Spark 1.3 Contributor (`opencode-go`)
+- **Date and time:** 2026-12-01 ~18:15 ICT
+
+### Your prompt
+
+```text
+Uh restart backend là reset lại database mà, check cái @backend/database.js ấy, cái này mặc định từ đầu cho tất cả các homework rồi ấy
+```
+
+### The AI output
+
+- Sinh viên đúng: `initDatabase()` DROP toàn bộ bảng + seed lại mặc định là **thiết kế của SUT từ đầu** (dùng chung mọi homework) — AI đã suy diễn sai thành "ứng viên GitHub Issue". **Rút lại** đề xuất log issue trong AI-HW05-009 (giữ nguyên dòng đó trong audit để lưu vết sai, không sửa lịch sử).
+- Kết luận điều chỉnh: đây thuần túy là **lỗi quy trình test** (restart mất fixture mà không seed lại). Fix vẫn giữ nguyên và vẫn đúng: `preflight.sh` bắt buộc trước mọi scenario (restart → seed → preflight → chạy).
+- Bài học human-review: phân biệt "hành vi SUT theo thiết kế" (đọc code gốc trước khi kết luận) với "bug thật" — AI thiếu ngữ cảnh lịch sử các HW trước nên dễ gán nhãn bug sai.
