@@ -241,3 +241,21 @@ _(Không có prompt mới — AI xử lý kết quả Stress run nền theo lệ
 - Kết luận trung thực: **không tìm thấy breaking point trong phạm vi 150 VU** — SUT tuyến tính tới ≥62 RPS trên M1 local. Không cố "bịa" điểm gãy; ghi nhận giới hạn phạm vi test (không đẩy 300+ VU vì ngân sách 10 giờ và còn Spike/soak/Task 2+3/skill/report/video).
 - Tài nguyên: RSS 38→66MB (đỉnh thoáng 125MB giữa run — GC Node), CPU sampler ≤ ~15%.
 - Chuẩn bị Spike (200 VU, ramp 10s): seed lên **200 users**, restart backend xả RAM → seed lại → `preflight.sh 200` → chạy nền (~5.5′).
+
+---
+
+## Interaction AI-HW05-013 — Spike pass + chạy soak
+
+- **AI tool:** OpenCode agent — Muse Spark 1.3 Contributor (`opencode-go`)
+- **Date and time:** 2026-12-01 18:41–18:55 ICT
+- **Commit liên quan:** (commit `test(hw05)` sau interaction này)
+
+### Your prompt
+
+_(Không có prompt mới — AI xử lý kết quả Spike run nền theo lệnh "triển tiếp" ở AI-HW05-008.)_
+
+### The AI output
+
+- Spike (5→200 VU trong 10s, giữ 300s): **46985 samples, Err 0.00%**, RPS 157.3, p95 max 7ms (checkout), max đơn lẻ 374ms. Đối chiếu: 7778 checkout ↔ 7778 orders; locked = 0; hệ hồi phục về nền sau spike (RSS cuối 39MB).
+- Tài nguyên: RSS 61→39MB (răng cưa GC, đỉnh thoáng 132MB) — không rò rỉ đơn điệu ở tải spike 5 phút.
+- Soak (reuse Load plan, override `-Jthreads=100 -JrampUp=60 -Jduration=720` = 12′): tải ~40 RPS kỳ vọng, mục tiêu đo xu hướng RSS/CPU dài + chốt ngưỡng endurance. Restart → seed 200 → preflight 200 → chạy nền.
