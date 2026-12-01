@@ -222,3 +222,22 @@ _(Không có prompt mới — AI xử lý kết quả Load run nền theo lệnh
 - Tài nguyên backend: RSS 34→46MB (+12MB/10′, tích giỏ RAM), CPU ≤ 6% — tải Load chưa gây áp lực.
 - HTML dashboard xuất thành công (`results/load/html/index.html`).
 - Chuẩn bị Stress (150 VU > 60 users hiện có): seed thêm lên **150 users** (`seed-users.sh 150 perf`, idempotent), restart backend xả RAM → seed lại → `preflight.sh 150` → chạy Stress nền (~20′).
+
+---
+
+## Interaction AI-HW05-012 — Stress pass (không gãy) + chạy Spike
+
+- **AI tool:** OpenCode agent — Muse Spark 1.3 Contributor (`opencode-go`)
+- **Date and time:** 2026-12-01 18:24–18:45 ICT
+- **Commit liên quan:** (commit `test(hw05)` sau interaction này)
+
+### Your prompt
+
+_(Không có prompt mới — AI xử lý kết quả Stress run nền theo lệnh "triển tiếp" ở AI-HW05-008.)_
+
+### The AI output
+
+- Stress (ramp 10→150 VU/300s, giữ 900s): **56049 samples, Err 0.00%**, RPS 62.44, p95 max 7ms (checkout), max đơn lẻ 748ms. Đối chiếu: 9303 checkout ↔ 9303 orders; locked users = 0.
+- Kết luận trung thực: **không tìm thấy breaking point trong phạm vi 150 VU** — SUT tuyến tính tới ≥62 RPS trên M1 local. Không cố "bịa" điểm gãy; ghi nhận giới hạn phạm vi test (không đẩy 300+ VU vì ngân sách 10 giờ và còn Spike/soak/Task 2+3/skill/report/video).
+- Tài nguyên: RSS 38→66MB (đỉnh thoáng 125MB giữa run — GC Node), CPU sampler ≤ ~15%.
+- Chuẩn bị Spike (200 VU, ramp 10s): seed lên **200 users**, restart backend xả RAM → seed lại → `preflight.sh 200` → chạy nền (~5.5′).

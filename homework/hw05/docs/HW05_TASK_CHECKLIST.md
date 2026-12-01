@@ -21,7 +21,8 @@
 | Sửa lỗi `.jmx` (TestPlan/hashTree nesting, saveConfig) | ✅ | generator có self-check cấu trúc từ nay |
 | Chạy Load lần 1 (30 VU, 10′) | ⚠️ INVALID | fixture bị xoá do restart backend (DROP TABLE on boot) → login 401 hàng loạt; `.jtl` giữ tại `evidence/runs/load-invalid-fixture/`, không dùng làm kết quả |
 | Chạy Load lần 2 (30 VU, 10′) + thu `.jtl` + HTML + sampler | ✅ | pass 01/12 18:20: 6806 samples, Err 0%, RPS 11.39, p95 max 8ms (checkout); RSS 34→46MB, CPU ≤6% |
-| Chạy Stress (10→150 VU, ramp 300s, 15′) + reset lockout + evidence | 🔄 | seed 150 users trước (preflight cần users ≥ threads); restart backend xả RAM |
+| Chạy Stress (10→150 VU, ramp 300s, 15′) + reset lockout + evidence | ✅ | pass 01/12 18:39: 56049 samples, Err 0%, RPS 62.4, p95 max 7ms; 9303 orders, locked=0; RSS 38→66MB (đỉnh thoáng 125MB). **Không gãy trong phạm vi 150 VU** |
+| Chạy Spike (5→200 VU, ramp 10s, 5′) + evidence | 🔄 | seed 200 users; restart backend xả RAM |
 | Task 2 (AI analysis + misinterpretation hunt) | ⬜ | chưa tới |
 | Task 3 (CI proposal) + Agent Skill | ⬜ | chưa tới |
 | Report + audit + critique + video + zip nộp | ⬜ | video cần bạn quay |
