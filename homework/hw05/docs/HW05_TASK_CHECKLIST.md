@@ -19,7 +19,8 @@
 | Cài JDK (Temurin) + JMeter | ✅ | Temurin cần sudo → bỏ; `jmeter 5.6.3` + `openjdk@21` qua brew OK |
 | Dry-run 1 VU kiểm tra token/cart/checkout | ✅ | 32 samples, Err 0% (17:50) — plan chạy được, phát hiện & sửa 2 lỗi XML do AI sinh |
 | Sửa lỗi `.jmx` (TestPlan/hashTree nesting, saveConfig) | ✅ | generator có self-check cấu trúc từ nay |
-| Chạy Load (30 VU, 10′) + thu `.jtl` + HTML + sampler | 🔄 | đang chạy nền (17:58~, xong ~18:09); backend reset sạch, baseline RSS 63MB |
+| Chạy Load lần 1 (30 VU, 10′) | ⚠️ INVALID | fixture bị xoá do restart backend (DROP TABLE on boot) → login 401 hàng loạt; `.jtl` giữ tại `evidence/runs/load-invalid-fixture/`, không dùng làm kết quả |
+| Chạy Load lần 2 (30 VU, 10′) + thu `.jtl` + HTML + sampler | 🔄 | preflight OK, đang chạy nền (18:10~, xong ~18:20); baseline RSS 55MB |
 | Task 2 (AI analysis + misinterpretation hunt) | ⬜ | chưa tới |
 | Task 3 (CI proposal) + Agent Skill | ⬜ | chưa tới |
 | Report + audit + critique + video + zip nộp | ⬜ | video cần bạn quay |
@@ -63,6 +64,7 @@
 > **Bắt buộc backup DB** trước khi test:
 > `cp backend/database.sqlite backend/database.hw05.backup.sqlite`
 > Khi cần chạy lại từ trạng thái sạch: `cp backend/database.hw05.backup.sqlite backend/database.sqlite`
+> ⚠️ **Backend DROP toàn bộ bảng mỗi lần boot** (`initDatabase()` trong `backend/database.js`) — restart backend **xoá sạch** users/orders/products đã seed (đã dính 01/12: Load lần 1 invalid). Quy trình đúng: restart → `seed-users.sh` → `preflight.sh` → mới chạy. Backup `.hw05.backup.sqlite` cũng **chưa có** perf users (backup trước khi seed) nên restore xong phải seed lại.
 > **Restart backend giữa các scenario**: giỏ hàng nằm trong biến RAM `userCarts`, không reset theo DB → nếu không restart, RSS tăng dần và làm sai "memory ceiling".
 
 ### 1.2. Endpoint groups & endpoint cụ thể

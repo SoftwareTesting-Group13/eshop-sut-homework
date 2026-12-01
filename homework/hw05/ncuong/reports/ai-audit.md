@@ -164,15 +164,22 @@ Bỏ 2 commit này nhé, 2 commit này của homework tuần khác, ko cần qua
 
 Triển tiếp những gì cần làm đi, khi nào cần t thao tác thì nhắn lại. Nhớ tick checklist để biết tiến độ + AI Audit nhé.
 ```
+---
+
+## Interaction AI-HW05-009 — Load lần 1 invalid (fixture bị xoá) + preflight script
+
+- **AI tool:** OpenCode agent — Muse Spark 1.3 Contributor (`opencode-go`)
+- **Date and time:** 2026-12-01 18:00–18:10 ICT
+- **Commit liên quan:** (commit `fix(hw05)` + `docs(hw05)` sau interaction này)
+
+### Your prompt
+
+_(Không có prompt mới — AI tự phân tích kết quả Load run nền vừa xong.)_
 
 ### The AI output
 
-- Phụ lục A (mẫu điền prompt cho `4bc8829`/`f8bfcc8`) **đã bỏ**: sinh viên xác nhận 2 commit thuộc homework tuần khác, out-of-scope HW05.
-- Tiếp tục Task 1: reset backend + chạy Load thật (30 VU, 10 phút); checklist + audit tick theo từng đợt.
-- Nguyên tắc từ nay: mỗi đợt việc = 1 commit + 1 audit entry + tick checklist.
-
----
-
-## Phụ lục A — (ĐÃ BỎ — out-of-scope)
-
-Sinh viên xác nhận (01/12): `4bc8829` và `f8bfcc8` thuộc homework tuần khác, **không cần audit trong HW05**. Không bịa prompt/output cho 2 commit này.
+- Load lần 1 (30 VU, 10′): 6829 samples, Err **66.53%** — login 401 ×1148, cart/checkout/my-orders 403, chỉ read-heavy 200. Backend log không có lỗi; RSS phẳng ~58MB.
+- Chẩn đoán từ `.jtl` + DB: `initDatabase()` trong `backend/database.js` chạy `DROP TABLE IF EXISTS` **toàn bộ bảng mỗi lần boot** → lần restart backend 17:55 đã xoá 60 perf users (DB chỉ còn admin/test) → login 401 "user not found" → token NO_TOKEN → `jwt.verify` fail → 403 hàng loạt. Chuỗi nhân-quả khớp 100% số liệu `.jtl` (đã verify: early sample đã 401; `COUNT perf users = 0`).
+- Đây là **lỗi执行 của test (fixture sai), không phải bug performance của SUT** → `.jtl` lần 1 invalid, chuyển vào `evidence/runs/load-invalid-fixture/` (giữ làm bằng chứng phương pháp, không dùng làm kết quả), không âm thầm xoá.
+- Phát hiện phụ (ứng viên GitHub Issue, cần check trùng #128–136): **restart backend xoá toàn bộ dữ liệu** (users/orders/products tự tạo) — demo app nhưng là hành vi mất dữ liệu; `cart` RAM cũng mất theo.
+- Fix quy trình: `scripts/preflight.sh` (fail-fast: backend 200, users ≥ threads, locked = 0, seed login OK) — **bắt buộc chạy trước mọi scenario**; re-seed 60 users; verify login perf01 OK (RSS 55MB); chạy lại Load lần 2 (preflight OK, đang chạy nền ~18:00–18:10).
