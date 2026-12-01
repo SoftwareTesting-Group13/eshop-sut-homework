@@ -287,3 +287,34 @@ I use AI tools for the following tasks,
   2. **Sơ đồ luồng Mermaid (`flowchart TD`):** Bao phủ trọn vòng đời từ `Git Push / PR / Nightly Cron` → `Diff Analyzer` → 4 tầng thực thi → `Reset & Seed DB sạch` → `JMeter Non-GUI + Telemetry RAM/CPU` → `Rolling Baseline (5 lần chạy main gần nhất)` → `Retry-on-Regression (2/2)` → `Block PR + Comment + Artifact HTML` hoặc `Pass & cập nhật Rolling Baseline`.
   3. **Cơ chế phát hiện suy giảm p95 (Dual-Guard Threshold):** Công thức kết hợp điều kiện kép `(C_p95 - B_p95)/B_p95 > 25%` VÀ `(C_p95 - B_p95) > 10 ms` (kèm Golden Release Anchor chống baseline drift), minh họa trực tiếp bằng số liệu EShop (`12 ms → 15 ms` và `17 ms → 22 ms` không báo giả; `12 ms → 25 ms` và `187 ms → 245 ms` bắt regression), tách 3 rổ lỗi (`HTTP 5xx`/timeout hard fail; `401/403` lockout kiểm soát riêng kèm đếm `401` bắt hồi quy TOCTOU; giám sát RAM nền `21.7 MB` và độ dốc heap/rss trong Nightly Soak).
   4. **Phân tích đánh đổi (Cost vs. False Alarms):** Bảng 5 trục đánh đổi chi tiết (phạm vi chạy trên commit, GitHub-hosted Noisy Neighbors vs. Self-hosted runner, độ nhạy ngưỡng p95/GC jitter, Blocking vs. Advisory PR gate, Reset DB & Soak Test) kèm chiến lược giảm thiểu tối ưu (2-Tier PR vs. Nightly, Self-hosted runner cố định, Warm-up 15–30s, Dual-Guard, Retry-on-Regression 2/2).
+
+---
+
+## Interaction 008 — Tạo JMeter Test Plan cho Endurance / Soak Test (`23120273_Endurance_20261201.jmx`)
+
+- **AI Tool:** Antigravity IDE (Gemini 4 Neon)
+- **Date & Time:** 2026-12-01 18:57:09
+
+### User Prompt
+
+> Dựa trên cấu trúc chuẩn của file `performance/23120273_Load_20261130.jmx` (cùng luồng 3 API: `POST /api/login` trích `$.token`, `GET /api/products?search=${keyword}`, `POST /api/checkout` kèm Bearer token và các Assertion), hãy tạo file JMeter 5.6.3 test plan cho Endurance / Soak Test lưu tại `performance/23120273_Endurance_20261201.jmx`:
+>
+> - 1 Thread Group: `80 VU`, Ramp-up `30s`, Duration `600s` (10 phút), Loop Infinite (`-1`), Scheduler `true`.
+> - Think-time: `Uniform Random Timer` (Offset `300` ms, Range `300` ms).
+> - CSV Data Set Config: bắt buộc dùng `data/users_load.csv` (toàn tài khoản hợp lệ, không kích hoạt lockout) và `data/checkout_data.csv` (`ignoreFirstLine=true`, `recycle=true`, `shareMode.all`).
+> - Listener: `Summary Report`.
+>
+> Xác thực cú pháp XML hợp lệ bằng PowerShell
+
+### AI Output
+
+- **File đã tạo:** `eshop-sut-homework/performance/23120273_Endurance_20261201.jmx` (tương thích Apache JMeter 5.6.3).
+- **Cấu hình đã thiết lập:**
+  - `ThreadGroup`: `80` VU, Ramp-up `30s`, Duration `600s` (10 phút), Delay `0s`, Loop Infinite (`-1`), Scheduler `true`.
+  - `HTTP Request Defaults` (`http://localhost:3000`, `UTF-8`), `HTTP Header Manager` (`Content-Type: application/json`).
+  - 2 `CSV Data Set Config` (`ignoreFirstLine=true`, `recycle=true`, `shareMode=shareMode.all`): `data/users_load.csv` (`email,password`) và `data/checkout_data.csv` (`keyword,total_amount,shipping_address`).
+  - `UniformRandomTimer`: Offset `300 ms`, Range `300.0 ms` (think-time 300–600 ms).
+  - Luồng 3 API tuần tự giữ nguyên cấu trúc chuẩn (`1. POST Login` + JSON Extractor `$.token` → `token`, `2. GET Search Products`, `3. POST Checkout` + Bearer Header Manager) kèm đầy đủ Response Assertion (`HTTP 200`) và JSON Assertion (`$.token`, `$[0].id`, `$.orderId`).
+  - Listener: `Summary Report` (`guiclass="SummaryReport"`).
+- **Kết quả xác thực XML bằng PowerShell:**
+  - `VALID XML | JMeter=5.6.3 | VU=80 | RampUp=30s | Duration=600s | Loops=-1 | Scheduler=true | Timer=300ms+300.0ms | CSV=[data/users_load.csv, data/checkout_data.csv] | Listener=SummaryReport`.
