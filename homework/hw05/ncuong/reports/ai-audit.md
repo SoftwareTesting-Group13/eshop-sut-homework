@@ -296,3 +296,22 @@ _(Không có prompt mới — tiếp tục lệnh "triển tiếp" ở AI-HW05-0
 - `skills/performance-test-writer/SKILL.md`: trigger/input-output, ladder 6 bước, hard rules từ sự cố HW05 thật (restart mất fixture, 403 NO_TOKEN, OOM View Results Tree, đơn vị sample/workflow), output contract.
 - `skills/performance-test-writer/demo-script.md`: kịch bản quay video demo skill 4–5 phút (do sinh viên tự quay — cần giọng thật).
 - Tick checklist: soak/Task 2/Task 3/skill ✅; còn lại main report + README + critique + PDF + ảnh evidence + video + zip.
+
+---
+
+## Interaction AI-HW05-016 — Tổng quát hoá SKILL.md
+
+- **AI tool:** OpenCode agent — Muse Spark 1.3 Contributor (`opencode-go`)
+- **Date and time:** 2026-12-01 ~19:35 ICT
+- **Commit liên quan:** (commit `feat(hw05)` sau interaction này)
+
+### Your prompt
+
+```text
+Tối ưu lại SKILL.md đi, cho nó tổng quát hóa lên để có thể ứng dụng lại ở mọi case performance test về sau nhé.
+```
+
+### The AI output
+
+- Viết lại `SKILL.md` theo style skill HW04: frontmatter (name + description), core tổng quát tool-agnostic (JMeter default, k6/postman ghi chú), inputs/procedure 8 bước (mỗi bước 1 prompt + artifact kiểm chứng), hard rules, output contract, pre-delivery check, common pitfalls — không còn hard-code EShop.
+- Tách phần EShop thành `examples/eshop-hw05.md` (inputs, 4 run + số liệu, 3 incidents) và `references/workflow.md` (prompt template từng bước).
