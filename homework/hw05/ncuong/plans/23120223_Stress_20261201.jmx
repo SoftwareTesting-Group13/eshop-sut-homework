@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
+  <TestPlan testname="HW05 Stress - EShop E2E" guiclass="TestPlanGui" testclass="TestPlan" enabled="true">
+    <boolProp name="TestPlan.functional_mode">false</boolProp>
+    <boolProp name="TestPlan.serialize_threadgroups">true</boolProp>
+    <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" enabled="true">
+      <collectionProp name="Arguments.arguments">
+        <elementProp name="BASE_HOST" elementType="Argument">
+          <stringProp name="Argument.name">BASE_HOST</stringProp>
+          <stringProp name="Argument.value">localhost</stringProp>
+          <stringProp name="Argument.metadata">=</stringProp>
+        </elementProp>
+        <elementProp name="BASE_PORT" elementType="Argument">
+          <stringProp name="Argument.name">BASE_PORT</stringProp>
+          <stringProp name="Argument.value">3000</stringProp>
+          <stringProp name="Argument.metadata">=</stringProp>
+        </elementProp>
+      </collectionProp>
+    </elementProp>
+  </TestPlan>
+  <hashTree>
+    <CSVDataSet testname="CSV usersCsv" guiclass="TestBeanGUI" testclass="CSVDataSet" enabled="true">
+      <stringProp name="delimiter">,</stringProp>
+      <stringProp name="fileEncoding">UTF-8</stringProp>
+      <stringProp name="filename">${__P(usersCsv,../data/users.csv)}</stringProp>
+      <boolProp name="ignoreFirstLine">true</boolProp>
+      <boolProp name="quotedData">true</boolProp>
+      <boolProp name="recycle">true</boolProp>
+      <stringProp name="shareMode">shareMode.all</stringProp>
+      <boolProp name="stopThread">false</boolProp>
+      <stringProp name="variableNames">email,password</stringProp>
+    </CSVDataSet>
+    <hashTree/>
+    <CSVDataSet testname="CSV productsCsv" guiclass="TestBeanGUI" testclass="CSVDataSet" enabled="true">
+      <stringProp name="delimiter">,</stringProp>
+      <stringProp name="fileEncoding">UTF-8</stringProp>
+      <stringProp name="filename">${__P(productsCsv,../data/products.csv)}</stringProp>
+      <boolProp name="ignoreFirstLine">true</boolProp>
+      <boolProp name="quotedData">true</boolProp>
+      <boolProp name="recycle">true</boolProp>
+      <stringProp name="shareMode">shareMode.all</stringProp>
+      <boolProp name="stopThread">false</boolProp>
+      <stringProp name="variableNames">product_id,search_term</stringProp>
+    </CSVDataSet>
+    <hashTree/>
+    <CSVDataSet testname="CSV checkoutCsv" guiclass="TestBeanGUI" testclass="CSVDataSet" enabled="true">
+      <stringProp name="delimiter">,</stringProp>
+      <stringProp name="fileEncoding">UTF-8</stringProp>
+      <stringProp name="filename">${__P(checkoutCsv,../data/checkout.csv)}</stringProp>
+      <boolProp name="ignoreFirstLine">true</boolProp>
+      <boolProp name="quotedData">true</boolProp>
+      <boolProp name="recycle">true</boolProp>
+      <stringProp name="shareMode">shareMode.all</stringProp>
+      <boolProp name="stopThread">false</boolProp>
+      <stringProp name="variableNames">item_id,item_name,item_price,quantity,total_amount,shipping_address</stringProp>
+    </CSVDataSet>
+    <hashTree/>
+    <ThreadGroup testname="E2E Users (Stress)" guiclass="ThreadGroupGui" testclass="ThreadGroup" enabled="true">
+      <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+      <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller" enabled="true">
+        <boolProp name="LoopController.continue_forever">false</boolProp>
+        <stringProp name="LoopController.loops">-1</stringProp>
+      </elementProp>
+      <stringProp name="ThreadGroup.num_threads">${__P(threads,150)}</stringProp>
+      <stringProp name="ThreadGroup.ramp_time">${__P(rampUp,300)}</stringProp>
+      <boolProp name="ThreadGroup.scheduler">true</boolProp>
+      <stringProp name="ThreadGroup.duration">${__P(duration,900)}</stringProp>
+      <stringProp name="ThreadGroup.delay">0</stringProp>
+    </ThreadGroup>
+    <hashTree>
+      <HeaderManager testname="JSON + Bearer" guiclass="HeaderPanel" testclass="HeaderManager" enabled="true">
+        <collectionProp name="HeaderManager.headers">
+          <elementProp name="" elementType="Header">
+            <stringProp name="Header.name">Content-Type</stringProp>
+            <stringProp name="Header.value">application/json</stringProp>
+          </elementProp>
+          <elementProp name="" elementType="Header">
+            <stringProp name="Header.name">Authorization</stringProp>
+            <stringProp name="Header.value">Bearer ${authToken}</stringProp>
+          </elementProp>
+        </collectionProp>
+      </HeaderManager>
+      <hashTree/>
+      <UniformRandomTimer testname="Think time 1000-3000ms" guiclass="UniformRandomTimerGui" testclass="UniformRandomTimer" enabled="true">
+        <stringProp name="ConstantTimer.delay">1000</stringProp>
+        <stringProp name="RandomTimer.range">2000.0</stringProp>
+      </UniformRandomTimer>
+      <hashTree/>
+      <HTTPSamplerProxy testname="01 Login (auth-heavy)" guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" enabled="true">
+        <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+        <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+          <collectionProp name="Arguments.arguments">
+            <elementProp name="" elementType="HTTPArgument">
+              <boolProp name="HTTPArgument.always_encode">false</boolProp>
+              <stringProp name="Argument.value">{"email":"${email}","password":"${password}"}</stringProp>
+              <stringProp name="Argument.metadata">=</stringProp>
+            </elementProp>
+          </collectionProp>
+        </elementProp>
+        <stringProp name="HTTPSampler.domain">${BASE_HOST}</stringProp>
+        <stringProp name="HTTPSampler.port">${BASE_PORT}</stringProp>
+        <stringProp name="HTTPSampler.protocol">http</stringProp>
+        <stringProp name="HTTPSampler.path">/api/login</stringProp>
+        <stringProp name="HTTPSampler.method">POST</stringProp>
+        <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+        <boolProp name="HTTPSampler.use_keepalive">false</boolProp>
+      </HTTPSamplerProxy>
+      <hashTree>
+        <JSONPostProcessor testname="Extract token" guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" enabled="true">
+          <stringProp name="JSONPostProcessor.referenceNames">authToken</stringProp>
+          <stringProp name="JSONPostProcessor.jsonPathExprs">$.token</stringProp>
+          <stringProp name="JSONPostProcessor.match_numbers">1</stringProp>
+          <stringProp name="JSONPostProcessor.defaultValues">NO_TOKEN</stringProp>
+        </JSONPostProcessor>
+        <hashTree/>
+        <ResponseAssertion testname="Assert 200" guiclass="AssertionGui" testclass="ResponseAssertion" enabled="true">
+          <collectionProp name="Asserion.test_strings">
+            <stringProp name="999999">200</stringProp>
+          </collectionProp>
+          <stringProp name="Assertion.custom_message"/>
+          <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+          <boolProp name="Assertion.assume_success">false</boolProp>
+          <intProp name="Assertion.test_type">2</intProp>
+        </ResponseAssertion>
+        <hashTree/>
+        <ResponseAssertion testname="Assert &quot;token&quot;" guiclass="AssertionGui" testclass="ResponseAssertion" enabled="true">
+          <collectionProp name="Asserion.test_strings">
+            <stringProp name="999999">"token"</stringProp>
+          </collectionProp>
+          <stringProp name="Assertion.custom_message"/>
+          <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+          <boolProp name="Assertion.assume_success">false</boolProp>
+          <intProp name="Assertion.test_type">2</intProp>
+        </ResponseAssertion>
+        <hashTree/>
+        <DurationAssertion testname="Timeout 5s" guiclass="DurationAssertionGui" testclass="DurationAssertion" enabled="true">
+          <stringProp name="DurationAssertion.duration">5000</stringProp>
+        </DurationAssertion>
+        <hashTree/>
+      </hashTree>
+      <HTTPSamplerProxy testname="02 Search products (read-heavy)" guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" enabled="true">
+        <stringProp name="HTTPSampler.domain">${BASE_HOST}</stringProp>
+        <stringProp name="HTTPSampler.port">${BASE_PORT}</stringProp>
+        <stringProp name="HTTPSampler.protocol">http</stringProp>
+        <stringProp name="HTTPSampler.path">/api/products?search=${search_term}</stringProp>
+        <stringProp name="HTTPSampler.method">GET</stringProp>
+        <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+        <boolProp name="HTTPSampler.use_keepalive">false</boolProp>
+      </HTTPSamplerProxy>
+      <hashTree>
+        <ResponseAssertion testname="Assert 200" guiclass="AssertionGui" testclass="ResponseAssertion" enabled="true">
+          <collectionProp name="Asserion.test_strings">
+            <stringProp name="999999">200</stringProp>
+          </collectionProp>
+          <stringProp name="Assertion.custom_message"/>
+          <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+          <boolProp name="Assertion.assume_success">false</boolProp>
+          <intProp name="Assertion.test_type">2</intProp>
+        </ResponseAssertion>
+        <hashTree/>
+        <DurationAssertion testname="Timeout 5s" guiclass="DurationAssertionGui" testclass="DurationAssertion" enabled="true">
+          <stringProp name="DurationAssertion.duration">5000</stringProp>
+        </DurationAssertion>
+        <hashTree/>
+      </hashTree>
+      <HTTPSamplerProxy testname="03 Product detail (read-heavy)" guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" enabled="true">
+        <stringProp name="HTTPSampler.domain">${BASE_HOST}</stringProp>
+        <stringProp name="HTTPSampler.port">${BASE_PORT}</stringProp>
+        <stringProp name="HTTPSampler.protocol">http</stringProp>
+        <stringProp name="HTTPSampler.path">/api/products/${product_id}</stringProp>
+        <stringProp name="HTTPSampler.method">GET</stringProp>
+        <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+        <boolProp name="HTTPSampler.use_keepalive">false</boolProp>
+      </HTTPSamplerProxy>
+      <hashTree>
+        <ResponseAssertion testname="Assert 200" guiclass="AssertionGui" testclass="ResponseAssertion" enabled="true">
+          <collectionProp name="Asserion.test_strings">
+            <stringProp name="999999">200</stringProp>
+          </collectionProp>
+          <stringProp name="Assertion.custom_message"/>
+          <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+          <boolProp name="Assertion.assume_success">false</boolProp>
+          <intProp name="Assertion.test_type">2</intProp>
+        </ResponseAssertion>
+        <hashTree/>
+        <DurationAssertion testname="Timeout 5s" guiclass="DurationAssertionGui" testclass="DurationAssertion" enabled="true">
+          <stringProp name="DurationAssertion.duration">5000</stringProp>
+        </DurationAssertion>
+        <hashTree/>
+      </hashTree>
+      <HTTPSamplerProxy testname="04 Add to cart (transactional)" guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" enabled="true">
+        <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+        <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+          <collectionProp name="Arguments.arguments">
+            <elementProp name="" elementType="HTTPArgument">
+              <boolProp name="HTTPArgument.always_encode">false</boolProp>
+              <stringProp name="Argument.value">{"id":${item_id},"name":"${item_name}","price":${item_price},"quantity":${quantity}}</stringProp>
+              <stringProp name="Argument.metadata">=</stringProp>
+            </elementProp>
+          </collectionProp>
+        </elementProp>
+        <stringProp name="HTTPSampler.domain">${BASE_HOST}</stringProp>
+        <stringProp name="HTTPSampler.port">${BASE_PORT}</stringProp>
+        <stringProp name="HTTPSampler.protocol">http</stringProp>
+        <stringProp name="HTTPSampler.path">/api/cart</stringProp>
+        <stringProp name="HTTPSampler.method">POST</stringProp>
+        <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+        <boolProp name="HTTPSampler.use_keepalive">false</boolProp>
+      </HTTPSamplerProxy>
+      <hashTree>
+        <ResponseAssertion testname="Assert 200" guiclass="AssertionGui" testclass="ResponseAssertion" enabled="true">
+          <collectionProp name="Asserion.test_strings">
+            <stringProp name="999999">200</stringProp>
+          </collectionProp>
+          <stringProp name="Assertion.custom_message"/>
+          <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+          <boolProp name="Assertion.assume_success">false</boolProp>
+          <intProp name="Assertion.test_type">2</intProp>
+        </ResponseAssertion>
+        <hashTree/>
+        <DurationAssertion testname="Timeout 5s" guiclass="DurationAssertionGui" testclass="DurationAssertion" enabled="true">
+          <stringProp name="DurationAssertion.duration">5000</stringProp>
+        </DurationAssertion>
+        <hashTree/>
+      </hashTree>
+      <HTTPSamplerProxy testname="05 Checkout (transactional)" guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" enabled="true">
+        <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+        <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+          <collectionProp name="Arguments.arguments">
+            <elementProp name="" elementType="HTTPArgument">
+              <boolProp name="HTTPArgument.always_encode">false</boolProp>
+              <stringProp name="Argument.value">{"total_amount":${total_amount},"shipping_address":"${shipping_address}"}</stringProp>
+              <stringProp name="Argument.metadata">=</stringProp>
+            </elementProp>
+          </collectionProp>
+        </elementProp>
+        <stringProp name="HTTPSampler.domain">${BASE_HOST}</stringProp>
+        <stringProp name="HTTPSampler.port">${BASE_PORT}</stringProp>
+        <stringProp name="HTTPSampler.protocol">http</stringProp>
+        <stringProp name="HTTPSampler.path">/api/checkout</stringProp>
+        <stringProp name="HTTPSampler.method">POST</stringProp>
+        <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+        <boolProp name="HTTPSampler.use_keepalive">false</boolProp>
+      </HTTPSamplerProxy>
+      <hashTree>
+        <ResponseAssertion testname="Assert 200" guiclass="AssertionGui" testclass="ResponseAssertion" enabled="true">
+          <collectionProp name="Asserion.test_strings">
+            <stringProp name="999999">200</stringProp>
+          </collectionProp>
+          <stringProp name="Assertion.custom_message"/>
+          <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+          <boolProp name="Assertion.assume_success">false</boolProp>
+          <intProp name="Assertion.test_type">2</intProp>
+        </ResponseAssertion>
+        <hashTree/>
+        <ResponseAssertion testname="Assert &quot;orderId&quot;" guiclass="AssertionGui" testclass="ResponseAssertion" enabled="true">
+          <collectionProp name="Asserion.test_strings">
+            <stringProp name="999999">"orderId"</stringProp>
+          </collectionProp>
+          <stringProp name="Assertion.custom_message"/>
+          <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+          <boolProp name="Assertion.assume_success">false</boolProp>
+          <intProp name="Assertion.test_type">2</intProp>
+        </ResponseAssertion>
+        <hashTree/>
+        <DurationAssertion testname="Timeout 5s" guiclass="DurationAssertionGui" testclass="DurationAssertion" enabled="true">
+          <stringProp name="DurationAssertion.duration">5000</stringProp>
+        </DurationAssertion>
+        <hashTree/>
+      </hashTree>
+      <HTTPSamplerProxy testname="06 My orders (transactional)" guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" enabled="true">
+        <stringProp name="HTTPSampler.domain">${BASE_HOST}</stringProp>
+        <stringProp name="HTTPSampler.port">${BASE_PORT}</stringProp>
+        <stringProp name="HTTPSampler.protocol">http</stringProp>
+        <stringProp name="HTTPSampler.path">/api/orders/my-orders</stringProp>
+        <stringProp name="HTTPSampler.method">GET</stringProp>
+        <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+        <boolProp name="HTTPSampler.use_keepalive">false</boolProp>
+      </HTTPSamplerProxy>
+      <hashTree>
+        <ResponseAssertion testname="Assert 200" guiclass="AssertionGui" testclass="ResponseAssertion" enabled="true">
+          <collectionProp name="Asserion.test_strings">
+            <stringProp name="999999">200</stringProp>
+          </collectionProp>
+          <stringProp name="Assertion.custom_message"/>
+          <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+          <boolProp name="Assertion.assume_success">false</boolProp>
+          <intProp name="Assertion.test_type">2</intProp>
+        </ResponseAssertion>
+        <hashTree/>
+        <DurationAssertion testname="Timeout 5s" guiclass="DurationAssertionGui" testclass="DurationAssertion" enabled="true">
+          <stringProp name="DurationAssertion.duration">5000</stringProp>
+        </DurationAssertion>
+        <hashTree/>
+      </hashTree>
+      <ResultCollector guiclass="StatVisualizer" testclass="ResultCollector" testname="AggregateReport" enabled="true">
+        <boolProp name="ResultCollector.error_logging">false</boolProp>
+        <objProp>
+          <name>saveConfig</name>
+          <value class="SampleSaveConfiguration">
+            <boolProp name="fieldNames">true</boolProp>
+            <boolProp name="time">true</boolProp>
+            <boolProp name="latency">true</boolProp>
+            <boolProp name="timestamp">true</boolProp>
+            <boolProp name="success">true</boolProp>
+            <boolProp name="label">true</boolProp>
+            <boolProp name="code">true</boolProp>
+            <boolProp name="message">true</boolProp>
+            <boolProp name="threadName">true</boolProp>
+            <boolProp name="dataType">true</boolProp>
+            <boolProp name="encoding">false</boolProp>
+            <boolProp name="assertions">true</boolProp>
+            <boolProp name="subresults">false</boolProp>
+            <boolProp name="responseData">false</boolProp>
+            <boolProp name="samplerData">false</boolProp>
+            <boolProp name="xml">false</boolProp>
+            <boolProp name="threadCounts">true</boolProp>
+            <boolProp name="idleTime">true</boolProp>
+            <boolProp name="connectTime">true</boolProp>
+            <boolProp name="url">true</boolProp>
+            <boolProp name="bytes">true</boolProp>
+            <boolProp name="sentBytes">true</boolProp>
+          </value>
+        </objProp>
+      </ResultCollector>
+      <hashTree/>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

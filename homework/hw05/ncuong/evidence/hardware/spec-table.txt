@@ -1,0 +1,19 @@
+hostname: mbpm1.local
+whoami: cuong
+date: 2026-12-01T10:40:49Z
+
+ProductName:		macOS
+ProductVersion:		27.0.1
+BuildVersion:		26A434
+
+      Model Name: MacBook Pro
+      Model Identifier: MacBookPro17,1
+      Chip: Apple M1
+      Total Number of Cores: 8 (4 Performance and 4 Efficiency)
+      Memory: 16 GB
+      Serial Number (system): C02GT0Q2Q05Q
+
+RAM bytes: 17179869184 (16 GB)
+
+Apple M1
+   Device Node:               /dev/disk3s1s1
