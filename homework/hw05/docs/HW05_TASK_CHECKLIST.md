@@ -7,6 +7,26 @@
 
 ---
 
+## Tiến độ (cập nhật 01/12/2026 17:45 — commit `8d4cb20`)
+
+| Phase | Trạng thái | Ghi chú |
+| --- | :---: | --- |
+| Scaffold `homework/hw05/ncuong/` + backup DB + chạy backend | ✅ | `backend/database.hw05.backup.sqlite`; backend `localhost:3000` OK |
+| Seed data: 60 users + `products.csv` + `checkout.csv` | ✅ | `seed-users.sh` → created=60, skipped=0 |
+| Sinh 3 plan JMeter từ 1 workflow chung | ✅ | `23120223_{Load,Stress,Spike}_20261201.jmx`, XML hợp lệ, listener 3 loại khác nhau |
+| Script tiện ích (`jtl-stats`, `reset-db`, `teardown` + lệnh uninstall) | ✅ | `scripts/` |
+| Hardware spec table | ✅ | `evidence/hardware/spec-table.txt` (`mbpm1.local`, M1, 16GB) — còn thiếu ảnh chụp màn hình |
+| Cài JDK (Temurin) + JMeter | 🔄 | `brew install` đang chạy nền |
+| Dry-run 1 VU kiểm tra token/cart/checkout | ⏳ | chờ JMeter cài xong |
+| Chạy Load / Stress / Spike + soak, thu `.jtl` + HTML + screenshot | ⬜ | chưa tới |
+| Task 2 (AI analysis + misinterpretation hunt) | ⬜ | chưa tới |
+| Task 3 (CI proposal) + Agent Skill | ⬜ | chưa tới |
+| Report + audit + critique + video + zip nộp | ⬜ | video cần bạn quay |
+
+> Chú thích: ✅ xong · 🔄 đang chạy · ⏳ chờ bước trước · ⬜ chưa tới
+
+---
+
 ## 0. TL;DR — điều kiện đạt & điểm
 
 | # | Hạng mục | Yêu cầu tối thiểu | Bằng chứng bắt buộc | Điểm |
@@ -147,12 +167,12 @@ Ngày gợi ý trong tài liệu: `20261128` — **đổi theo ngày bạn chạ
 
 ### 3.1. Chuẩn bị môi trường (≈30 phút)
 
-- [ ] Cài JMeter: `brew install --cask temurin` (JDK) rồi `brew install jmeter`; kiểm tra `jmeter -v`.
+- [ ] Cài JMeter: `brew install --cask temurin` (JDK) rồi `brew install jmeter`; kiểm tra `jmeter -v`. — 🔄 đang chạy nền (bắt đầu 01/12 17:36)
       *(Máy hiện **chưa có Java/JMeter/k6**. k6 là bonus nhưng rubric ghi rõ `.jtl`/HTML → **JMeter an toàn hơn**; nếu chọn k6 phải map đủ 3 output tương đương và ghi rõ trong report.)*
-- [ ] Backup DB, chạy backend, xác nhận `curl http://localhost:3000/api/products`.
-- [ ] Seed account + sinh `users.csv`.
-- [ ] Chạy dry run 1 VU, 1 iteration: kiểm tra token extract, cart, checkout trả 200.
-- [ ] `brew install screenfetch` (hoặc dùng `system_profiler`) để chụp hardware report. Máy hiện tại: **MacBook Pro, Apple M1, 8 core (4P+4E), 16 GB RAM, hostname `mbpm1.local`** — hostname này phải khớp HW trước.
+- [x] Backup DB, chạy backend, xác nhận `curl http://localhost:3000/api/products`. — ✅ xong 01/12 (`database.hw05.backup.sqlite`, backend 200 OK)
+- [x] Seed account + sinh `users.csv`. — ✅ xong 01/12 (`seed-users.sh`: created=60)
+- [ ] Chạy dry run 1 VU, 1 iteration: kiểm tra token extract, cart, checkout trả 200. — ⏳ chờ JMeter cài xong
+- [ ] `brew install screenfetch` (hoặc dùng `system_profiler`) để chụp hardware report. — ✅ một nửa: `spec-table.txt` xong 01/12 bằng `system_profiler` (khỏi cài thêm); còn thiếu ảnh chụp màn hình. Máy hiện tại: **MacBook Pro, Apple M1, 8 core (4P+4E), 16 GB RAM, hostname `mbpm1.local`** — hostname này phải khớp HW trước.
 
 ### 3.2. Thiết kế workflow data-driven
 
@@ -434,7 +454,7 @@ Xuất Markdown + PDF.
 
 ## 8. Chống gian lận — kiểm tra trước khi nộp
 
-- [ ] Tên 3 plan đúng `23120223_{Load|Stress|Spike}_{YYYYMMDD}` (cả `.jmx` và `.jtl`).
+- [ ] Tên 3 plan đúng `23120223_{Load|Stress|Spike}_{YYYYMMDD}` (cả `.jmx` và `.jtl`). — ✅ một nửa: 3 `.jmx` đúng tên xong 01/12; `.jtl` chờ chạy.
 - [ ] `.jtl` nộp **đầy đủ**, không phải file summary; mở được bằng JMeter.
 - [ ] Video ≥ 6 phút, unlisted, giọng bạn, tool + resource monitor cùng frame, có `hostname`.
 - [ ] Hardware report hostname khớp HW trước (`mbpm1.local` — chụp lại `hostname` trong lúc làm).
