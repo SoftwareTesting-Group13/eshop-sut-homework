@@ -6,6 +6,10 @@ Rationale: the assignment requires all three plans to exercise the SAME
 workflow. Generating from a single WORKFLOW list makes that provable and
 reviewable (see human-review notes in the main report).
 
+JMX structure (JMeter 5.x requires this exact nesting):
+  jmeterTestPlan > hashTree > [TestPlan, hashTree[children...]]
+Every element is immediately followed by its own hashTree sibling.
+
 Usage: ./make-plans.py [--date YYYYMMDD] [--sid STUDENT_ID]
 Output: plans/{SID}_{Load,Stress,Spike}_{DATE}.jmx
 CSV paths are overridable at runtime: -JusersCsv=... -JproductsCsv=... -JcheckoutCsv=...
@@ -58,17 +62,17 @@ LISTENERS = {
 }
 
 SAVE_CONFIG = """<objProp><name>saveConfig</name><value class="SampleSaveConfiguration">
-<boolProp name="fieldNames">true</boolProp><boolProp name="time">true</boolProp>
-<boolProp name="latency">true</boolProp><boolProp name="timestamp">true</boolProp>
-<boolProp name="success">true</boolProp><boolProp name="label">true</boolProp>
-<boolProp name="code">true</boolProp><boolProp name="message">true</boolProp>
-<boolProp name="threadName">true</boolProp><boolProp name="dataType">true</boolProp>
-<boolProp name="encoding">false</boolProp><boolProp name="assertions">true</boolProp>
-<boolProp name="subresults">false</boolProp><boolProp name="responseData">false</boolProp>
-<boolProp name="samplerData">false</boolProp><boolProp name="xml">false</boolProp>
-<boolProp name="threadCounts">true</boolProp><boolProp name="idleTime">true</boolProp>
-<boolProp name="connectTime">true</boolProp><boolProp name="url">true</boolProp>
-<boolProp name="bytes">true</boolProp><boolProp name="sentBytes">true</boolProp>
+<time>true</time><latency>true</latency><timestamp>true</timestamp>
+<success>true</success><label>true</label><code>true</code>
+<message>true</message><threadName>true</threadName><dataType>true</dataType>
+<encoding>false</encoding><assertions>true</assertions>
+<subresults>false</subresults><responseData>false</responseData>
+<samplerData>false</samplerData><xml>false</xml><fieldNames>true</fieldNames>
+<responseHeaders>false</responseHeaders><requestHeaders>false</requestHeaders>
+<responseDataOnError>false</responseDataOnError><saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+<bytes>true</bytes><sentBytes>true</sentBytes><url>true</url>
+<threadCounts>true</threadCounts><idleTime>true</idleTime>
+<connectTime>true</connectTime>
 </value></objProp>"""
 
 
@@ -79,18 +83,24 @@ def el(tag, text=None, **attrs):
     return e
 
 
+def add(tree, element):
+    """Append element + its own hashTree sibling; return the child tree."""
+    tree.append(element)
+    child = el("hashTree")
+    tree.append(child)
+    return child
+
+
 def response_assertion(field, pattern):
     ra = el("ResponseAssertion", testname=f"Assert {pattern}",
             guiclass="AssertionGui", testclass="ResponseAssertion",
             enabled="true")
     cp = el("collectionProp", name="Asserion.test_strings")
-    sp = el("stringProp", pattern, name="999999")
-    cp.append(sp)
+    cp.append(el("stringProp", pattern, name="999999"))
     ra.append(cp)
     ra.append(el("stringProp", "", name="Assertion.custom_message"))
     ra.append(el("stringProp", field, name="Assertion.test_field"))
-    b = el("boolProp", "false", name="Assertion.assume_success")
-    ra.append(b)
+    ra.append(el("boolProp", "false", name="Assertion.assume_success"))
     ra.append(el("intProp", "2", name="Assertion.test_type"))  # Contains
     return ra
 
@@ -118,7 +128,10 @@ def sampler(step):
     s.append(el("stringProp", step["method"], name="HTTPSampler.method"))
     s.append(el("boolProp", "true", name="HTTPSampler.follow_redirects"))
     s.append(el("boolProp", "false", name="HTTPSampler.use_keepalive"))
-    ht = el("hashTree")
+    return s
+
+
+def sampler_children(sht, step):
     if step.get("extract_token"):
         jp = el("JSONPostProcessor", testname="Extract token",
                 guiclass="JSONPostProcessorGui",
@@ -131,27 +144,26 @@ def sampler(step):
                      name="JSONPostProcessor.match_numbers"))
         jp.append(el("stringProp", "NO_TOKEN",
                      name="JSONPostProcessor.defaultValues"))
-        ht.append(jp)
-        ht.append(el("hashTree"))
+        add(sht, jp)
     for pat in step["asserts"]:
         if pat == "200":
-            ht.append(response_assertion("Assertion.response_code", "200"))
+            add(sht, response_assertion("Assertion.response_code", "200"))
         else:
-            ht.append(response_assertion("Assertion.response_data",
-                                         f'"{pat}"'))
-        ht.append(el("hashTree"))
+            add(sht, response_assertion("Assertion.response_data",
+                                        f'"{pat}"'))
     dur = el("DurationAssertion", testname="Timeout 5s",
              guiclass="DurationAssertionGui", testclass="DurationAssertion",
              enabled="true")
     dur.append(el("stringProp", "5000", name="DurationAssertion.duration"))
-    ht.append(dur)
-    ht.append(el("hashTree"))
-    return s, ht
+    add(sht, dur)
 
 
-def build_plan(sid, scenario, date, params):
+def build_plan(scenario, params):
     root = el("jmeterTestPlan", version="1.2", properties="5.0",
               jmeter="5.6.3")
+    top = el("hashTree")
+    root.append(top)
+
     tp = el("TestPlan", testname=f"HW05 {scenario} - EShop E2E",
             guiclass="TestPlanGui", testclass="TestPlan", enabled="true")
     tp.append(el("boolProp", "false", name="TestPlan.functional_mode"))
@@ -169,11 +181,7 @@ def build_plan(sid, scenario, date, params):
         coll.append(ep)
     args.append(coll)
     tp.append(args)
-    root.append(tp)
-    top = el("hashTree")
-    root.append(top)
-    top.append(tp)  # placeholder replaced below
-    top.remove(tp)
+    plan_tree = add(top, tp)
 
     for fname, default, varnames in [
             ("usersCsv", "../data/users.csv", "email,password"),
@@ -195,8 +203,7 @@ def build_plan(sid, scenario, date, params):
         csv.append(el("stringProp", "shareMode.all", name="shareMode"))
         csv.append(el("boolProp", "false", name="stopThread"))
         csv.append(el("stringProp", varnames, name="variableNames"))
-        top.append(csv)
-        top.append(el("hashTree"))
+        add(plan_tree, csv)
 
     tg = el("ThreadGroup", testname=f"E2E Users ({scenario})",
             guiclass="ThreadGroupGui", testclass="ThreadGroup",
@@ -219,9 +226,7 @@ def build_plan(sid, scenario, date, params):
     tg.append(el("stringProp", "${__P(duration,%d)}" % params["duration"],
                  name="ThreadGroup.duration"))
     tg.append(el("stringProp", "0", name="ThreadGroup.delay"))
-    top.append(tg)
-    tht = el("hashTree")
-    top.append(tht)
+    tg_tree = add(plan_tree, tg)
 
     hm = el("HeaderManager", testname="JSON + Bearer",
             guiclass="HeaderPanel", testclass="HeaderManager",
@@ -234,8 +239,7 @@ def build_plan(sid, scenario, date, params):
         hp.append(el("stringProp", hval, name="Header.value"))
         headers.append(hp)
     hm.append(headers)
-    tht.append(hm)
-    tht.append(el("hashTree"))
+    add(tg_tree, hm)
 
     timer = el("UniformRandomTimer",
                testname=("Think time "
@@ -247,13 +251,11 @@ def build_plan(sid, scenario, date, params):
                     name="ConstantTimer.delay"))
     timer.append(el("stringProp", str(params["think_range"]),
                     name="RandomTimer.range"))
-    tht.append(timer)
-    tht.append(el("hashTree"))
+    add(tg_tree, timer)
 
     for step in WORKFLOW:
-        s, sht = sampler(step)
-        tht.append(s)
-        tht.append(sht)
+        sht = add(tg_tree, sampler(step))
+        sampler_children(sht, step)
 
     gui, err_only = LISTENERS[params["listener"]]
     rc = ET.fromstring(
@@ -261,8 +263,7 @@ def build_plan(sid, scenario, date, params):
         f'testname="{params["listener"]}" enabled="true">'
         f'<boolProp name="ResultCollector.error_logging">{err_only}'
         f"</boolProp>{SAVE_CONFIG}</ResultCollector>")
-    tht.append(rc)
-    tht.append(el("hashTree"))
+    add(tg_tree, rc)
     return root
 
 
@@ -275,11 +276,16 @@ def main():
     import os
     os.makedirs(a.outdir, exist_ok=True)
     for scen, params in SCENARIOS.items():
-        root = build_plan(a.sid, scen, a.date, params)
+        root = build_plan(scen, params)
+        # Structural self-check: root > hashTree > [TestPlan, hashTree]
+        kids = list(root)
+        assert len(kids) == 1 and kids[0].tag == "hashTree", kids
+        inner = list(kids[0])
+        assert inner[0].tag == "TestPlan", [e.tag for e in inner[:3]]
+        assert inner[1].tag == "hashTree", [e.tag for e in inner[:3]]
         xml = minidom.parseString(
             ET.tostring(root, encoding="unicode")).toprettyxml(
                 indent="  ", encoding="UTF-8")
-        # minidom adds extra blank lines; collapse them
         text = b"\n".join(
             ln for ln in xml.split(b"\n") if ln.strip()).decode("utf-8")
         path = (f"{a.outdir}/{a.sid}_{scen}_{a.date}.jmx")
