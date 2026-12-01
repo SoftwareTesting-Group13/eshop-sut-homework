@@ -19,7 +19,7 @@
 | Cài JDK (Temurin) + JMeter | ✅ | Temurin cần sudo → bỏ; `jmeter 5.6.3` + `openjdk@21` qua brew OK |
 | Dry-run 1 VU kiểm tra token/cart/checkout | ✅ | 32 samples, Err 0% (17:50) — plan chạy được, phát hiện & sửa 2 lỗi XML do AI sinh |
 | Sửa lỗi `.jmx` (TestPlan/hashTree nesting, saveConfig) | ✅ | generator có self-check cấu trúc từ nay |
-| Chạy Load / Stress / Spike + soak, thu `.jtl` + HTML + screenshot | ⬜ | chưa tới |
+| Chạy Load (30 VU, 10′) + thu `.jtl` + HTML + sampler | 🔄 | đang chạy nền (17:58~, xong ~18:09); backend reset sạch, baseline RSS 63MB |
 | Task 2 (AI analysis + misinterpretation hunt) | ⬜ | chưa tới |
 | Task 3 (CI proposal) + Agent Skill | ⬜ | chưa tới |
 | Report + audit + critique + video + zip nộp | ⬜ | video cần bạn quay |
