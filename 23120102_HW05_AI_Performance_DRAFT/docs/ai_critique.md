@@ -1,0 +1,10 @@
+# AI Critique (draft for student review)
+
+> Draft based on this run. Rewrite the personal-learning statements in your own voice before submission; the assignment grades your reflection.
+
+During this assignment, AI helped translate the endpoint specification into a repeatable workflow and drafted the Load, Stress, and Spike plans. It also made a concrete configuration mistake: the JMeter plans used `../data/users.csv` while instructing me to run from the HW05 package root. JMeter therefore read the parent folder's CSV, whose columns did not match the seven variables in the plans. The resulting `${searchTerm}` URL and Checkout `400` responses were caused by the test setup, not proof of an SUT defect. I corrected the path to `data/users.csv`, aligned the CSV fields, and used per-thread readers. The final JTLs then recorded zero failed samples across 40, 150, and 150 requests. I did not weaken the assertions to get a green run; I fixed the request data after comparing it with a successful manual workflow. That distinction matters: genuine SUT failures should remain visible, while malformed or unresolved test inputs should be corrected.
+
+AI also needed human review of performance claims. The short JMeter runs produced p95 values of 22.45 ms, 13.00 ms, and 18.35 ms, but their different ramp profiles and short durations do not establish maximum capacity. The 10-minute read-only soak only demonstrated a stable floor at 8 VUs; without process CPU/RAM and a step-up test, it cannot prove the hardware limit. The assistant's restricted shell could not start JMeter because of Windows Java Preferences access, but I ran JMeter locally and used those real JTLs as the primary results. I learned to use AI for drafts and metric checks, then verify file paths, request data, assertions, and every numeric claim against the raw output. I remain responsible for collecting evidence AI cannot supply truthfully, including my machine's resource measurements and my own narrated demo.
+
+**Word count:** 285
+
