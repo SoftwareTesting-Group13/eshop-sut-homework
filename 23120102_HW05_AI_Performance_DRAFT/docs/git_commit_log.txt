@@ -1,0 +1,6 @@
+fd7b387 (HEAD -> hw04/23120102) docs: add package guide and performance testing skill
+5df4ebf evidence: add runtime screenshots and DxDiag report
+d69c4ef docs: add performance report and AI analysis
+8ce9c35 results: add k6 outputs and 10-minute soak
+d711b05 results: add JMeter JTL logs and HTML dashboards
+31333f7 test: add load stress and spike plans with CSV data
