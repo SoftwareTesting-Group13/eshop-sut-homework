@@ -1,0 +1,6 @@
+"metric","value_a","value_b"
+"http_reqs","150","1.4705776543437203"
+"http_req_duration_ms","2.5821179999999995","5.8891199999999975"
+"http_req_failed_rate","0",""
+"checks_passed_rate","1",""
+"iterations","30","0.2941155308687441"
