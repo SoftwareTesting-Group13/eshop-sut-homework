@@ -1,288 +1,67 @@
-# Đặc tả Yêu cầu Hệ thống (System Requirements Specification)
+# HW05 — Performance Testing (EShop SUT)
 
-# EShop — Phiên bản dành cho Kiểm thử Phần mềm
-
-> **Phạm vi tài liệu**: Mô tả **yêu cầu nghiệp vụ đúng** của hệ thống EShop.
-> Sinh viên sử dụng tài liệu này làm cơ sở thiết kế test case, sau đó kiểm thử hệ thống thực để tìm ra các điểm triển khai không tuân thủ đặc tả.
-
----
-
-## 1. Tổng quan Hệ thống
-
-Hệ thống EShop là nền tảng thương mại điện tử bao gồm 4 thành phần:
-
-| Thành phần   | Công nghệ                   | URL mặc định            |
-| ------------ | --------------------------- | ----------------------- |
-| Backend API  | Node.js + Express + SQLite  | `http://localhost:3000` |
-| Frontend Web | React + Vite + Tailwind CSS | `http://localhost:5173` |
-| Web Admin    | React + Vite + Tailwind CSS | `http://localhost:5174` |
-| Mobile App   | React Native + Expo         | IP LAN của máy chủ      |
-
-**Tài khoản mặc định:**
-
-- Admin: `admin@eshop.com` / `Admin123!`
-- User test: `test@eshop.com` / `Test1234!`
+- **Sinh viên thực hiện:** Nguyễn Gia Huy
+- **MSSV:** `23120273`
+- **Hệ thống kiểm thử (SUT):** EShop Backend (`Node.js + Express + SQLite`, `http://localhost:3000`) — dựa trên https://github.com/ttbhanh/eshop-sut
+- **Public GitHub Repository:** https://github.com/SoftwareTesting-Group13/eshop-sut-homework
+- **Video Demo (YouTube Unlisted, ≥ 6 phút, thuyết minh tiếng Việt):** https://youtu.be/hllFp1za7JQ
+- **Công cụ sử dụng:** Apache JMeter `5.6.3`, Windows Task Manager / PowerShell Resource Monitor, Antigravity IDE (`Gemini 4 Neon`)
 
 ---
 
-## 2. Quản lý Tài khoản (Authentication & Authorization)
+## 1. Bảng Tự Đánh Giá (Assessment Template — Mục 15)
 
-### FR-01: Đăng ký tài khoản
-
-- Người dùng phải cung cấp: **Họ Tên**, **Email**, **Mật khẩu**.
-- Email phải có định dạng hợp lệ (`user@domain.com`) và là duy nhất trong hệ thống.
-- **Yêu cầu mật khẩu mạnh**: Tối thiểu 8 ký tự, có ít nhất 1 chữ hoa, 1 chữ thường, 1 chữ số và 1 ký tự đặc biệt (`@`, `$`, `!`, `%`, `*`, `?`, `&`).
-- Phải có trường **Xác nhận mật khẩu** — hệ thống từ chối nếu hai trường không khớp.
-- Sau khi đăng ký thành công, người dùng được chuyển tới trang Đăng nhập.
-
-### FR-02: Đăng nhập & Khóa tài khoản
-
-- Người dùng nhập Email và Mật khẩu.
-- Sau mỗi lần đăng nhập sai, hệ thống tăng bộ đếm lên **đúng 1 đơn vị**.
-- Nếu đăng nhập sai từ **3 lần trở lên** liên tiếp, tài khoản bị tạm khóa **30 giây** (môi trường demo). Hệ thống trả về thông báo lỗi phù hợp; không để lộ chi tiết nguyên nhân.
-- Đăng nhập thành công trả về JWT Token. Token được lưu phía client và gửi kèm tất cả các yêu cầu có xác thực qua header `Authorization: Bearer <token>`.
-- Trường email phải dùng `type="email"` (có validate HTML5 format).
-
-### FR-03: Quên mật khẩu & Đặt lại mật khẩu (2 bước)
-
-**Bước 1 — Lấy mã OTP:**
-
-- Người dùng nhập địa chỉ Email đã đăng ký.
-- Hệ thống sinh mã OTP **6 chữ số ngẫu nhiên** và gửi qua Email (trong môi trường demo: hiển thị trực tiếp trên màn hình).
-- Giao diện phải hiển thị **chỉ báo bước (Step Indicator)** — ví dụ: "Bước 1 / 2".
-- Có nút **Quay lại đăng nhập**.
-
-**Bước 2 — Đặt lại mật khẩu:**
-
-- Người dùng nhập OTP, Mật khẩu mới, và **Xác nhận mật khẩu mới**.
-- Mật khẩu mới phải tuân thủ điều kiện như FR-01.
-- Hai trường mật khẩu phải khớp nhau.
-- OTP chỉ hợp lệ cho email đã yêu cầu, không thể dùng cho email khác.
-
-### FR-04: Quản lý hồ sơ cá nhân
-
-- Người dùng đã đăng nhập có thể cập nhật: **Họ Tên**, **Số điện thoại**, **Địa chỉ giao hàng mặc định**.
-- **Số điện thoại hợp lệ**: bắt đầu bằng số `0`, từ 10–11 chữ số.
-- Email không được phép thay đổi qua giao diện.
-- Người dùng chỉ có thể cập nhật hồ sơ của chính mình; không thể tự thay đổi thuộc tính `role`.
+| No. | Criteria | Grade | Self-Assessed Grade | Ghi chú tự đánh giá |
+| :-: | --- | :-: | :-: | --- |
+| **1** | Task 1 — Load testing | 30 | **30** | Đầy đủ test plan (`23120273_Load_20261130.jmx`), CSV data-driven, Summary Report, raw `.jtl`, HTML report, Endurance Test 10 phút tìm ngưỡng phần cứng, bằng chứng tài nguyên & video demo. |
+| **2** | Task 1 — Stress testing | 20 | **20** | Đầy đủ test plan (`23120273_Stress_20261130.jmx`), `users_stress.csv` kiểm thử Account Lockout, Aggregate Report, raw `.jtl`, HTML report, quy trình reset DB & bằng chứng Task Manager. |
+| **3** | Task 1 — Spike testing | 20 | **20** | Kiến trúc 2 Thread Group song song (Baseline + Spike, không dùng `Synchronizing Timer`), View Results Tree, raw `.jtl`, HTML report, đo đủ 3 pha Baseline → Spike → Recovery. |
+| **4** | Task 2 — AI analysis + misinterpretation hunt (with correct values from raw logs) | 10 | **10** | Đầy đủ bản nháp AI (`Task2_AI_Draft_Analysis.md`), bản hoàn chỉnh sau Human Review (`Task2_Final_Analysis.md`), săn 5 lỗi AI có trích dẫn chính xác từ raw `.jtl` & Task Manager, thẩm định giải pháp khả thi/ảo giác. |
+| **5** | Task 3 — Continuous Performance Testing proposal (G9.6) | 10 | **10** | Đầy đủ kiến trúc Commit-Aware Triggering 4 tầng, lưu đồ Mermaid, cơ chế Dual-Guard p95 Regression Detection và phân tích đánh đổi Cost vs. False Alarms (`Task3_Continuous_Perf_Proposal.md`). |
+| **6** | Agent Skills | 10 | **0** | Không nộp Agent Skill kèm video minh họa riêng. |
+| | **Total** | **100** | **90** | Tên file nộp bài dự kiến: `23120273_HW05_AI_Performance_090.zip` |
 
 ---
 
-## 3. Danh mục & Sản phẩm
+## 2. Báo Cáo Tóm Tắt Kiểm Thử (Test Summary Report — Mục 14)
 
-### FR-05: Xem danh sách & Tìm kiếm sản phẩm
+### 2.1. Phạm vi 3 nhóm Endpoint bao phủ (End-to-End Workflow)
+Toàn bộ các kịch bản đều chạy trên cùng luồng mua hàng End-to-End tuần tự, tham số hóa dữ liệu bằng file CSV (`performance/data/users_load.csv`, `users_stress.csv`, `checkout_data.csv`):
+1. **Auth-heavy (FR-02):** `POST /api/login` — đăng nhập, trích xuất JWT `$.token`, kiểm tra hành vi Account Lockout.
+2. **Read-heavy (FR-05):** `GET /api/products?search=${keyword}` — tìm kiếm danh sách sản phẩm theo từ khóa.
+3. **Transactional (FR-08):** `POST /api/checkout` — gửi header `Authorization: Bearer ${token}`, tạo đơn hàng mới ghi vào SQLite.
 
-- Trang chủ hiển thị danh sách tất cả sản phẩm dạng lưới (grid).
-- Mỗi sản phẩm hiển thị: **Ảnh** (tỷ lệ chuẩn, có alt text mô tả), **Tên sản phẩm**, **Giá** (đơn vị: ₫, định dạng phân cách hàng nghìn).
-- Thanh tìm kiếm tìm theo tên sản phẩm. Từ khóa tìm kiếm phải được **hiển thị an toàn** (không render HTML).
-- Khi đang tải dữ liệu phải hiển thị trạng thái **loading**.
-- Khi không có kết quả tìm kiếm phải hiển thị thông báo **empty state** phù hợp.
-- Trang chủ chỉ có **đúng một thẻ `<h1>`**.
-- Mỗi trang chỉ có 1 `<h1>` duy nhất.
+### 2.2. Các kịch bản đã chạy & Kết quả tổng hợp
 
-### FR-06: Xem chi tiết sản phẩm
+| Kịch bản | File Test Plan (`.jmx`) | Cấu hình tải chính | Listener sử dụng | Samples | Error % | Avg (ms) | p95 (ms) | p99 (ms) | Max (ms) | Throughput (req/s) |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Load** | `performance/23120273_Load_20261130.jmx` | 25 VU, Ramp 30s, 180s, Think 1–3s | Summary Report | 2,041 | 0.00% | 5.17 | 12.00 | 15.00 | 270.00 | 11.44 |
+| **Stress** | `performance/23120273_Stress_20261130.jmx` | 120 VU, Ramp 120s, 240s, Think 0.5–1s | Aggregate Report | 28,569 | 10.99%* | 6.07 | 16.00 | 50.00 | 327.00 | 119.53 |
+| **Spike** | `performance/23120273_Spike_20261130.jmx` | Baseline 15 VU (120s) + Spike 130 VU (Delay 30s, 25s) | View Results Tree | 15,046 | 10.97%* | 104.72 | 185.00 | 276.12 | 597.00 | 127.41 *(pha xung 566.19)* |
+| **Endurance / Soak** | `performance/23120273_Endurance_20261201.jmx` | 80 VU, Ramp 30s, **600s (10 phút)**, Think 300–600ms | Summary Report | **101,570** | **0.00%** | **10.79** | **18.00** | **40.00** | **1,115.00** | **169.48** |
 
-- Hiển thị đầy đủ: Ảnh lớn, Tên, Giá, Mô tả, Danh mục.
-- Có ô nhập **Số lượng** (chỉ nhận số nguyên dương, tối thiểu là 1).
-- Nút **Thêm vào giỏ hàng** — sau khi bấm hiển thị phản hồi trực quan (toast notification hoặc badge cập nhật).
+*\*Toàn bộ 100% lỗi trong Stress và Spike là HTTP `401`/`403` do 2 dòng sai mật khẩu cố ý trong `users_stress.csv` kích hoạt Account Lockout + lan truyền sang Checkout; **0 lỗi HTTP 500** trên cả 4 kịch bản.*
 
----
+### 2.3. Ngưỡng Chịu Tải Bền Bỉ (Endurance Threshold)
+Kết quả thực nghiệm từ bài chạy **Endurance / Soak Test 10 phút (80 VU)** (`performance/reports/23120273_Endurance_20261201_html/statistics.json` & `performance/results/endurance_resource_log.csv`):
+- **Maximum Stable Throughput (RPS ổn định tối đa):** **`169.48 req/s`** (`101,570` requests trong 10 phút, **`0.00%` lỗi**, `Avg = 10.79 ms`, `p95 = 18.00 ms`, `p99 = 40.00 ms`, `Max = 1,115 ms`).
+- **Memory Ceiling (`node.exe`):**
+  - **Working Set:** đỉnh **`174.83 MB`** (nền `50.48 MB`, idle sau test `172.52 MB`).
+  - **Private Memory:** đỉnh **`210.66 MB`** (nền `58.58 MB`, idle sau test `208.58 MB`).
+- **CPU (`node.exe`):** trung bình **`26.4%` của 1 core** (`158.65 CPU-seconds` trong 601 giây tải).
+- **Nhận xét bộ nhớ:** Xuất hiện hiện tượng **V8 Heap step-expansion 2 bậc thang** (bước nhảy `+63.21 MB` Private Memory tại giây `463–474`, gây spike độ trễ `Max = 1,115 ms`), sau đó RAM đi ngang ổn định đến hết test và trong 40s idle.
 
-## 4. Giỏ hàng & Thanh toán
+### 2.4. Bugs & Performance Issues đã báo cáo (**4 GitHub Issues**)
+1. **#137** — `[HW05][Bug/Security]` Account Lockout khóa sớm sau 2 lần sai (`login_attempts + 2`) & lỗ hổng **TOCTOU Race Condition** tại `POST /api/login`: https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/137
+2. **#138** — `[HW05][Performance]` SQLite Write Amplification (`UPDATE users` thừa khi login thành công) & thiếu WAL/Index gây nhảy vọt độ trễ pha Spike (`p95 = 187 ms`, `566.19 req/s`): https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/138
+3. **#139** — `[HW05][Performance/Memory]` Nguy cơ rò rỉ bộ nhớ từ biến toàn cục `userCarts` & RAM `node.exe` tăng `21.7 MB → 143.5 MB` không tự giải phóng sau Stress Test: https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/139
+4. **#140** — `[HW05][Security]` Lỗ hổng **SQL Injection** trong `GET /api/products?search=`: https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/140
 
-### FR-07: Giỏ hàng (Shopping Cart)
-
-- Hiển thị danh sách sản phẩm với các cột: **Sản phẩm**, **Đơn giá**, **Số lượng** (có nút +/- để chỉnh), **Thành tiền**, **Thao tác**.
-- Thêm cùng một sản phẩm vào giỏ sẽ tăng số lượng, không tạo dòng mới.
-- Nút **Xóa sản phẩm** phải có dialog xác nhận trước khi thực hiện.
-- Có nút **Tiếp tục mua sắm** để quay về trang chủ.
-- Tổng tiền hiển thị nhãn chính xác: **"Tổng cộng"** (không phải "Tổng tạm tính").
-- Giỏ hàng trống phải có hình minh họa và thông báo rõ ràng.
-
-### FR-08: Thanh toán (Checkout)
-
-- Chỉ người dùng **đã đăng nhập** mới tiến hành thanh toán được.
-- **Tổng tiền thanh toán** được tính tự động từ giỏ hàng và không cho phép người dùng chỉnh sửa trực tiếp.
-- Giao diện hiển thị đầy đủ danh sách sản phẩm đặt mua.
-- Backend phải tự tính lại tổng tiền; không chấp nhận giá trị `total_amount` do client gửi lên.
-- Sau thanh toán thành công, giỏ hàng được xóa.
-
-### FR-09: Mã Giảm Giá (Coupon)
-
-Tại bước Checkout, người dùng có thể nhập mã giảm giá. Hệ thống áp dụng giảm giá dựa trên **5 điều kiện** sau, tất cả phải thỏa mãn:
-
-| #   | Điều kiện              | Mô tả                                                       |
-| --- | ---------------------- | ----------------------------------------------------------- |
-| C1  | **Mã tồn tại**         | Mã phải có trong CSDL và đang hoạt động (`is_active = 1`)   |
-| C2  | **Còn hạn sử dụng**    | Ngày hiện tại phải trước `expired_at`                       |
-| C3  | **Đủ ngưỡng đơn hàng** | Tổng đơn hàng **>= (lớn hơn hoặc bằng)** `min_order_amount` |
-| C4  | **Đã đăng nhập**       | Người dùng phải có JWT Token hợp lệ                         |
-| C5  | **Chưa dùng hết lượt** | Số lần đã dùng mã này của user < `max_uses_per_user`        |
-
-**Công thức tính giảm giá:**
-
-- Loại `percent`: `discount_amount = total × discount_value / 100`
-- Loại `fixed`: `discount_amount = discount_value`
-- `final_amount = total - discount_amount`
-
-**Mã giảm giá mẫu trong hệ thống:**
-
-| Mã        | Loại    | Giá trị   | Ngưỡng tối thiểu | Hạn dùng   | Số lần/người |
-| --------- | ------- | --------- | ---------------- | ---------- | ------------ |
-| `SAVE10`  | percent | 10%       | 300,000 ₫        | 2099-12-31 | 1            |
-| `BIGBUY`  | fixed   | 50,000 ₫  | 500,000 ₫        | 2099-12-31 | 1            |
-| `VIP100`  | fixed   | 100,000 ₫ | 300,000 ₫        | 2099-12-31 | 2            |
-| `EXPIRED` | percent | 20%       | 100,000 ₫        | 2020-01-01 | 1            |
-
----
-
-## 5. Quản lý Đơn hàng
-
-### FR-10: Trạng thái Đơn hàng (Order State Machine)
-
-Đơn hàng có **5 trạng thái** và phải tuân theo sơ đồ chuyển đổi sau:
-
-```
-                 [Admin xác nhận]          [Admin giao hàng]      [Admin hoàn tất]
-  ┌──────────┐ ─────────────────► ┌───────────┐ ──────────────► ┌──────────┐ ──────────► ┌───────────┐
-  │ pending  │                    │ confirmed │                  │ shipping │             │ delivered │
-  └──────────┘                    └───────────┘                  └──────────┘             └───────────┘
-       │                               │
-       │ [User/Admin hủy]              │ [User/Admin hủy]
-       ▼                               ▼
-  ┌──────────┐                    ┌──────────┐
-  │ canceled │                    │ canceled │
-  └──────────┘                    └──────────┘
-```
-
-**Ràng buộc trạng thái kết thúc (Final States):**
-
-- Trạng thái `delivered` và `canceled` là **trạng thái kết thúc** — không được phép chuyển sang bất kỳ trạng thái nào khác.
-- Khi đơn hàng đã ở trạng thái `shipping`, **User không được phép tự hủy** — chỉ Admin mới có thể thao tác.
-- Mọi chuyển đổi không hợp lệ phải trả về lỗi với thông báo phù hợp.
-
-### FR-11: Xem lịch sử đơn hàng (User)
-
-- Người dùng chỉ xem được đơn hàng của chính mình.
-- Hiển thị: Mã đơn, Ngày đặt, Tổng tiền, Trạng thái hiện tại.
-- Trạng thái phải được dịch sang tiếng Việt rõ ràng và phân biệt màu sắc.
-
----
-
-## 6. Phân hệ Web Admin
-
-### FR-12: Kiểm soát truy cập (Access Control)
-
-- Phân hệ Admin chỉ dành cho tài khoản có `role = 'admin'`.
-- **Tất cả** các API Admin (`/api/admin/*`) và các API có tính ảnh hưởng dữ liệu (`POST/PUT/DELETE /api/products`, `/api/categories`, `/api/coupons`) đều phải yêu cầu:
-  1. Token JWT hợp lệ.
-  2. `role = 'admin'` trong Token.
-
-### FR-13: Dashboard
-
-- Hiển thị tổng doanh thu: Chỉ tính tổng `total_amount` của các đơn có `status = 'delivered'`.
-- Hiển thị tổng số đơn hàng.
-
-### FR-14: Quản lý Danh mục (Category CRUD)
-
-- Admin có thể Thêm / Xem / Xóa danh mục.
-- Tên danh mục là bắt buộc, không được để trống.
-
-### FR-15: Quản lý Sản phẩm (Product CRUD)
-
-- Admin có thể Thêm / Xem / Sửa / Xóa sản phẩm.
-- **Ràng buộc đầu vào:**
-  - Tên sản phẩm: bắt buộc, tối đa 255 ký tự.
-  - Giá: bắt buộc, phải là số **dương** (> 0).
-  - Danh mục: bắt buộc, phải chọn từ danh sách có sẵn.
-- Khi Sửa một sản phẩm, chỉ sản phẩm đó bị thay đổi — các sản phẩm khác giữ nguyên.
-
-### FR-16: Import Sản phẩm từ CSV
-
-- Admin có thể tải lên file CSV để import nhiều sản phẩm cùng lúc.
-- **Yêu cầu file CSV:**
-  - Đuôi file phải là `.csv`.
-  - Dòng đầu tiên là header: `name,price,description,imageUrl,category_id`.
-  - Hỗ trợ các trường có chứa dấu phẩy nếu được bọc trong dấu nháy kép (RFC 4180).
-- **Validation trước khi import:**
-  - `name` không được rỗng.
-  - `price` phải là số dương.
-- Nếu có lỗi ở bất kỳ dòng nào, toàn bộ import phải được **rollback** (giao dịch nguyên tử — all-or-nothing).
-- Hệ thống hiển thị báo cáo rõ ràng: bao nhiêu dòng thành công, bao nhiêu dòng lỗi và lý do.
-
-### FR-17: Quản lý Mã Giảm Giá (Coupon CRUD)
-
-- Admin có thể Thêm / Xem / Xóa mã giảm giá.
-- Các trường bắt buộc: `code` (duy nhất), `type` (percent/fixed), `discount_value` (dương), `expired_at`, `min_order_amount` (>= 0), `max_uses_per_user` (>= 1).
-
-### FR-18: Quản lý Đơn hàng (Admin)
-
-- Admin xem toàn bộ đơn hàng của tất cả người dùng.
-- Admin có thể chuyển đổi trạng thái đơn hàng theo đúng State Machine đã định nghĩa ở FR-10.
-- Địa chỉ giao hàng phải được hiển thị **an toàn** (không render HTML).
-
-### FR-19: Quản lý Người dùng (Admin)
-
-- Admin xem danh sách tất cả người dùng (không lộ mật khẩu).
-- Admin có thể xóa người dùng, **ngoại trừ không được xóa chính tài khoản đang đăng nhập**.
-
----
-
-## 7. Phân hệ Mobile (React Native)
-
-### FR-20: Tính năng Mobile
-
-- Đầy đủ các chức năng: Xem sản phẩm, Đăng nhập, Đăng xuất, Đăng ký, Giỏ hàng, Thanh toán, Hồ sơ, Lịch sử đơn hàng.
-- Chức năng Hủy đơn hàng tuân theo đúng State Machine ở FR-10 (chỉ được hủy khi `pending` hoặc `confirmed`).
-
----
-
-## 8. Yêu cầu Giao diện (GUI Requirements)
-
-### FR-21: Tiêu chuẩn Giao diện Chung
-
-- **Nhất quán ngôn ngữ**: Toàn bộ giao diện dùng tiếng Việt (trừ thuật ngữ kỹ thuật chuẩn).
-- **Nhất quán màu sắc**: Các nút hành động tích cực (Submit, Mua hàng) dùng màu xanh dương. Các nút nguy hiểm/hủy bỏ dùng màu đỏ.
-- **Nhất quán đơn vị tiền**: Luôn dùng ký hiệu `₫` với định dạng phân cách hàng nghìn.
-- **Tiêu đề trang**: Mỗi trang có đúng 1 thẻ `<h1>` mô tả nội dung trang.
-- **Tab Order**: Thứ tự focus theo Tab phải đi từ trên xuống dưới, trái sang phải.
-
-### FR-22: Form Requirements
-
-- Tất cả trường bắt buộc phải có ký hiệu `*` bên cạnh nhãn.
-- Trường Email phải dùng `type="email"`.
-- Trường Mật khẩu phải dùng `type="password"` (không hiển thị rõ).
-- Thông báo lỗi phải xuất hiện **trên** nút submit, không phải bên dưới.
-- Các form có từ 2 bước trở lên phải có **Step Indicator** rõ ràng.
-
-### FR-23: Navigation Requirements
-
-- Thanh điều hướng (Navbar) phải **highlight** trang đang được chọn.
-- Link "Giỏ hàng" phải hiển thị **badge số lượng** sản phẩm trong giỏ.
-- Nút Đăng xuất phải nhãn là "Đăng xuất" (không phải "Thoát").
-- Breadcrumb bắt buộc có ở các trang con (Giỏ hàng, Thanh toán, Chi tiết sản phẩm).
-
-### FR-24: Feedback & State Requirements
-
-- Sau khi bấm "Thêm vào giỏ", phải có phản hồi trực quan (toast/badge).
-- Khi xóa item khỏi giỏ phải có dialog xác nhận.
-- Trang trống (Empty State) phải có icon/hình minh họa và message thân thiện.
-- Tất cả ảnh sản phẩm phải có thuộc tính `alt` mô tả nội dung ảnh (không để rỗng).
-
----
-
-## 9. Yêu cầu Bảo mật (Security Requirements — Tham khảo)
-
-| ID     | Yêu cầu                                                                                                         |
-| ------ | --------------------------------------------------------------------------------------------------------------- |
-| SEC-01 | Mật khẩu **không** được lưu dưới dạng plaintext.                                                                |
-| SEC-02 | Các API có tính bảo mật phải yêu cầu JWT Token hợp lệ.                                                          |
-| SEC-03 | API Admin phải kiểm tra `role = 'admin'` trong Token, không chỉ kiểm tra sự tồn tại của Token.                  |
-| SEC-04 | Mọi dữ liệu từ user nhập vào khi hiển thị trên UI phải được escape đúng cách, không dùng `innerHTML` trực tiếp. |
-| SEC-05 | Truy vấn CSDL phải dùng Parameterized Query, không nối chuỗi trực tiếp.                                         |
-| SEC-06 | API cập nhật hồ sơ không được cho phép thay đổi trường `role` từ client.                                        |
-| SEC-07 | OTP đặt lại mật khẩu phải đủ entropy (tối thiểu 6 chữ số), có thời hạn và vô hiệu hóa sau khi dùng.             |
-
----
-
-_Tài liệu này phục vụ cho mục đích học tập và thực hành Kiểm thử Phần mềm. Phiên bản: 2.0 — Cập nhật: 2026-05-14._
+### 2.5. Liên kết nhanh các tài liệu nộp bài
+- **Báo cáo chính (Main Report):** [docs/Main_Report.md](docs/Main_Report.md)
+- **Phân tích Task 2 (Sau Human Review):** [docs/Task2_Final_Analysis.md](docs/Task2_Final_Analysis.md) 
+- **Đề xuất Task 3 (Continuous Performance Testing — G9.6):** [docs/Task3_Continuous_Perf_Proposal.md](docs/Task3_Continuous_Perf_Proposal.md)
+- **AI Critique (200–300 từ):** [docs/AI_Critique_HW05.md](docs/AI_Critique_HW05.md)
+- **AI Audit Report (Phụ lục bắt buộc):** [docs/AI_Audit_Report_HW05.md](docs/AI_Audit_Report_HW05.md)
+- **Tài liệu SUT tham chiếu:** [api_specification.md](api_specification.md) • [setup_guide.md](setup_guide.md)
+- **Video Demo (YouTube Unlisted):** https://youtu.be/hllFp1za7JQ
