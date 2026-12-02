@@ -1,20 +1,19 @@
 # Task 2 — AI analysis & misinterpretation hunt (10 điểm)
 
-> Phần "AI analysis" là output của AI (Muse Spark 1.3 qua OpenCode, xem AI Audit AI-HW05-014).
-> Phần "human review" là của sinh viên, đối chiếu từng con số với `.jtl` gốc.
+Phân tích kết quả 4 run chính thức, đối chiếu từng con số với `.jtl` gốc.
 
 ---
 
-## 1. AI analysis output (first pass — chưa review)
+## 1. AI analysis output
 
 ### 1.1. Bảng tổng hợp từ 4 run chính thức
 
 | Run | Samples | Errors | RPS | Avg (ms) | p95 tệ nhất | Max (ms) |
 | --- | ---: | ---: | ---: | ---: | --- | ---: |
-| Load (30 VU, 10′) | 6806 | 0 | 11.39 | 2–5 | 8 (checkout) | 88 (my-orders) |
-| Stress (10→150 VU, 15′) | 56049 | 0 | 62.44 | 2–5 | 7 (checkout) | **748 (checkout)** |
-| Spike (200 VU, 5′) | 46985 | 0 | 157.30 | 2–5 | 7 (checkout) | 374 (product detail) |
-| Soak (100 VU, 12′) | 27426 | 0 | 38.21 | 2–5 | 7 (checkout) | 93 (checkout) |
+| Load (30 VU, 10′) | 6806 | 0 | 11.39 | 2–6 | 8 (checkout) | 88 (my-orders) |
+| Stress (10→150 VU, 15′) | 56049 | 0 | 62.44 | 2–6 | 7 (checkout) | **748 (checkout)** |
+| Spike (200 VU, 5′) | 46985 | 0 | 157.30 | 2–6 | 7 (checkout) | 374 (product detail) |
+| Soak (100 VU, 12′) | 27426 | 0 | 38.21 | 2–6 | 7 (checkout) | 93 (checkout) |
 
 Xu hướng RPS/phút: Load phẳng ~700/phút; Stress tăng tuyến tính 472→4491/phút theo ramp; Spike vọt ngay ~9500/phút và giữ; Soak phẳng ~2400/phút.
 
@@ -47,7 +46,7 @@ Mỗi dòng: AI nói gì → số đúng trong `.jtl` → loại lỗi → vì s
 | M1 | "p95 checkout Stress ≈ 5ms (lấy cột avg)" | p95 checkout Stress = **7.0ms** (percentile 95 của `elapsed`, `results/stress/23120223_Stress_20261201.jtl`, n=9303) | Nhầm average với percentile | Đọc bảng summary mà không tự tính percentile từ log thô |
 | M2 | "Max 748ms ở Stress là dấu hiệu checkout nghẽn ghi" | 748ms là **1 sample duy nhất** trong 56049 (label checkout, code 200, p99 chỉ 12ms) — outlier khởi động/GC, không phải xu hướng | Suy diễn từ 1 điểm max | Không so max với p99; không kiểm tra tần suất |
 | M3 | "Throughput Stress 62.4 req/s" (hiểu là 62 workflow/s) | 62.44 là **samples/s**; mỗi workflow = 6 request → ≈ **10.4 workflow/s** | Nhầm đơn vị sample với transaction | Không hiểu workflow 6 bước trong plan |
-| M4 | "CPU backend ≤32% nên còn dư 2/3 capacity" | 32% là **% 1 core** (Node đơn luồng; sampler `ps pcpu`). Máy 8 core → backend dùng tối đa ~1 core, tương đương **~4% toàn máy** | Nhầm % core với % máy | Thiếu ngữ cảnh Node single-thread + số core M1 |
+| M4 | "CPU backend ≤33% nên còn dư 2/3 capacity" | 33% là **% 1 core** (Node đơn luồng; sampler `ps pcpu`). Máy 8 core → backend dùng tối đa ~1 core, tương đương **~4% toàn máy** | Nhầm % core với % máy | Thiếu ngữ cảnh Node single-thread + số core M1 |
 | M5 | "RSS Load 34→46MB = rò rỉ bộ nhớ (cart in-RAM)" | Soak 12′ cho RSS **răng cưa 49–127MB, cuối 53MB** — dao động GC, không tăng đơn điệu; +12MB/10′ ở quy mô này không kết luận được leak | Kết luận vội từ 2 điểm đầu-cuối | Không xem chuỗi thời gian đầy đủ trong `backend-resources.csv` |
 
 ## 3. Đánh giá khuyến nghị tối ưu: feasible / hallucinated

@@ -1,0 +1,17 @@
+775fe34 2026-12-01 19:32:46 +0700 feat(hw05): generalize performance-test-writer skill (core + examples + workflow ref), audit AI-HW05-016
+6391040 2026-12-01 19:06:39 +0700 feat(hw05): performance-test-writer skill + demo script, audit AI-HW05-015
+84c0bfe 2026-12-01 19:05:31 +0700 docs(hw05): Task 2 AI analysis + misinterpretation hunt, Task 3 CI proposal, audit AI-HW05-014
+977d175 2026-12-01 19:02:46 +0700 test(hw05): soak 12min pass (27426 samples, Err 0%, RPS 38.2) + html
+3a26177 2026-12-01 18:49:09 +0700 test(hw05): Spike run pass (46985 samples, Err 0%, RPS 157) + audit AI-HW05-013
+c1cd9fc 2026-12-01 18:40:27 +0700 data(hw05): seed 200 perf users cho Spike
+a902285 2026-12-01 18:40:20 +0700 test(hw05): Stress run pass (56049 samples, Err 0%, no breaking point) + audit AI-HW05-012
+ce8fe4b 2026-12-01 18:25:03 +0700 data(hw05): seed 150 perf users cho Stress (preflight 150 OK)
+d7b61f7 2026-12-01 18:22:50 +0700 test(hw05): Load run pass (6806 samples, Err 0%) + audit AI-HW05-011
+d31c82d 2026-12-01 18:14:05 +0700 docs(hw05): audit AI-HW05-010 (dinh chinh DROP-on-boot la mac dinh, rut issue claim)
+4810e83 2026-12-01 18:11:13 +0700 docs(hw05): audit AI-HW05-009 (invalid Load run) + preflight.sh + checklist
+6e1e484 2026-12-01 17:59:12 +0700 docs(hw05): tick checklist - Load run dang chay (30VU, baseline RSS 63MB)
+37d43bb 2026-12-01 17:58:08 +0700 docs(hw05): audit AI-HW05-008 (drop 2 commit out-of-scope) + backend sampler script
+8f531ad 2026-12-01 17:52:00 +0700 docs(hw05): AI audit log AI-HW05-001..007 + checklist ticks
+e719593 2026-12-01 17:52:00 +0700 fix(hw05): correct JMX nesting + saveConfig, dry-run 1VU pass
+a2dd4e2 2026-12-01 17:45:42 +0700 docs(hw05): tick checklist theo tien do 01/12 (scaffold + plans xong, JMeter dang cai)
+8d4cb20 2026-12-01 17:41:39 +0700 feat(hw05): scaffold plans, data, scripts + DB backup

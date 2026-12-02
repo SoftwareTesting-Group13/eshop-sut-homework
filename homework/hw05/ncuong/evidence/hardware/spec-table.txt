@@ -11,7 +11,6 @@ BuildVersion:		26A434
       Chip: Apple M1
       Total Number of Cores: 8 (4 Performance and 4 Efficiency)
       Memory: 16 GB
-      Serial Number (system): C02GT0Q2Q05Q
 
 RAM bytes: 17179869184 (16 GB)
 
