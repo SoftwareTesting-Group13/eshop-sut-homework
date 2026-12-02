@@ -1,0 +1,151 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
+1796130910870,134,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-1",text,true,,635,288,2,2,http://localhost:3000/api/login,133,0,90
+1796130913491,6,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-2",text,true,,635,288,3,3,http://localhost:3000/api/login,6,0,1
+1796130915158,8,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-1",text,true,,453,360,3,3,http://localhost:3000/api/products?search=iPhone,8,0,0
+1796130916484,12,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-3",text,true,,635,288,4,4,http://localhost:3000/api/login,12,0,5
+1796130917508,5,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-2",text,true,,453,360,4,4,http://localhost:3000/api/products?search=iPhone,5,0,0
+1796130919174,9,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-1",text,true,,451,348,5,5,http://localhost:3000/api/products/1,9,0,0
+1796130919476,4,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-4",text,true,,635,288,5,5,http://localhost:3000/api/login,4,0,2
+1796130920503,4,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-3",text,true,,453,360,5,5,http://localhost:3000/api/products?search=iPhone,4,0,0
+1796130921526,5,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-2",text,true,,451,348,6,6,http://localhost:3000/api/products/1,5,0,0
+1796130922456,7,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-5",text,true,,635,288,6,6,http://localhost:3000/api/login,7,0,2
+1796130923198,7,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-1",text,true,,294,428,6,6,http://localhost:3000/api/cart,6,0,0
+1796130923493,5,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-4",text,true,,453,360,6,6,http://localhost:3000/api/products?search=iPhone,5,0,0
+1796130924524,5,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-3",text,true,,451,348,7,7,http://localhost:3000/api/products/1,5,0,0
+1796130925455,7,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-6",text,true,,635,288,7,7,http://localhost:3000/api/login,7,0,3
+1796130925547,5,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-2",text,true,,294,428,7,7,http://localhost:3000/api/cart,5,0,0
+1796130926471,10,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-5",text,true,,453,360,7,7,http://localhost:3000/api/products?search=iPhone,10,0,0
+1796130927218,11,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-1",text,true,,313,432,7,7,http://localhost:3000/api/checkout,11,0,0
+1796130927516,5,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-4",text,true,,451,348,7,7,http://localhost:3000/api/products/1,4,0,0
+1796130928458,10,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-7",text,true,,635,288,7,7,http://localhost:3000/api/login,10,0,4
+1796130928534,5,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-3",text,true,,294,428,7,7,http://localhost:3000/api/cart,5,0,0
+1796130929468,6,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-6",text,true,,453,360,7,7,http://localhost:3000/api/products?search=iPhone,5,0,0
+1796130929561,11,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-2",text,true,,313,432,7,7,http://localhost:3000/api/checkout,11,0,0
+1796130930496,5,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-5",text,true,,451,348,7,7,http://localhost:3000/api/products/1,5,0,0
+1796130931447,7,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-8",text,true,,635,288,7,7,http://localhost:3000/api/login,7,0,3
+1796130931538,7,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-4",text,true,,294,428,7,7,http://localhost:3000/api/cart,7,0,0
+1796130932474,7,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-7",text,true,,453,360,7,7,http://localhost:3000/api/products?search=iPhone,6,0,0
+1796130932551,15,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-3",text,true,,313,432,7,7,http://localhost:3000/api/checkout,15,0,0
+1796130933491,4,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-6",text,true,,451,348,7,7,http://localhost:3000/api/products/1,4,0,0
+1796130934447,11,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-9",text,true,,635,288,7,7,http://localhost:3000/api/login,11,0,3
+1796130934521,5,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-5",text,true,,294,428,7,7,http://localhost:3000/api/cart,5,0,0
+1796130935458,6,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-8",text,true,,453,360,7,7,http://localhost:3000/api/products?search=iPhone,5,0,0
+1796130935554,10,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-4",text,true,,313,432,7,7,http://localhost:3000/api/checkout,9,0,0
+1796130936498,5,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-7",text,true,,451,348,7,7,http://localhost:3000/api/products/1,5,0,0
+1796130937443,9,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-10",text,true,,635,288,7,7,http://localhost:3000/api/login,9,0,3
+1796130937512,5,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-6",text,true,,294,428,7,7,http://localhost:3000/api/cart,5,0,0
+1796130938476,5,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-9",text,true,,453,360,7,7,http://localhost:3000/api/products?search=iPhone,5,0,0
+1796130938538,12,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-5",text,true,,313,432,7,7,http://localhost:3000/api/checkout,11,0,0
+1796130939471,5,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-8",text,true,,451,348,7,7,http://localhost:3000/api/products/1,4,0,0
+1796130940456,13,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-11",text,true,,635,288,7,7,http://localhost:3000/api/login,12,0,6
+1796130940518,5,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-7",text,true,,294,428,7,7,http://localhost:3000/api/cart,5,0,0
+1796130941468,6,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-10",text,true,,453,360,7,7,http://localhost:3000/api/products?search=iPhone,6,0,0
+1796130941530,10,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-6",text,true,,313,432,7,7,http://localhost:3000/api/checkout,10,0,0
+1796130942496,6,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-9",text,true,,451,348,7,7,http://localhost:3000/api/products/1,6,0,0
+1796130943436,8,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-12",text,true,,635,288,7,7,http://localhost:3000/api/login,8,0,4
+1796130943480,4,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-8",text,true,,294,428,7,7,http://localhost:3000/api/cart,4,0,0
+1796130944479,4,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-11",text,true,,453,360,7,7,http://localhost:3000/api/products?search=iPhone,4,0,0
+1796130944526,11,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-7",text,true,,313,432,7,7,http://localhost:3000/api/checkout,10,0,0
+1796130945480,14,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-10",text,true,,451,348,7,7,http://localhost:3000/api/products/1,14,0,0
+1796130946436,11,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-13",text,true,,635,288,7,7,http://localhost:3000/api/login,11,0,4
+1796130946509,7,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-9",text,true,,294,428,7,7,http://localhost:3000/api/cart,7,0,0
+1796130947459,7,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-12",text,true,,453,360,7,7,http://localhost:3000/api/products?search=iPhone,7,0,0
+1796130947490,16,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-8",text,true,,313,432,7,7,http://localhost:3000/api/checkout,15,0,0
+1796130948501,4,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-11",text,true,,451,348,7,7,http://localhost:3000/api/products/1,4,0,0
+1796130949438,11,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-14",text,true,,635,288,7,7,http://localhost:3000/api/login,10,0,5
+1796130949497,6,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-10",text,true,,294,428,7,7,http://localhost:3000/api/cart,5,0,0
+1796130950463,6,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-13",text,true,,453,360,7,7,http://localhost:3000/api/products?search=iPhone,6,0,0
+1796130950525,12,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-9",text,true,,313,432,7,7,http://localhost:3000/api/checkout,12,0,0
+1796130951480,4,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-12",text,true,,451,348,7,7,http://localhost:3000/api/products/1,4,0,0
+1796130952455,11,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-15",text,true,,635,288,7,7,http://localhost:3000/api/login,11,0,5
+1796130952522,6,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-11",text,true,,294,428,7,7,http://localhost:3000/api/cart,6,0,0
+1796130953457,4,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-14",text,true,,453,360,7,7,http://localhost:3000/api/products?search=iPhone,4,0,0
+1796130953520,9,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-10",text,true,,313,432,7,7,http://localhost:3000/api/checkout,9,0,0
+1796130954474,6,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-13",text,true,,451,348,7,7,http://localhost:3000/api/products/1,6,0,0
+1796130955421,11,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-16",text,true,,635,288,7,7,http://localhost:3000/api/login,11,0,4
+1796130955489,5,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-12",text,true,,294,428,7,7,http://localhost:3000/api/cart,4,0,0
+1796130956484,6,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-15",text,true,,453,360,7,7,http://localhost:3000/api/products?search=iPhone,5,0,0
+1796130956531,10,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-11",text,true,,313,432,7,7,http://localhost:3000/api/checkout,10,0,0
+1796130957467,4,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-14",text,true,,451,348,7,7,http://localhost:3000/api/products/1,4,0,0
+1796130958421,10,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-17",text,true,,635,288,7,7,http://localhost:3000/api/login,10,0,4
+1796130958495,5,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-13",text,true,,294,428,7,7,http://localhost:3000/api/cart,5,0,0
+1796130959447,4,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-16",text,true,,453,360,7,7,http://localhost:3000/api/products?search=iPhone,4,0,0
+1796130959508,13,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-12",text,true,,313,432,7,7,http://localhost:3000/api/checkout,12,0,0
+1796130960507,4,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-15",text,true,,451,348,7,7,http://localhost:3000/api/products/1,4,0,0
+1796130961442,8,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-18",text,true,,635,288,7,7,http://localhost:3000/api/login,7,0,3
+1796130961478,4,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-14",text,true,,294,428,7,7,http://localhost:3000/api/cart,4,0,0
+1796130962444,5,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-17",text,true,,453,360,7,7,http://localhost:3000/api/products?search=iPhone,5,0,0
+1796130962505,10,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-13",text,true,,313,432,7,7,http://localhost:3000/api/checkout,9,0,0
+1796130963467,6,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-16",text,true,,451,348,7,7,http://localhost:3000/api/products/1,6,0,0
+1796130964392,8,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-19",text,true,,635,288,7,7,http://localhost:3000/api/login,7,0,3
+1796130964529,4,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-15",text,true,,294,428,7,7,http://localhost:3000/api/cart,4,0,0
+1796130965461,5,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-18",text,true,,453,360,7,7,http://localhost:3000/api/products?search=iPhone,5,0,0
+1796130965491,12,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-14",text,true,,313,432,7,7,http://localhost:3000/api/checkout,12,0,0
+1796130966455,4,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-17",text,true,,451,348,7,7,http://localhost:3000/api/products/1,4,0,0
+1796130967381,7,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-20",text,true,,635,288,7,7,http://localhost:3000/api/login,7,0,3
+1796130967487,4,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-16",text,true,,294,428,7,7,http://localhost:3000/api/cart,4,0,0
+1796130968407,5,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-19",text,true,,453,360,7,7,http://localhost:3000/api/products?search=iPhone,5,0,0
+1796130968547,13,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-15",text,true,,313,432,7,7,http://localhost:3000/api/checkout,12,0,0
+1796130969484,15,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-18",text,true,,451,348,7,7,http://localhost:3000/api/products/1,15,0,0
+1796130970374,7,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-21",text,true,,635,288,7,7,http://localhost:3000/api/login,6,0,3
+1796130970466,5,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-17",text,true,,294,428,7,7,http://localhost:3000/api/cart,4,0,0
+1796130971406,5,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-20",text,true,,453,360,7,7,http://localhost:3000/api/products?search=iPhone,5,0,0
+1796130971501,9,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-16",text,true,,313,432,7,7,http://localhost:3000/api/checkout,9,0,0
+1796130972418,4,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-19",text,true,,451,348,7,7,http://localhost:3000/api/products/1,4,0,0
+1796130973372,10,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-22",text,true,,635,288,7,7,http://localhost:3000/api/login,10,0,3
+1796130973508,4,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-18",text,true,,294,428,7,7,http://localhost:3000/api/cart,4,0,0
+1796130974395,5,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-21",text,true,,453,360,7,7,http://localhost:3000/api/products?search=iPhone,5,0,0
+1796130974487,8,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-17",text,true,,313,432,7,7,http://localhost:3000/api/checkout,8,0,0
+1796130975420,5,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-20",text,true,,451,348,7,7,http://localhost:3000/api/products/1,5,0,0
+1796130976360,6,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-23",text,true,,635,288,7,7,http://localhost:3000/api/login,5,0,3
+1796130976436,5,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-19",text,true,,294,428,7,7,http://localhost:3000/api/cart,5,0,0
+1796130977388,6,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-22",text,true,,453,360,7,7,http://localhost:3000/api/products?search=iPhone,6,0,0
+1796130977528,9,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-18",text,true,,313,432,7,7,http://localhost:3000/api/checkout,8,0,0
+1796130978416,4,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-21",text,true,,451,348,7,7,http://localhost:3000/api/products/1,4,0,0
+1796130979369,6,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-24",text,true,,635,288,7,7,http://localhost:3000/api/login,6,0,3
+1796130979428,5,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-20",text,true,,294,428,7,7,http://localhost:3000/api/cart,5,0,0
+1796130980378,5,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-23",text,true,,453,360,7,7,http://localhost:3000/api/products?search=iPhone,5,0,0
+1796130980457,10,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-19",text,true,,313,432,7,7,http://localhost:3000/api/checkout,10,0,0
+1796130981408,4,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-22",text,true,,451,348,7,7,http://localhost:3000/api/products/1,4,0,0
+1796130982375,7,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-25",text,true,,635,288,7,7,http://localhost:3000/api/login,7,0,3
+1796130982435,4,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-21",text,true,,294,428,7,7,http://localhost:3000/api/cart,4,0,0
+1796130983388,6,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-24",text,true,,453,360,7,7,http://localhost:3000/api/products?search=iPhone,6,0,0
+1796130983435,10,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-20",text,true,,313,432,7,7,http://localhost:3000/api/checkout,10,0,0
+1796130984387,4,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-23",text,true,,451,348,7,7,http://localhost:3000/api/products/1,4,0,0
+1796130985368,7,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-26",text,true,,635,288,7,7,http://localhost:3000/api/login,7,0,3
+1796130985429,4,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-22",text,true,,294,428,7,7,http://localhost:3000/api/cart,4,0,0
+1796130986401,7,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-25",text,true,,453,360,7,7,http://localhost:3000/api/products?search=iPhone,7,0,0
+1796130986449,9,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-21",text,true,,313,432,7,7,http://localhost:3000/api/checkout,8,0,0
+1796130987404,3,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-24",text,true,,451,348,7,7,http://localhost:3000/api/products/1,3,0,0
+1796130988376,8,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-27",text,true,,635,288,7,7,http://localhost:3000/api/login,8,0,2
+1796130988404,4,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-23",text,true,,294,428,7,7,http://localhost:3000/api/cart,4,0,0
+1796130989386,4,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-26",text,true,,453,360,7,7,http://localhost:3000/api/products?search=iPhone,4,0,0
+1796130989449,11,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-22",text,true,,313,432,7,7,http://localhost:3000/api/checkout,11,0,0
+1796130990412,4,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-25",text,true,,451,348,7,7,http://localhost:3000/api/products/1,4,0,0
+1796130991364,6,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-28",text,true,,635,288,7,7,http://localhost:3000/api/login,6,0,3
+1796130991422,4,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-24",text,true,,294,428,7,7,http://localhost:3000/api/cart,4,0,0
+1796130992390,5,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-27",text,true,,453,360,7,7,http://localhost:3000/api/products?search=iPhone,5,0,0
+1796130992422,11,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-23",text,true,,313,432,7,7,http://localhost:3000/api/checkout,11,0,0
+1796130993407,6,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-26",text,true,,451,348,7,7,http://localhost:3000/api/products/1,6,0,0
+1796130994369,7,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-29",text,true,,635,288,7,7,http://localhost:3000/api/login,7,0,3
+1796130994429,4,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-25",text,true,,294,428,7,7,http://localhost:3000/api/cart,4,0,0
+1796130995382,6,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-28",text,true,,453,360,7,7,http://localhost:3000/api/products?search=iPhone,5,0,0
+1796130995443,9,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-24",text,true,,313,432,7,7,http://localhost:3000/api/checkout,9,0,0
+1796130996413,5,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-27",text,true,,451,348,6,6,http://localhost:3000/api/products/1,5,0,0
+1796130997353,7,01 Login,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-30",text,true,,635,288,6,6,http://localhost:3000/api/login,7,0,3
+1796130997426,4,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-26",text,true,,294,428,6,6,http://localhost:3000/api/cart,4,0,0
+1796130998383,4,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-29",text,true,,453,360,6,6,http://localhost:3000/api/products?search=iPhone,4,0,0
+1796130998445,10,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-25",text,true,,313,432,6,6,http://localhost:3000/api/checkout,9,0,0
+1796130999394,8,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-28",text,true,,451,348,5,5,http://localhost:3000/api/products/1,8,0,0
+1796131000420,5,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-27",text,true,,294,428,5,5,http://localhost:3000/api/cart,5,0,0
+1796131001371,5,02 Product listing and search,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-30",text,true,,453,360,5,5,http://localhost:3000/api/products?search=iPhone,5,0,0
+1796131001447,9,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-26",text,true,,313,432,5,5,http://localhost:3000/api/checkout,9,0,0
+1796131002400,4,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-29",text,true,,451,348,4,4,http://localhost:3000/api/products/1,4,0,0
+1796131003411,4,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-28",text,true,,294,428,4,4,http://localhost:3000/api/cart,4,0,0
+1796131004438,9,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-27",text,true,,313,432,4,4,http://localhost:3000/api/checkout,9,0,0
+1796131005385,6,03 Product detail,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-30",text,true,,451,348,3,3,http://localhost:3000/api/products/1,6,0,0
+1796131006415,4,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-29",text,true,,294,428,3,3,http://localhost:3000/api/cart,4,0,0
+1796131007430,10,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-28",text,true,,313,432,3,3,http://localhost:3000/api/checkout,10,0,0
+1796131009394,4,04 Add product to cart,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-30",text,true,,294,428,2,2,http://localhost:3000/api/cart,4,0,0
+1796131010425,9,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-29",text,true,,313,432,2,2,http://localhost:3000/api/checkout,9,0,0
+1796131013406,9,05 Checkout and create order,200,OK,"Stress: 30 VUs, ramp 90s, one iteration 1-30",text,true,,313,432,1,1,http://localhost:3000/api/checkout,9,0,0

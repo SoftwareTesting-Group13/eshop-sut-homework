@@ -1,0 +1,151 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
+1796131030842,113,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-1",text,true,,635,288,29,29,http://localhost:3000/api/login,112,0,83
+1796131030865,91,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-3",text,true,,635,288,29,29,http://localhost:3000/api/login,90,0,61
+1796131030842,113,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-2",text,true,,635,288,29,29,http://localhost:3000/api/login,112,0,83
+1796131031031,8,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-4",text,true,,635,288,29,29,http://localhost:3000/api/login,8,0,2
+1796131031191,6,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-5",text,true,,635,288,30,30,http://localhost:3000/api/login,6,0,2
+1796131031367,7,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-6",text,true,,635,288,30,30,http://localhost:3000/api/login,7,0,2
+1796131031534,8,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-7",text,true,,635,288,30,30,http://localhost:3000/api/login,7,0,3
+1796131031691,9,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-8",text,true,,635,288,30,30,http://localhost:3000/api/login,9,0,4
+1796131031845,8,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-9",text,true,,635,288,30,30,http://localhost:3000/api/login,7,0,3
+1796131031991,8,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-10",text,true,,635,288,30,30,http://localhost:3000/api/login,8,0,2
+1796131032169,11,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-11",text,true,,635,288,30,30,http://localhost:3000/api/login,11,0,3
+1796131032324,9,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-12",text,true,,635,288,30,30,http://localhost:3000/api/login,9,0,4
+1796131032450,7,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-13",text,true,,635,288,30,30,http://localhost:3000/api/login,7,0,3
+1796131032553,9,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-14",text,true,,635,288,30,30,http://localhost:3000/api/login,8,0,4
+1796131032718,7,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-15",text,true,,635,288,30,30,http://localhost:3000/api/login,7,0,3
+1796131032889,7,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-16",text,true,,635,288,30,30,http://localhost:3000/api/login,7,0,3
+1796131033060,6,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-17",text,true,,635,288,30,30,http://localhost:3000/api/login,6,0,2
+1796131033219,7,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-18",text,true,,635,288,30,30,http://localhost:3000/api/login,6,0,2
+1796131033379,9,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-19",text,true,,635,288,30,30,http://localhost:3000/api/login,9,0,3
+1796131033558,9,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-20",text,true,,635,288,30,30,http://localhost:3000/api/login,8,0,3
+1796131033709,8,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-21",text,true,,635,288,30,30,http://localhost:3000/api/login,8,0,4
+1796131033880,8,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-22",text,true,,635,288,30,30,http://localhost:3000/api/login,8,0,3
+1796131033955,6,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-23",text,true,,635,288,30,30,http://localhost:3000/api/login,5,0,2
+1796131034120,13,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-24",text,true,,635,288,30,30,http://localhost:3000/api/login,12,0,3
+1796131034294,7,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-25",text,true,,635,288,30,30,http://localhost:3000/api/login,7,0,3
+1796131034476,8,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-26",text,true,,635,288,30,30,http://localhost:3000/api/login,8,0,3
+1796131034624,8,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-27",text,true,,635,288,30,30,http://localhost:3000/api/login,7,0,3
+1796131034787,7,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-28",text,true,,635,288,30,30,http://localhost:3000/api/login,7,0,3
+1796131034952,7,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-29",text,true,,635,288,30,30,http://localhost:3000/api/login,7,0,2
+1796131035054,7,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-2",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,7,0,0
+1796131035054,8,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-4",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,7,0,0
+1796131035054,8,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-1",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,8,0,0
+1796131035054,8,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-3",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,8,0,0
+1796131035145,6,01 Login,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-30",text,true,,635,288,30,30,http://localhost:3000/api/login,6,0,2
+1796131035203,4,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-5",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,4,0,0
+1796131035389,4,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-6",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,4,0,0
+1796131035546,4,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-7",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,4,0,0
+1796131035716,5,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-8",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,4,0,0
+1796131035856,5,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-9",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,5,0,0
+1796131036014,6,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-10",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,6,0,0
+1796131036184,5,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-11",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,5,0,0
+1796131036342,5,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-12",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,5,0,0
+1796131036464,4,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-13",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,4,0,0
+1796131036572,5,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-14",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,4,0,0
+1796131036728,5,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-15",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,4,0,0
+1796131036899,8,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-16",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,8,0,0
+1796131037072,5,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-17",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,5,0,0
+1796131037242,6,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-18",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,6,0,0
+1796131037399,4,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-19",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,4,0,0
+1796131037569,4,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-20",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,4,0,0
+1796131037725,4,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-21",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,4,0,0
+1796131037898,6,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-22",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,5,0,0
+1796131037978,4,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-23",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,4,0,0
+1796131038149,5,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-24",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,5,0,0
+1796131038304,3,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-25",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,3,0,0
+1796131038491,5,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-26",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,4,0,0
+1796131038647,5,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-27",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,5,0,0
+1796131038804,4,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-28",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,3,0,0
+1796131038977,4,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-29",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,4,0,0
+1796131039069,15,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-3",text,true,,451,348,30,30,http://localhost:3000/api/products/1,15,0,0
+1796131039069,15,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-1",text,true,,451,348,30,30,http://localhost:3000/api/products/1,15,0,0
+1796131039069,17,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-2",text,true,,451,348,30,30,http://localhost:3000/api/products/1,16,0,0
+1796131039069,17,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-4",text,true,,451,348,30,30,http://localhost:3000/api/products/1,17,0,0
+1796131039163,5,02 Product listing and search,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-30",text,true,,453,360,30,30,http://localhost:3000/api/products?search=iPhone,5,0,0
+1796131039224,4,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-5",text,true,,451,348,30,30,http://localhost:3000/api/products/1,4,0,0
+1796131039397,4,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-6",text,true,,451,348,30,30,http://localhost:3000/api/products/1,4,0,0
+1796131039553,4,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-7",text,true,,451,348,30,30,http://localhost:3000/api/products/1,4,0,0
+1796131039723,6,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-8",text,true,,451,348,30,30,http://localhost:3000/api/products/1,6,0,0
+1796131039878,3,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-9",text,true,,451,348,30,30,http://localhost:3000/api/products/1,3,0,0
+1796131040034,3,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-10",text,true,,451,348,30,30,http://localhost:3000/api/products/1,3,0,0
+1796131040206,4,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-11",text,true,,451,348,30,30,http://localhost:3000/api/products/1,4,0,0
+1796131040361,5,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-12",text,true,,451,348,30,30,http://localhost:3000/api/products/1,5,0,0
+1796131040485,3,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-13",text,true,,451,348,30,30,http://localhost:3000/api/products/1,3,0,0
+1796131040579,6,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-14",text,true,,451,348,30,30,http://localhost:3000/api/products/1,6,0,0
+1796131040738,5,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-15",text,true,,451,348,30,30,http://localhost:3000/api/products/1,5,0,0
+1796131040924,5,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-16",text,true,,451,348,30,30,http://localhost:3000/api/products/1,5,0,0
+1796131041094,4,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-17",text,true,,451,348,30,30,http://localhost:3000/api/products/1,4,0,0
+1796131041267,5,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-18",text,true,,451,348,30,30,http://localhost:3000/api/products/1,5,0,0
+1796131041408,4,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-19",text,true,,451,348,30,30,http://localhost:3000/api/products/1,4,0,0
+1796131041579,4,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-20",text,true,,451,348,30,30,http://localhost:3000/api/products/1,4,0,0
+1796131041734,4,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-21",text,true,,451,348,30,30,http://localhost:3000/api/products/1,4,0,0
+1796131041922,4,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-22",text,true,,451,348,30,30,http://localhost:3000/api/products/1,4,0,0
+1796131042000,3,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-23",text,true,,451,348,30,30,http://localhost:3000/api/products/1,3,0,0
+1796131042170,4,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-24",text,true,,451,348,30,30,http://localhost:3000/api/products/1,4,0,0
+1796131042311,4,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-25",text,true,,451,348,30,30,http://localhost:3000/api/products/1,4,0,0
+1796131042513,5,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-26",text,true,,451,348,30,30,http://localhost:3000/api/products/1,5,0,0
+1796131042668,6,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-27",text,true,,451,348,30,30,http://localhost:3000/api/products/1,6,0,0
+1796131042824,4,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-28",text,true,,451,348,30,30,http://localhost:3000/api/products/1,4,0,0
+1796131042993,4,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-29",text,true,,451,348,30,30,http://localhost:3000/api/products/1,4,0,0
+1796131043101,4,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-4",text,true,,294,428,30,30,http://localhost:3000/api/cart,4,0,0
+1796131043101,6,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-1",text,true,,294,428,30,30,http://localhost:3000/api/cart,6,0,0
+1796131043101,7,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-3",text,true,,294,428,30,30,http://localhost:3000/api/cart,7,0,0
+1796131043101,8,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-2",text,true,,294,428,30,30,http://localhost:3000/api/cart,8,0,0
+1796131043181,4,03 Product detail,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-30",text,true,,451,348,30,30,http://localhost:3000/api/products/1,3,0,0
+1796131043243,5,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-5",text,true,,294,428,30,30,http://localhost:3000/api/cart,5,0,0
+1796131043412,5,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-6",text,true,,294,428,30,30,http://localhost:3000/api/cart,5,0,0
+1796131043566,4,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-7",text,true,,294,428,30,30,http://localhost:3000/api/cart,4,0,0
+1796131043737,4,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-8",text,true,,294,428,30,30,http://localhost:3000/api/cart,4,0,0
+1796131043894,5,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-9",text,true,,294,428,30,30,http://localhost:3000/api/cart,5,0,0
+1796131044052,4,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-10",text,true,,294,428,30,30,http://localhost:3000/api/cart,4,0,0
+1796131044224,3,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-11",text,true,,294,428,30,30,http://localhost:3000/api/cart,3,0,0
+1796131044378,6,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-12",text,true,,294,428,30,30,http://localhost:3000/api/cart,5,0,0
+1796131044502,4,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-13",text,true,,294,428,30,30,http://localhost:3000/api/cart,4,0,0
+1796131044597,4,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-14",text,true,,294,428,30,30,http://localhost:3000/api/cart,3,0,0
+1796131044753,4,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-15",text,true,,294,428,30,30,http://localhost:3000/api/cart,4,0,0
+1796131044940,5,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-16",text,true,,294,428,30,30,http://localhost:3000/api/cart,5,0,0
+1796131045110,4,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-17",text,true,,294,428,30,30,http://localhost:3000/api/cart,4,0,0
+1796131045282,3,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-18",text,true,,294,428,30,30,http://localhost:3000/api/cart,3,0,0
+1796131045423,4,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-19",text,true,,294,428,30,30,http://localhost:3000/api/cart,4,0,0
+1796131045596,4,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-20",text,true,,294,428,30,30,http://localhost:3000/api/cart,4,0,0
+1796131045749,4,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-21",text,true,,294,428,30,30,http://localhost:3000/api/cart,3,0,0
+1796131045938,5,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-22",text,true,,294,428,30,30,http://localhost:3000/api/cart,5,0,0
+1796131046016,3,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-23",text,true,,294,428,30,30,http://localhost:3000/api/cart,3,0,0
+1796131046188,4,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-24",text,true,,294,428,30,30,http://localhost:3000/api/cart,3,0,0
+1796131046327,4,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-25",text,true,,294,428,30,30,http://localhost:3000/api/cart,4,0,0
+1796131046528,4,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-26",text,true,,294,428,30,30,http://localhost:3000/api/cart,4,0,0
+1796131046683,3,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-27",text,true,,294,428,30,30,http://localhost:3000/api/cart,3,0,0
+1796131046839,4,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-28",text,true,,294,428,30,30,http://localhost:3000/api/cart,4,0,0
+1796131047010,4,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-29",text,true,,294,428,30,30,http://localhost:3000/api/cart,4,0,0
+1796131047121,13,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-1",text,true,,313,432,30,30,http://localhost:3000/api/checkout,13,0,0
+1796131047121,25,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-4",text,true,,313,432,29,29,http://localhost:3000/api/checkout,25,0,0
+1796131047121,25,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-3",text,true,,313,432,29,29,http://localhost:3000/api/checkout,25,0,0
+1796131047121,24,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-2",text,true,,313,432,29,29,http://localhost:3000/api/checkout,24,0,0
+1796131047198,4,04 Add product to cart,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-30",text,true,,294,428,26,26,http://localhost:3000/api/cart,4,0,0
+1796131047260,10,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-5",text,true,,313,432,26,26,http://localhost:3000/api/checkout,10,0,0
+1796131047431,10,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-6",text,true,,313,432,25,25,http://localhost:3000/api/checkout,10,0,0
+1796131047573,8,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-7",text,true,,313,432,24,24,http://localhost:3000/api/checkout,8,0,0
+1796131047744,10,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-8",text,true,,313,432,23,23,http://localhost:3000/api/checkout,9,0,0
+1796131047916,11,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-9",text,true,,313,432,22,22,http://localhost:3000/api/checkout,11,0,0
+1796131048071,9,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-10",text,true,,313,432,21,21,http://localhost:3000/api/checkout,9,0,0
+1796131048229,11,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-11",text,true,,313,432,20,20,http://localhost:3000/api/checkout,11,0,0
+1796131048401,7,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-12",text,true,,313,432,19,19,http://localhost:3000/api/checkout,7,0,0
+1796131048510,8,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-13",text,true,,313,432,18,18,http://localhost:3000/api/checkout,8,0,0
+1796131048603,10,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-14",text,true,,313,432,17,17,http://localhost:3000/api/checkout,10,0,0
+1796131048758,11,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-15",text,true,,313,432,16,16,http://localhost:3000/api/checkout,11,0,0
+1796131048946,10,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-16",text,true,,313,432,15,15,http://localhost:3000/api/checkout,10,0,0
+1796131049121,20,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-17",text,true,,313,432,14,14,http://localhost:3000/api/checkout,20,0,0
+1796131049290,9,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-18",text,true,,313,432,13,13,http://localhost:3000/api/checkout,9,0,0
+1796131049430,9,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-19",text,true,,313,432,12,12,http://localhost:3000/api/checkout,8,0,0
+1796131049616,10,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-20",text,true,,313,432,11,11,http://localhost:3000/api/checkout,10,0,0
+1796131049757,11,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-21",text,true,,313,432,10,10,http://localhost:3000/api/checkout,11,0,0
+1796131049947,6,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-22",text,true,,313,432,9,9,http://localhost:3000/api/checkout,6,0,0
+1796131050023,11,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-23",text,true,,313,432,8,8,http://localhost:3000/api/checkout,10,0,0
+1796131050209,10,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-24",text,true,,313,432,7,7,http://localhost:3000/api/checkout,10,0,0
+1796131050348,8,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-25",text,true,,313,432,6,6,http://localhost:3000/api/checkout,8,0,0
+1796131050536,10,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-26",text,true,,313,432,5,5,http://localhost:3000/api/checkout,10,0,0
+1796131050692,9,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-27",text,true,,313,432,4,4,http://localhost:3000/api/checkout,9,0,0
+1796131050849,8,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-28",text,true,,313,432,3,3,http://localhost:3000/api/checkout,8,0,0
+1796131051022,8,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-29",text,true,,313,432,2,2,http://localhost:3000/api/checkout,8,0,0
+1796131051209,11,05 Checkout and create order,200,OK,"Spike: 30 VUs, ramp 5s, one iteration 1-30",text,true,,313,432,1,1,http://localhost:3000/api/checkout,10,0,0
