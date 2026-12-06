@@ -1,0 +1,14 @@
+{
+  "name": "eshop-hw06-api-testing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HW06 API Testing Suite (Postman + Newman) for EShop SUT - 23120273",
+  "scripts": {
+    "build:fr02": "node postman/build_fr02_collection.js",
+    "test:fr02": "newman run postman/EShop_HW06_23120273.postman_collection.json -e postman/EShop_Local.postman_environment.json --folder \"01 - FR-02 Login (POST /api/login)\" --timeout-script 60000 -r cli,htmlextra,json --reporter-htmlextra-export reports/FR02_newman_report.html --reporter-json-export reports/FR02_newman_result.json"
+  },
+  "devDependencies": {
+    "newman": "^6.2.1",
+    "newman-reporter-htmlextra": "^1.23.1"
+  }
+}
