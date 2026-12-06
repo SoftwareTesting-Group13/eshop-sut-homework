@@ -129,7 +129,6 @@ I use AI tools for the following tasks,
 >      * Bổ sung Precondition dùng tài khoản có sẵn hoặc tạo mới bằng `POST /api/register` trước khi test lockout/wrong-pass để bộ test tự chạy độc lập (self-contained).
 >      * **KHÔNG bẻ cong Expected Result theo lỗi của SUT:** những điểm SUT sai SRS/bảo mật (ví dụ `TC22` nhập đúng sau 2 lần sai phải trả `200 OK`, `TC35` JWT phải có `exp`, `TC02`/`TC05`/`TC10`/`TC12` validation đầu vào...) giữ nguyên kỳ vọng chuẩn theo SRS/bảo mật và ghi chú `[Expected FAIL on current SUT -> Potential Bug]` để đối chiếu khi chạy Newman.
 > 3. Cuối file, thêm **Bảng thống kê kết quả Audit** (số lượng và tỷ lệ `VALID`, `INVALID`, `INCOMPLETE` trên tổng 40 cases).
-> 4. Ghi lại đầy đủ lượt tương tác này thành **Interaction 003** (tên AI tool, ngày giờ thực bằng `Get-Date`, nguyên văn prompt và tóm tắt output) vào `docs/AI_Audit_Report_HW06.md`.
 
 ### AI Output
 
@@ -148,3 +147,38 @@ I use AI tools for the following tasks,
    - **`INVALID`: 5 cases (`12.5%`)** — `TC03` (suy diễn chuẩn hóa hoa/thường không có trong SRS), `TC12` (ảo giác công nghệ `bcrypt.compare` + dùng chung `test@eshop.com`), `TC16` (kỳ vọng tự mâu thuẫn `200` vs `400` + sai giá trị `role = 'customer'`), `TC28` (phân loại nhầm vào `State Transitions` + chưa chốt seed password), `TC38` (trộn lẫn kiểm tra lộ mật khẩu trùng `TC18` với kịch bản brute-force dùng chuỗi giả không chạy được).
    - **`INCOMPLETE`: 24 cases (`60.0%`)** — `TC04`, `TC07`–`TC11`, `TC15`, `TC19`–`TC27`, `TC29`–`TC32`, `TC34`, `TC36`, `TC37`, `TC39` (kỳ vọng nước đôi, thiếu bước tạo/cô lập tài khoản test qua `POST /api/register` làm khóa dây chuyền `test@eshop.com` ở `TC10`–`TC11`, dùng placeholder ở `TC08`, gộp nhiều requests trong 1 dòng, và câu `UNION SELECT` ở `TC32` chỉ có 6 cột thay vì 10 cột của bảng `users`).
    - Toàn bộ 29 cases `INVALID` + `INCOMPLETE` đã được hiệu chỉnh dứt khoát tại cột `Corrected_Spec` (đơn trị mã HTTP & key `error`, tự lập dữ liệu bằng `POST /api/register`, không bẻ cong kỳ vọng theo lỗi của SUT).
+
+---
+
+## Interaction 004 — Thực hiện Bước 3: Mở rộng 6 test cases chuyên sâu (`FR02-TC41` – `FR02-TC46`) và hợp nhất bộ 46 test cases hoàn chỉnh cho FR-02
+
+- **AI Tool:** Antigravity IDE (Gemini 4 Carbon)
+- **Date & Time:** 2026-12-06 23:47:49
+
+### User Prompt
+
+> Thực hiện **Bước 3 — Extend (Mở rộng test cases do sinh viên tự thiết kế mà AI bỏ sót)** cho API 1 (`FR-02: POST /api/login`), dựa trên kết quả Audit tại `api_testing/testcases/FR02_login_audited.md` và đối chiếu `backend/server.js` / `backend/database.js`.
+>
+> 1. Tạo tệp `api_testing/testcases/FR02_login_extended.md` chứa **6 test cases mở rộng (`FR02-TC41` đến `FR02-TC46`)** tập trung vào Security và State Transitions mà bản nháp AI hoàn toàn bỏ sót:
+>    - **`FR02-TC41` [Security — `SEC-02` JWT Algorithm `none` & Forged Role]:** Dùng token giả mạo tự tạo trong Pre-request với header `{"alg":"none","typ":"JWT"}` và payload `{"id":1,"role":"admin"}` (phần chữ ký rỗng) gọi `GET /api/users/me` hoặc `POST /api/products` — xác minh server từ chối `403 Forbidden`, không chấp nhận token không chữ ký.
+>    - **`FR02-TC42` [Security — `SEC-05` Schema-Matched 10-Column `UNION SELECT` SQLi]:** Khắc phục lỗi bản nháp AI (`TC32` chỉ truyền 6 cột) bằng payload `UNION SELECT` khớp chính xác 10 cột của bảng `users` trong `database.js` (`id, name, email, password, role, shipping_address, phone, login_attempts, locked_until, reset_token`) vào trường `email` — kỳ vọng `401 Unauthorized`, không bypass và không lỗi `500`.
+>    - **`FR02-TC43` [State Transitions — Cross-Feature `FR-02` ↔ `FR-03` (Lockout + Reset Password)]:** Tự đăng ký tài khoản mới → làm sai 3 lần để đưa vào trạng thái `LOCKED` → thực hiện `POST /api/forgot-password` lấy `resetToken` → gọi `POST /api/reset-password` đổi mật khẩu mới → thử `POST /api/login` bằng mật khẩu mới ngay lập tức. Xác minh trạng thái chuyển đổi giữa Reset Password và Account Lockout (đối chiếu thực tế trong `server.js` xem `reset-password` có reset `login_attempts`/`locked_until` hay vẫn bị kẹt khóa `403`, giữ kỳ vọng rõ ràng theo nghiệp vụ và ghi chú nếu là Potential Bug).
+>    - **`FR02-TC44` [State Transitions & Concurrency — TOCTOU Race Condition dưới yêu cầu song song]:** Tự đăng ký tài khoản mới → dùng `pm.sendRequest` bắn đồng thời 5 request `POST /api/login` sai mật khẩu song song rồi kiểm tra tổng số phản hồi `401` so với ngưỡng khóa tối đa (`<= 3` theo SRS hoặc `<= 2` theo logic hiện tại) — chứng minh lỗ hổng `SELECT` rồi `UPDATE` không nguyên tử cho phép nhiều request vượt ngưỡng trước khi `locked_until` kịp ghi.
+>    - **`FR02-TC45` [State Transitions & Security — `SEC-02` Hiệu lực JWT cũ sau khi tài khoản bị `LOCKED`]:** Tự đăng ký tài khoản mới → đăng nhập thành công lấy `active_token` → cố ý đăng nhập sai 3 lần để khóa tài khoản (`LOCKED`) → dùng lại `active_token` cũ gọi `GET /api/users/me`. Kiểm tra rủi ro bảo mật: vì JWT là stateless không có cơ chế kiểm tra trạng thái `locked_until` trong `authenticateToken`, token cũ vẫn truy cập được tài nguyên dù tài khoản đã bị khóa (ghi chú rõ `[Expected FAIL / Security Design Gap]` nếu đặt chuẩn bảo mật yêu cầu thu hồi quyền truy cập khi tài khoản bị khóa).
+>    - **`FR02-TC46` [Security — Null-Byte Injection & JSON Prototype Pollution (`__proto__`)]:** Gửi payload chứa khóa đặc biệt của Node.js/Express `{"__proto__": {"role": "admin"}, "email": "test@eshop.com\u0000", "password": "Test1234!"}` — kỳ vọng từ chối an toàn (`400`/`401` đơn trị), không làm ô nhiễm prototype của tiến trình Node.js và không trả `500`.
+>
+> 2. Định dạng bảng cho 6 test cases gồm đầy đủ các cột: `TC_ID`, `Category`, `Test_Title`, `Precondition`, `Request_Method_URL`, `Headers`, `Request_Body`, `Expected_Status`, `Expected_Response_Schema_Or_Rule`, **`Why_AI_Missed_It`** (phân loại rõ nguyên nhân: *Prompt Quality*, *Model Limitations*, hay *API/Implementation Characteristics* và giải thích cụ thể).
+>
+> 3. Tạo thêm file tổng hợp **`api_testing/testcases/FR02_login_final.md`** hợp nhất toàn bộ **46 test cases sẵn sàng thực thi** (40 cases đã hiệu chỉnh từ `FR02_login_audited.md` + 6 cases mở rộng `FR02-TC41`–`TC46`, bổ sung cột `Source`: `AI-Generated` / `Human-Extended` và `Audit_Label`) để dùng trực tiếp cho bước tạo Postman Collection và xuất Excel sau này.
+
+### AI Output
+
+1. **Tạo tệp `api_testing/testcases/FR02_login_extended.md` (6 test cases `FR02-TC41` – `FR02-TC46` kèm cột `Why_AI_Missed_It`):**
+   - `FR02-TC41` (`Security — SEC-02/SEC-03`): Token giả mạo `alg: "none"` với chữ ký rỗng và `{"id":1,"role":"admin"}` gọi `GET /api/users/me` → kỳ vọng `403 Forbidden` (*Prompt Quality & Model Limitations*).
+   - `FR02-TC42` (`Security — SEC-05`): `UNION SELECT` khớp chính xác thứ tự **10 cột** của bảng `users` trong `database.js:50–61` `(id, name, email, password, role, login_attempts, locked_until, reset_token, shipping_address, phone)` → kỳ vọng `401 Unauthorized` (*API/Implementation Characteristics*).
+   - `FR02-TC43` (`State Transitions — FR-02 ↔ FR-03`): Tài khoản đang `LOCKED` thực hiện `POST /api/forgot-password` + `POST /api/reset-password` thành công rồi đăng nhập bằng mật khẩu mới → kỳ vọng chuẩn nghiệp vụ `200 OK`, phát hiện lỗi thật tại `server.js:90` quên xóa `login_attempts`/`locked_until` khiến user vẫn bị kẹt khóa `403` (*Prompt Quality & Model Limitations*).
+   - `FR02-TC44` (`State Transitions & Concurrency — FR-02`): Bắn đồng thời 5 requests sai mật khẩu qua `Promise.all` (`pm.sendRequest`) → kiểm tra `count_401 <= 3`, phát hiện lỗ hổng TOCTOU Race Condition do `SELECT` tách rời `UPDATE` tại `server.js:35–62` (*API/Implementation Characteristics & Model Limitations*).
+   - `FR02-TC45` (`State Transitions & Security — SEC-02`): Kiểm tra thu hồi phiên đối với `active_token` đã cấp trước khi tài khoản chuyển sang `LOCKED` khi gọi `GET /api/users/me` → kỳ vọng `403 Forbidden`, phát hiện lỗ hổng thiết kế tại `authenticateToken` (`server.js:100–110`) vẫn trả `200 OK` (*API/Implementation Characteristics & Model Limitations*).
+   - `FR02-TC46` (`Security — SEC-05 & Node.js Runtime`): Gửi `{"__proto__": {"role": "admin"}, "email": "test@eshop.com\u0000", "password": "Test1234!"}` → kỳ vọng đơn trị `400 Bad Request` và không làm ô nhiễm `Object.prototype.role` (*Prompt Quality & API/Implementation Characteristics*).
+2. **Tạo tệp hợp nhất `api_testing/testcases/FR02_login_final.md` (46 test cases sẵn sàng thực thi):**
+   - Hợp nhất 40 cases `AI-Generated` đã chuẩn hóa từ `FR02_login_audited.md` (`11 VALID`, `5 INVALID (Fixed)`, `24 INCOMPLETE (Fixed)`) cùng 6 cases `Human-Extended` (`FR02-TC41` – `FR02-TC46`) trong một bảng thống nhất 11 cột (`TC_ID`, `Source`, `Audit_Label`, `Category`, `Test_Title`, `Precondition`, `Request_Method_URL`, `Headers`, `Request_Body`, `Expected_Status`, `Expected_Response_Schema_Or_Rule`).
