@@ -23,7 +23,6 @@ I use AI tools for the following tasks,
 >      * **Domain Partitions & Boundary Values** (~15 cases): phân hoạch hợp lệ/không hợp lệ cho `email` (định dạng, hoa/thường, khoảng trắng, rỗng, thiếu trường, kiểu số/null, quá dài), `password` (đúng, sai, rỗng, thiếu trường, sai kiểu dữ liệu), và cấu trúc request (body rỗng, JSON lỗi cú pháp, thiếu `Content-Type`, dư trường lạ).
 >      * **Schema Validation** (~5 cases): kiểm tra chính xác cấu trúc JSON trả về khi `200 OK` (kiểu dữ liệu `token` chuẩn JWT 3 phần, cấu trúc object `user`, các trường bắt buộc/cấm lộ) và cấu trúc JSON lỗi (`400`/`401`).
 >    - Trình bày dạng bảng Markdown gồm đủ các cột: `TC_ID`, `Category`, `Test_Title`, `Precondition`, `Request_Method_URL`, `Headers`, `Request_Body`, `Expected_Status`, `Expected_Response_Schema_Or_Rule`.
-> 4. Ghi lại đầy đủ lượt tương tác này thành **Interaction 001** (kèm tên AI tool, ngày giờ thực hệ thống lấy bằng lệnh PowerShell `Get-Date`, nguyên văn prompt và tóm tắt output) vào `docs/AI_Audit_Report_HW06.md`.
 
 ### AI Output
 
@@ -78,7 +77,6 @@ I use AI tools for the following tasks,
 >      * **HTTP Method & Header Security:** Gửi sai phương thức `GET /api/login` hoặc `PUT /api/login` (phải trả `404`/`405`, không lọt xử lý); truyền thông tin đăng nhập qua query string `POST /api/login?email=...&password=...` (không được chấp nhận credentials trên URL).
 >
 > 3. Cuối file, cập nhật thống kê nhanh số lượng test cases theo từng nhóm (tổng đúng 40 cases).
-> 4. Ghi lại đầy đủ lượt tương tác này thành **Interaction 002** (tên AI tool, ngày giờ thực bằng `Get-Date`, nguyên văn prompt và tóm tắt output) vào `docs/AI_Audit_Report_HW06.md`.
 
 ### AI Output
 
@@ -102,3 +100,51 @@ I use AI tools for the following tasks,
      - `FR02-TC38` (`SEC-01`, `FR-02`): Chống lộ mật khẩu/hash trên mọi phản hồi `200`/`4xx` và chặn tấn công Brute-force tốc độ cao.
      - `FR02-TC39` – `FR02-TC40` (`SEC-02`, `SEC-01`): Từ chối sai HTTP method `GET`/`PUT /api/login` (`404`/`405`) (`TC39`) và từ chối truyền `email`/`password` qua URL query string (`TC40`).
 3. **Cập nhật bảng thống kê cuối file `FR02_login_ai_draft.md`:** Tổng cộng **40 test cases** (`16` Domain Partitions & Boundary Values + `4` Schema Validation + `8` State Transitions + `12` Security = `40` cases, vượt mốc yêu cầu `≥ 35 cases/API`).
+
+---
+
+## Interaction 003 — Thực hiện Bước 2: Audit (Human Review) và hiệu chỉnh 40 test cases FR-02 (`POST /api/login`)
+
+- **AI Tool:** Antigravity IDE (Gemini 4 Carbon)
+- **Date & Time:** 2026-12-06 23:37:08
+
+### User Prompt
+
+> Thực hiện **Bước 2 — Audit (Human Review)** cho toàn bộ 40 test cases trong `api_testing/testcases/FR02_login_ai_draft.md`.
+>
+> Bây giờ bạn ĐƯỢC PHÉP đọc mã nguồn `backend/server.js` (phần `POST /api/login`, `POST /api/register`, JWT middleware) và `backend/database.js` để xác minh:
+> - Danh sách tài khoản seed mặc định (đặc biệt mật khẩu thực tế của `admin@eshop.com` và `test@eshop.com`).
+> - Tên khóa JSON trả về khi thành công (`token`, các trường trong `user`) và khi lỗi (`error` hay `message`).
+> - Quy tắc xử lý thực tế của `POST /api/login` (cách kiểm tra đầu vào, so sánh mật khẩu, logic khóa tài khoản `login_attempts` / `locked_until`, mã HTTP trả về, cấu trúc JWT).
+>
+> Yêu cầu tạo tệp `api_testing/testcases/FR02_login_audited.md` với quy tắc nghiêm ngặt sau:
+> 1. **Tóm tắt đối chiếu Spec vs. Implementation** (1 bảng ngắn 5–7 dòng ở đầu file): chỉ rõ đâu là chi tiết đặc tả không quy định cần chốt theo Implementation (ví dụ tên key `error` vs `message`, mật khẩu seed), và đâu là **sai lệch/lỗi thật của SUT so với SRS/Security** (ví dụ: khóa sớm sau 2 lần sai thay vì 3 lần, thời gian khóa 180s vs 30s, JWT thiếu `exp`, mật khẩu lưu plaintext...).
+> 2. **Bảng Audit đầy đủ cho từng test case từ `FR02-TC01` đến `FR02-TC40`:**
+>    - Gắn đúng 1 nhãn: **`VALID`** | **`INVALID`** | **`INCOMPLETE`** cho **từng** test case kèm cột `Audit_Reasoning` (giải thích cụ thể bằng tiếng Việt) và cột `Corrected_Spec` (cách sửa dứt khoát cho mọi case `INVALID` hoặc `INCOMPLETE`).
+>    - Phải phản ánh đúng các lỗi phát hiện qua Human Review:
+>      * Gắn `INVALID` cho các case giả định sai công nghệ/dữ liệu hoặc thiết kế sai mục tiêu (như `FR02-TC03`, `FR02-TC12`, `FR02-TC16`, `FR02-TC28`, `FR02-TC38` — kiểm tra kỹ và gắn chuẩn xác cho các case tương tự).
+>      * Gắn `INCOMPLETE` cho các case có kỳ vọng nước đôi (`400/401`, `400/200`, `403/423/429`), thiếu bước đăng ký tài khoản test (`POST /api/register`) ở Precondition, thiếu payload cụ thể (`TC08`), hoặc gộp nhiều request/giá trị vào một dòng (`TC07`, `TC20`, `TC27`, `TC32`, `TC36`, `TC37`, `TC39`...).
+>    - **Nguyên tắc vàng khi hiệu chỉnh (`Corrected_Spec`):**
+>      * Chốt mã HTTP và khóa JSON lỗi đơn trị để viết script Postman/Newman chạy được.
+>      * Bổ sung Precondition dùng tài khoản có sẵn hoặc tạo mới bằng `POST /api/register` trước khi test lockout/wrong-pass để bộ test tự chạy độc lập (self-contained).
+>      * **KHÔNG bẻ cong Expected Result theo lỗi của SUT:** những điểm SUT sai SRS/bảo mật (ví dụ `TC22` nhập đúng sau 2 lần sai phải trả `200 OK`, `TC35` JWT phải có `exp`, `TC02`/`TC05`/`TC10`/`TC12` validation đầu vào...) giữ nguyên kỳ vọng chuẩn theo SRS/bảo mật và ghi chú `[Expected FAIL on current SUT -> Potential Bug]` để đối chiếu khi chạy Newman.
+> 3. Cuối file, thêm **Bảng thống kê kết quả Audit** (số lượng và tỷ lệ `VALID`, `INVALID`, `INCOMPLETE` trên tổng 40 cases).
+> 4. Ghi lại đầy đủ lượt tương tác này thành **Interaction 003** (tên AI tool, ngày giờ thực bằng `Get-Date`, nguyên văn prompt và tóm tắt output) vào `docs/AI_Audit_Report_HW06.md`.
+
+### AI Output
+
+1. **Đối chiếu mã nguồn thực tế (`backend/database.js`, `backend/server.js`, `backend/package.json`) với Spec:**
+   - **Chi tiết đặc tả bỏ ngỏ được chốt theo Implementation:**
+     - Seed users (`database.js:92–93`): `admin@eshop.com` / `Admin123!` (`role = 'admin'`) và `test@eshop.com` / `Test1234!` (`role = 'user'`; xác nhận `admin123` trong `setup_guide.md` là sai lệch tài liệu).
+     - Phản hồi `200 OK` (`server.js:52`): `{ message: "Login successful", token, user }`.
+     - Phản hồi lỗi (`server.js:36,38,43,63,103,106`): dùng thống nhất khóa **`error`**; mã HTTP khi đang khóa là **`403 Forbidden`** (`{"error": "Tài khoản đã bị khóa. Vui lòng thử lại sau."}`), sai chữ ký JWT trả `403`, sai method `GET /api/login` trả `404`.
+   - **Các lỗi thật của SUT phát hiện so với SRS/Security (giữ nguyên kỳ vọng chuẩn trong test cases):**
+     - **Thiếu hoàn toàn Input Validation (`server.js:33–38`):** Rỗng/thiếu trường/sai định dạng/sai kiểu số đều lọt xuống SQL trả `401` thay vì `400`; truyền Object `{"$ne": null}` vào `sqlite3` trả **`500`**; bỏ `Content-Type` trên `express@5.2.1` để `req.body === undefined` làm `server.js:33` văng `TypeError` trả **`500`**.
+     - **Sai logic Account Lockout (`server.js:54–58` vs `FR-02`):** Cộng `user.login_attempts + 2` (khóa sớm ngay sau **2 lần sai** thay vì 3 lần) và khóa **180 giây** (`180000ms`) thay vì **30 giây** theo SRS.
+     - **Vi phạm `SEC-01` (`database.js:54`, `server.js:35,46,52`):** Lưu mật khẩu plaintext, so sánh `===`, và trả nguyên `SELECT * FROM users` làm lộ `password` rõ cùng `login_attempts`, `locked_until`, `reset_token` trong JSON `200 OK`.
+     - **Vi phạm `SEC-02` & `SEC-03` (`server.js:51,494`):** `jwt.sign` thiếu `expiresIn` (`exp`), khóa bí mật cứng yếu; `GET /api/admin/users` thiếu kiểm tra `req.user.role === 'admin'`.
+2. **Kết quả Audit 40 test cases lưu tại `api_testing/testcases/FR02_login_audited.md`:**
+   - **`VALID`: 11 cases (`27.5%`)** — `TC01`, `TC02`, `TC05`, `TC06`, `TC13`, `TC14`, `TC17`, `TC18`, `TC33`, `TC35`, `TC40`.
+   - **`INVALID`: 5 cases (`12.5%`)** — `TC03` (suy diễn chuẩn hóa hoa/thường không có trong SRS), `TC12` (ảo giác công nghệ `bcrypt.compare` + dùng chung `test@eshop.com`), `TC16` (kỳ vọng tự mâu thuẫn `200` vs `400` + sai giá trị `role = 'customer'`), `TC28` (phân loại nhầm vào `State Transitions` + chưa chốt seed password), `TC38` (trộn lẫn kiểm tra lộ mật khẩu trùng `TC18` với kịch bản brute-force dùng chuỗi giả không chạy được).
+   - **`INCOMPLETE`: 24 cases (`60.0%`)** — `TC04`, `TC07`–`TC11`, `TC15`, `TC19`–`TC27`, `TC29`–`TC32`, `TC34`, `TC36`, `TC37`, `TC39` (kỳ vọng nước đôi, thiếu bước tạo/cô lập tài khoản test qua `POST /api/register` làm khóa dây chuyền `test@eshop.com` ở `TC10`–`TC11`, dùng placeholder ở `TC08`, gộp nhiều requests trong 1 dòng, và câu `UNION SELECT` ở `TC32` chỉ có 6 cột thay vì 10 cột của bảng `users`).
+   - Toàn bộ 29 cases `INVALID` + `INCOMPLETE` đã được hiệu chỉnh dứt khoát tại cột `Corrected_Spec` (đơn trị mã HTTP & key `error`, tự lập dữ liệu bằng `POST /api/register`, không bẻ cong kỳ vọng theo lỗi của SUT).
