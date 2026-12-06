@@ -182,3 +182,94 @@ I use AI tools for the following tasks,
    - `FR02-TC46` (`Security — SEC-05 & Node.js Runtime`): Gửi `{"__proto__": {"role": "admin"}, "email": "test@eshop.com\u0000", "password": "Test1234!"}` → kỳ vọng đơn trị `400 Bad Request` và không làm ô nhiễm `Object.prototype.role` (*Prompt Quality & API/Implementation Characteristics*).
 2. **Tạo tệp hợp nhất `api_testing/testcases/FR02_login_final.md` (46 test cases sẵn sàng thực thi):**
    - Hợp nhất 40 cases `AI-Generated` đã chuẩn hóa từ `FR02_login_audited.md` (`11 VALID`, `5 INVALID (Fixed)`, `24 INCOMPLETE (Fixed)`) cùng 6 cases `Human-Extended` (`FR02-TC41` – `FR02-TC46`) trong một bảng thống nhất 11 cột (`TC_ID`, `Source`, `Audit_Label`, `Category`, `Test_Title`, `Precondition`, `Request_Method_URL`, `Headers`, `Request_Body`, `Expected_Status`, `Expected_Response_Schema_Or_Rule`).
+
+---
+
+## Interaction 005 — Thực hiện Bước 4: Xây dựng Postman Collection, Environment và thực thi Newman 46 test cases cho FR-02 (`POST /api/login`)
+
+- **AI Tool:** Antigravity IDE (Gemini 4 Carbon)
+- **Date & Time:** 2026-12-07 00:25:29
+
+### User Prompt
+
+> Thực hiện **Bước 4 — Execute (Tạo Postman Collection, Environment & Chạy Newman)** cho API 1 (`FR-02: POST /api/login`) dựa trên đầy đủ 46 test cases trong `api_testing/testcases/FR02_login_final.md`.
+>
+> Yêu cầu kỹ thuật bắt buộc:
+> 1. Tạo file Environment tại `api_testing/postman/EShop_Local.postman_environment.json` chứa các biến:
+>    - `baseUrl`: `http://localhost:3000`
+>    - `StudentID`: `23120273`
+>    - `userEmail`: `test@eshop.com`, `userPassword`: `Test1234!`
+>    - `adminEmail`: `admin@eshop.com`, `adminPassword`: `Admin123!`
+>
+> 2. Tạo file Postman Collection v2.1 chuẩn tại `api_testing/postman/EShop_HW06_23120273.postman_collection.json`:
+>    - **Collection-level Pre-request Script** (áp dụng cho MỌI request trong collection):
+>      * Tự động gắn header `X-Student-Id` bằng giá trị `{{StudentID}}` (`pm.request.headers.upsert({ key: 'X-Student-Id', value: pm.environment.get('StudentID') || '23120273' })`).
+>      * In log rõ ràng ra Console: `console.log('[HW06-Student-Header]', pm.info.requestName, '| X-Student-Id =', pm.request.headers.get('X-Student-Id'));` (phục vụ chụp ảnh bằng chứng Anti-AI-Cheat trên Postman Console).
+>      * Khởi tạo biến `run_id` duy nhất cho lượt chạy nếu chưa có (`Date.now()`) để mọi email đăng ký động (`*_{{run_id}}@eshop.com`) không bị trùng khi chạy lặp.
+>    - Tạo thư mục con `01 - FR-02 Login (POST /api/login)` chứa đầy đủ **46 requests** tương ứng chính xác từ `FR02-TC01` đến `FR02-TC46` trong `FR02_login_final.md` (mỗi request có Pre-request Script tạo dữ liệu cô lập qua `pm.sendRequest` tới `POST /api/register` khi cần, và Test Script `pm.test(...)` bám sát cột `Expected_Status` & `Expected_Response_Schema_Or_Rule` — KHÔNG hạ chuẩn assertion để che giấu lỗi của SUT).
+>    - **Lưu ý kỹ thuật cho 5 case đặc biệt để chạy chuẩn xác trong sandbox Newman:**
+>      * `FR02-TC14` (Malformed JSON): giữ body raw lỗi cú pháp kèm header tường minh `Content-Type: application/json`, kiểm tra `400` và không lộ stack trace đường dẫn nội bộ.
+>      * `FR02-TC15` (Thiếu `Content-Type`): xóa sạch header `Content-Type` trong Pre-request Script (`pm.request.headers.remove('Content-Type')`) để kích hoạt đúng kịch bản thiếu header trên Express 5.
+>      * `FR02-TC27` (Chờ 31 giây sau khi khóa): dùng `setTimeout(() => {}, 31000)` trong Pre-request Script sau khi gửi xong 3 lần sai để đúng mốc > 30s theo SRS.
+>      * `FR02-TC44` (TOCTOU Race Condition): trong Pre-request Script, sau khi đăng ký xong user mới, bắn đồng thời 5 lệnh `pm.sendRequest` (trong vòng lặp `for` không lồng nhau) với mật khẩu sai, đếm `count_401` và `count_403` lưu vào biến collection, rồi assert trong Test Script (`count_401 <= 3`, `count_403 >= 2`, request chính trả `403`).
+>      * `FR02-TC46` (Null-byte + `__proto__`): đăng ký user kiểm chứng `proto_check_tc46_{{run_id}}@eshop.com` hoặc kiểm tra đăng nhập lại `test@eshop.com` sau request chính để đảm bảo không ô nhiễm `role`.
+>    - Khuyến khích viết một script sinh file JSON sạch (ví dụ `api_testing/postman/build_fr02_collection.js`) để tránh lỗi syntax JSON khi tạo 46 requests có script JS bên trong, rồi chạy script đó sinh ra file `.postman_collection.json`.
+>
+> 3. Chạy thực tế bằng **Newman** vào backend đang chạy tại `http://localhost:3000`:
+>    - Kiểm tra xem máy đã có `newman` và `newman-reporter-htmlextra` chưa; nếu chưa thì cài cục bộ (`npm install --no-save` hoặc cài trong `api_testing/` / dùng `npx`).
+>    - Chạy Newman với `--timeout-script 60000` (để `FR02-TC27` chờ 31s không bị timeout) và xuất đồng thời 2 định dạng báo cáo:
+>      * HTML Report: `api_testing/reports/FR02_newman_report.html` (`htmlextra`)
+>      * JSON Report: `api_testing/reports/FR02_newman_result.json` (để sau này trích tự động Actual Result và Pass/Fail vào file Excel template)
+>    - Lưu ý: vì SUT có các lỗi thật (Expected FAIL), Newman sẽ kết thúc với exit code khác 0 — đây là bình thường; hãy tổng hợp bảng kết quả chi tiết: tổng số requests chạy, số assertions Pass/Fail, **danh sách chính xác các TC bị Pass và các TC bị Fail kèm mã HTTP thực tế & nguyên nhân lỗi**.
+
+### AI Output
+
+1. **Các tệp đã khởi tạo và cài đặt:**
+   - `api_testing/postman/EShop_Local.postman_environment.json`: Khai báo `baseUrl` (`http://localhost:3000`), `StudentID` (`23120273`), `userEmail`/`userPassword` (`test@eshop.com` / `Test1234!`), `adminEmail`/`adminPassword` (`admin@eshop.com` / `Admin123!`).
+   - `api_testing/package.json`: Cài đặt cục bộ `newman@^6.2.1` và `newman-reporter-htmlextra@^1.23.1`.
+   - `api_testing/postman/build_fr02_collection.js` → sinh ra `api_testing/postman/EShop_HW06_23120273.postman_collection.json`: Chứa Collection Pre-request Script tự động gắn `X-Student-Id: 23120273`, in log `[HW06-Student-Header]`, khởi tạo `run_id`, và thư mục `01 - FR-02 Login (POST /api/login)` gồm đúng **46 requests (`FR02-TC01` – `FR02-TC46`)**.
+2. **Thực thi Newman & Báo cáo xuất ra (`--timeout-script 60000`):**
+   - Đã xuất `api_testing/reports/FR02_newman_report.html` (~1.02 MB, giao diện `htmlextra`) và `api_testing/reports/FR02_newman_result.json`.
+   - **Thống kê thực thi:** `46/46` test items thực thi thành công (`110` tổng HTTP requests tính cả sub-requests `pm.sendRequest`, `116` scripts, **`0` lỗi script/transport**); tổng cộng **`77` assertions**: **`51` Passed (`66.23%`)**, **`26` Failed (`33.77%`)**.
+   - **Phân loại theo Test Case:**
+     - **Pass hoàn toàn (`21/46` cases — `45.65%`):** `TC01`, `TC03`, `TC09`, `TC16`, `TC17`, `TC20`, `TC21`, `TC23`, `TC24`, `TC25`, `TC26`, `TC28`, `TC29`, `TC30`, `TC31`, `TC32`, `TC36`, `TC38`, `TC39`, `TC41`, `TC42`.
+     - **Fail do bắt trúng lỗi thật của SUT (`25/46` cases — `54.35%`):**
+       - Thiếu Input Validation trả `401` thay vì `400` (`14` cases): `TC02`, `TC04`, `TC05`, `TC06`, `TC07`, `TC08`, `TC10`, `TC11`, `TC12`, `TC13`, `TC19`, `TC33`, `TC34`, `TC40`, `TC46` *(15 cases thiếu `400` validation)*.
+       - Crash `500 Internal Server Error` + lộ stack trace khi thiếu `Content-Type` trên Express 5 (`1` case, 2 assertions): `TC15`.
+       - Lộ stack trace HTML nội bộ (`node_modules/body-parser`) khi JSON lỗi cú pháp dù mã là `400` (`1` case): `TC14`.
+       - Lộ `password` plaintext & cột nội bộ trong `user` object (`SEC-01`, `1` case): `TC18` (`HTTP 200`).
+       - Khóa tài khoản sớm sau 2 lần sai (`login_attempts + 2`, `1` case): `TC22` (`HTTP 403` thay vì `200`).
+       - Khóa 180 giây thay vì 30 giây theo SRS (`1` case): `TC27` (`HTTP 403` tại giây thứ 31 thay vì `200`).
+       - JWT thiếu claim hạn dùng `exp` (`SEC-02`, `1` case): `TC35` (`HTTP 200`).
+       - Broken Access Control cho phép user thường xem `GET /api/admin/users` (`SEC-03`, `1` case): `TC37` (`HTTP 200` thay vì `403`).
+       - Lỗi liên tính năng `reset-password` không gỡ khóa `locked_until` (`1` case): `TC43` (`HTTP 403` thay vì `200`).
+       - Lỗ hổng **TOCTOU Race Condition** cho phép cả 5 requests sai song song cùng nhận `[401,401,401,401,401]` vượt ngưỡng khóa (`1` case): `TC44`.
+       - Không thu hồi hiệu lực JWT cũ khi tài khoản đang ở trạng thái `LOCKED` (`SEC-02`, `1` case): `TC45` (`HTTP 200` thay vì `403`).
+
+---
+
+## Interaction 006 — Chạy lại Newman trực tiếp trên `node server.js` đang chạy tại `http://localhost:3000` (cập nhật bằng chứng thực thi cho Bước 4 / Interaction 005)
+
+- **AI Tool:** Antigravity IDE (Gemini 4 Carbon)
+- **Date & Time:** 2026-12-07 00:32:58
+
+### User Prompt
+
+> Tôi vừa bật `node server.js` tại http://localhost:3000 rồi. Bạn chỉ cần chạy lại lệnh Newman (giữ `--timeout-script 60000`) để ghi đè `api_testing/reports/FR02_newman_report.html` và `FR02_newman_result.json`, rồi tổng hợp lại bảng Pass/Fail thực tế và cập nhật lại kết quả cho Interaction 005 trong `docs/AI_Audit_Report_HW06.md` nhé.
+
+### AI Output
+
+1. **Lệnh Newman thực thi trực tiếp vào tiến trình `node server.js` của người dùng (`http://localhost:3000`):**
+   ```powershell
+   & .\api_testing\node_modules\.bin\newman.cmd run api_testing/postman/EShop_HW06_23120273.postman_collection.json -e api_testing/postman/EShop_Local.postman_environment.json --folder '01 - FR-02 Login (POST /api/login)' --timeout-script 60000 -r cli,htmlextra,json --reporter-htmlextra-export api_testing/reports/FR02_newman_report.html --reporter-json-export api_testing/reports/FR02_newman_result.json
+   ```
+   - Đã ghi đè mới cả 2 tệp báo cáo: `api_testing/reports/FR02_newman_report.html` và `api_testing/reports/FR02_newman_result.json`.
+2. **Số liệu tổng hợp cập nhật từ Newman CLI (bổ sung & xác nhận cho Interaction 005):**
+   - **Iterations:** `1` executed (`0` failed)
+   - **HTTP Requests:** `110` executed (`0` failed — gồm 46 requests chính + 64 sub-requests `pm.sendRequest`)
+   - **Pre-request Scripts / Test Scripts:** `70` prerequest-scripts (`0` failed) / `46` test-scripts (`0` failed)
+   - **Assertions (`pm.test`):** **`77` executed** → **`51` Passed (`66.23%`)**, **`26` Failed (`33.77%`)**
+   - **Thời gian & Hiệu năng phản hồi:** `total run duration: 36s` (bao gồm 31s chờ mở khóa tại `FR02-TC27`), `total data received: 15.07kB`, `average response time: 6ms [min: 2ms, max: 78ms, s.d.: 7ms]`.
+   - **Kết quả tái lập 100% theo từng Test Case (`46` cases):**
+     - **`21/46` Test Cases `PASS` (`45.65%`):** `TC01`, `TC03`, `TC09`, `TC16`, `TC17`, `TC20`, `TC21`, `TC23`–`TC26`, `TC28`–`TC32`, `TC36`, `TC38`, `TC39`, `TC41`, `TC42`.
+     - **`25/46` Test Cases `FAIL` (`54.35%` — bắt trúng các lỗi thật của SUT):** `TC02`, `TC04`–`TC08`, `TC10`–`TC13`, `TC19`, `TC33`, `TC34`, `TC40`, `TC46` (trả `401` thay vì `400`), `TC14` (`400` lộ stack trace HTML `body-parser`), `TC15` (`500` crash `TypeError` + lộ stack trace khi bỏ `Content-Type`, 2 assertions fail), `TC18` (`200` lộ `password` plaintext & cột khóa nội bộ — `SEC-01`), `TC22` (`403` khóa sớm sau 2 lần sai do `login_attempts + 2`), `TC27` (`403` tại giây 31 do khóa `180s` thay vì `30s` theo SRS), `TC35` (`200` JWT thiếu `exp` — `SEC-02`), `TC37` (`200` thay vì `403` trên `GET /api/admin/users` — `SEC-03`), `TC43` (`403` kẹt khóa sau khi đã `reset-password` thành công), `TC44` (TOCTOU Race Condition: cả 5 requests sai song song đều nhận `[401,401,401,401,401]`), `TC45` (`200` thay vì `403`: JWT cũ không bị thu hồi khi tài khoản đang `LOCKED`).
