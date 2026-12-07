@@ -461,3 +461,53 @@ I use AI tools for the following tasks,
    - `FR08-TC46` (`Security — SEC-05`): JSON Object & Array Injection `{"total_amount": {"$gt": 0}, "shipping_address": ["123 Le Loi", "TP.HCM"]}` → kỳ vọng `400 Bad Request` — *Prompt Quality & API/Implementation Characteristics*.
 2. **Tạo tệp hợp nhất `api_testing/testcases/FR08_checkout_final.md` (46 test cases sẵn sàng thực thi):**
    - Hợp nhất 40 cases `AI-Generated` đã hiệu chỉnh (`10 VALID`, `4 INVALID (Fixed)`, `26 INCOMPLETE (Fixed)`) cùng 6 cases `Human-Extended` (`FR08-TC41` – `FR08-TC46`) trong bảng chuẩn 11 cột kèm 2 bảng thống kê phân bổ theo `Source`/`Audit_Label` và theo `Category` (`16` Domain/BVA + `4` Schema + `12` State/Concurrency + `14` Security = `46` cases).
+
+---
+
+## Interaction 011 — Thực hiện Bước 4: Mở rộng Postman Collection và chạy Newman 46 test cases cho API 2: `FR-08 (POST /api/checkout)`
+
+- **AI Tool:** Antigravity IDE (Gemini 4 Neon)
+- **Date & Time:** 2026-12-08 00:14:43
+
+### User Prompt
+
+> Thực hiện **Bước 4 — Execute (Mở rộng Postman Collection & Chạy Newman)** cho API 2 (`FR-08: POST /api/checkout`) dựa trên đầy đủ 46 test cases trong `api_testing/testcases/FR08_checkout_final.md`.
+>
+> Yêu cầu kỹ thuật bắt buộc:
+> 1. **Mở rộng (KHÔNG ghi đè mất) Postman Collection hiện có** tại `api_testing/postman/EShop_HW06_23120273.postman_collection.json`:
+>    - Giữ nguyên Collection-level Pre-request Script (tự động gắn `X-Student-Id: 23120273`, in log `[HW06-Student-Header]` ra Console, khởi tạo `run_id`) và giữ nguyên toàn bộ thư mục `01 - FR-02 Login (POST /api/login)` (46 requests).
+>    - Tạo script build sạch (ví dụ `api_testing/postman/build_fr08_collection.js` hoặc cập nhật script build tổng `build_collection.js`) để nối thêm thư mục con **`02 - FR-08 Checkout (POST /api/checkout)`** chứa đầy đủ **46 requests** từ `FR08-TC01` đến `FR08-TC46`.
+>    - Đảm bảo tính độc lập (`self-contained`) để thư mục `02 - FR-08 Checkout` chạy riêng bằng `--folder` vẫn tự đăng nhập/đăng ký đủ dữ liệu (`user_token`, `admin_token`, `tcXX_token`, `POST /api/cart`, `POST /api/checkout`) mà không phụ thuộc vào kết quả thư mục 01.
+>
+> 2. **Lưu ý kỹ thuật cho các case đặc biệt để chạy chuẩn xác trong sandbox Newman:**
+>    - **Các case có kiểm tra hậu điều kiện (Post-response `pm.sendRequest`):** `FR08-TC07`, `TC12`, `TC16`, `TC18`, `TC23`–`TC29`, `TC30`, `TC35`–`TC39`, `TC41`, `TC44` phải đặt assertion kiểm tra dữ liệu trả về từ `GET /api/orders/:id` hoặc `GET /api/orders/my-orders` bên trong callback của `pm.sendRequest` (dùng `pm.test(...)` lồng trong callback) để Newman đợi và ghi nhận đúng Pass/Fail.
+>    - `FR08-TC14` (Malformed JSON): giữ raw body thiếu dấu `}` kèm header tường minh `Content-Type: application/json`, assert `400` và không lộ stack trace (`node_modules`, `at parse`).
+>    - `FR08-TC15` (Thiếu `Content-Type`): chạy `pm.request.headers.remove('Content-Type')` trong Pre-request Script để kích hoạt đúng nhánh crash Express 5.
+>    - `FR08-TC30` (Price Tampering) & `FR08-TC39` (Stored XSS): viết assertion theo đúng bất biến bảo mật trong `FR08_checkout_final.md` — tuyệt đối không hạ chuẩn để che lỗi SUT (nếu SUT trả `200`, phải gọi `GET /api/orders/:id` assert `total_amount === 200000` cho `TC30` và `!shipping_address.includes('<script>')` cho `TC39`).
+>    - `FR08-TC42` (Guest Access `GET /api/orders/:id`): đảm bảo request chính **không** mang header `Authorization`.
+>    - `FR08-TC44`: dùng thống nhất token của user cô lập `tc44_token` xuyên suốt Pre-request và Request chính.
+>    - `FR08-TC45` (Duplicate Checkout Race Condition): trong Pre-request Script, sau khi đăng ký user mới và nạp đúng 1 sản phẩm `100000` vào giỏ, bắn đồng thời 2 `pm.sendRequest` tới `POST /api/checkout` (vòng lặp `for` không lồng nhau), đếm `tc45_count_200` và `tc45_count_400`, sau đó Request chính `GET /api/orders/my-orders` assert `tc45_count_200 === 1`, `tc45_count_400 === 1`, và `jsonData.length === 1`.
+>
+> 3. **Chạy thực tế bằng Newman** vào backend đang chạy tại `http://localhost:3000` (dùng flag `--folder "02 - FR-08 Checkout (POST /api/checkout)"` để chạy riêng API 2 cho nhanh, không cần chờ 31s của `FR02-TC27`):
+>    - Xuất đồng thời 2 báo cáo:
+>      * HTML Report: `api_testing/reports/FR08_newman_report.html` (`htmlextra`)
+>      * JSON Report: `api_testing/reports/FR08_newman_result.json`
+>    - Tổng hợp bảng thống kê Newman CLI thực tế (Iterations, HTTP Requests, Pre-request/Test Scripts, Assertions Pass/Fail, **danh sách chính xác các TC Pass và TC Fail kèm mã HTTP thực tế & nguyên nhân lỗi**). Xác nhận 0 lỗi JS runtime trong script.
+
+### AI Output
+
+1. **Mở rộng Postman Collection & Script Build:**
+   - Tạo `api_testing/postman/build_fr08_collection.js` và bổ sung scripts `build:fr08`, `test:fr08` vào `api_testing/package.json`.
+   - Nối thêm thư mục `02 - FR-08 Checkout (POST /api/checkout)` (46 requests `FR08-TC01` – `FR08-TC46`, tự lập 100%) vào `api_testing/postman/EShop_HW06_23120273.postman_collection.json`, bảo toàn nguyên vẹn Collection Pre-request Script (`X-Student-Id: 23120273`) và thư mục `01 - FR-02 Login` (tổng cộng **2 folders, 92 requests**).
+2. **Thực thi Newman trực tiếp trên `http://localhost:3000` (`--folder "02 - FR-08 Checkout (POST /api/checkout)"`):**
+   - Xuất đủ 2 báo cáo: `api_testing/reports/FR08_newman_report.html` (~1.01 MB) và `api_testing/reports/FR08_newman_result.json`.
+   - **Thống kê Newman CLI:** `iterations: 1 (0 failed)`, `requests: 206 (0 failed)`, `prerequest-scripts: 91 (0 failed)`, `test-scripts: 46 (0 failed — xác nhận 0 lỗi JS runtime)`, `assertions: 88 (44 Passed / 44 Failed)`, `total run duration: 5.4s`, `total data received: 39.88kB`, `average response time: 5ms [min: 1ms, max: 283ms, s.d.: 19ms]`.
+   - **Kết quả theo Test Case (`46` cases):**
+     - **`19/46` Test Cases `PASS` (`41.30%`):** `TC01`, `TC12`, `TC16`, `TC17`, `TC18`, `TC20`, `TC23`, `TC24`, `TC26`, `TC27`, `TC28`, `TC29`, `TC31`, `TC33`, `TC35`, `TC37`, `TC38`, `TC40`, `TC44`.
+     - **`27/46` Test Cases `FAIL` (`58.70%` — bắt trúng 100% các lỗi thật của SUT):**
+       - Thiếu Input/Type Validation & chấp nhận Object/Array trả `200 OK` thay vì `400`: `TC02`–`TC06`, `TC08`–`TC11`, `TC13`, `TC19`, `TC46` (12 cases).
+       - Thiếu tự tính `total_amount` từ giỏ hàng (`FR-08`): `TC07` (lưu `null` thay vì `200000`) & `TC30` (Price Tampering lưu thẳng `total_amount = 1`).
+       - Không kiểm tra giỏ rỗng, không xóa giỏ & Duplicate Checkout Race Condition (`FR-07`/`FR-08`): `TC21` (`200` trên giỏ rỗng), `TC22` (`cart_after = 1` và checkout lần 2 trả `200`), `TC45` (bắn 2 request song song trả `[200,200]` tạo 2 đơn trùng).
+       - Lỗi Express Error Handling: `TC14` (`400` lộ HTML stack trace `body-parser`), `TC15` (**`500`** `TypeError` khi bỏ `Content-Type`).
+       - Lỗi Order State Machine (`FR-10`): `TC25` (User hủy được đơn `shipping` với `200 OK`), `TC41` (cửa hậu `canceled → delivered` trả `200 OK`).
+       - Lỗ hổng bảo mật `SEC-02`, `SEC-03`, `SEC-04`: `TC32` (chấp nhận `Authorization: Basic <jwt>` trả `200`), `TC34` (IDOR User B đọc trộm đơn User A trả `200`), `TC42` (khách vãng lai không token đọc trộm `GET /api/orders/:id` trả `200`), `TC36` (User thường gọi `PUT /api/admin/orders/:id/status` đổi đơn sang `confirmed` trả `200`), `TC43` (User thường gọi `GET /api/admin/orders` trả `200` lộ toàn bộ đơn hệ thống), `TC39` (Stored XSS lưu & trả nguyên thẻ `<script>alert('xss')</script>`).
