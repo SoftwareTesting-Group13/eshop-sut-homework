@@ -379,3 +379,50 @@ I use AI tools for the following tasks,
      - `TC39` (`SEC-04`, `FR-18`): Stored XSS `<script>alert('xss')</script>` trong `shipping_address` và đối chiếu khi đọc lại `GET /api/orders/:id`.
      - `TC40` (`SEC-02`): HTTP Method Security — từ chối `GET /api/checkout` và `DELETE /api/checkout` (`404`/`405`).
 3. **Bổ sung bảng thống kê cuối file:** Tổng đúng **40 test cases** (`16` Domain Partitions & Boundary Values + `4` Schema Validation + `9` State Transitions + `11` Security = `40` cases, vượt mốc `≥ 35 cases/API`).
+
+---
+
+## Interaction 009 — Thực hiện Bước 2: Audit (Human Review) và hiệu chỉnh 40 test cases FR-08 (`POST /api/checkout`)
+
+- **AI Tool:** Antigravity IDE (Gemini 4 Neon)
+- **Date & Time:** 2026-12-07 22:51:39
+
+### User Prompt
+
+> Thực hiện **Bước 2 — Audit (Human Review)** cho toàn bộ 40 test cases trong `api_testing/testcases/FR08_checkout_ai_draft.md`.
+>
+> Bây giờ bạn ĐƯỢC PHÉP đọc mã nguồn `backend/server.js` (toàn bộ các route liên quan: `authenticateToken`, `GET/POST /api/cart`, `POST /api/checkout`, `GET /api/orders/my-orders`, `GET /api/orders/:id`, `PUT /api/orders/:id/cancel`, `GET /api/admin/orders`, `PUT /api/admin/orders/:id/status`) và bảng `orders` trong `backend/database.js` để xác minh:
+> - Cấu trúc JSON trả về thực tế của `POST /api/checkout`, `GET /api/orders/:id`, `GET /api/orders/my-orders` và tên khóa lỗi JSON (`error` hay `message`).
+> - Cách `POST /api/checkout` xử lý `total_amount` (có tin tưởng client gửi lên hay tự tính từ `userCarts`?), `shipping_address`, giỏ hàng rỗng, và có xóa `userCarts[userId]` sau checkout không.
+> - Cách xử lý State Machine `FR-10` (có kiểm tra chuyển trạng thái hợp lệ/nhảy cóc/chuyển ngược/giá trị lạ, và quy tắc hủy đơn `pending`/`confirmed`/`shipping`/`delivered` không?).
+> - Các cơ chế bảo mật `SEC-02`–`SEC-05`: kiểm tra tiền tố `Bearer ` trong `authenticateToken`, kiểm tra chủ sở hữu `user_id` tại `GET /api/orders/:id` và `PUT /api/orders/:id/cancel` (IDOR), kiểm tra `role === 'admin'` tại `PUT /api/admin/orders/:id/status` (RBAC), SQLi và Stored XSS.
+>
+> Yêu cầu tạo tệp `api_testing/testcases/FR08_checkout_audited.md` với quy tắc nghiêm ngặt sau:
+> 1. **Tóm tắt đối chiếu Spec vs. Implementation** (1 bảng ngắn 6–8 dòng ở đầu file): phân biệt rõ đâu là chi tiết đặc tả bỏ ngỏ cần chốt theo Implementation (ví dụ tên khóa `orderId`, `message`, `error`, mã `403` cho sai JWT) và đâu là **sai lệch/lỗi thật của SUT so với SRS `FR-07`, `FR-08`, `FR-10`, `FR-11`, `SEC-02`–`SEC-05`**.
+> 2. **Bảng Audit đầy đủ cho từng test case từ `FR08-TC01` đến `FR08-TC40`:**
+>    - Gắn đúng 1 nhãn: **`VALID`** | **`INVALID`** | **`INCOMPLETE`** cho **từng** test case kèm cột `Audit_Reasoning` (giải thích cụ thể bằng tiếng Việt) và cột `Corrected_Spec` (cách sửa dứt khoát cho mọi case `INVALID` hoặc `INCOMPLETE`).
+>    - Phải phản ánh đúng các lỗi phát hiện qua Human Review:
+>      * Xem xét kỹ để gắn `INVALID` cho các case trùng mục tiêu/thiết kế sai (như `FR08-TC04` trùng `total_amount: 1` với `TC30` và trộn 2 phân hoạch khác bản chất -> sửa dứt khoát `TC04` thành chuyên kiểm tra số thập phân `199999.99`; `FR08-TC25` trộn 2 kịch bản trái chiều `200` vs `400` -> sửa dứt khoát `TC25` tập trung chặn User hủy đơn đang `shipping` trả `400`; kiểm tra thêm các case suy diễn sai đặc tả nếu có).
+>      * Gắn `INCOMPLETE` cho các case có kỳ vọng nước đôi (`400/200`, `403/404`, `401/403`, `404/405`), dùng placeholder (`TC11`), gộp nhiều requests vào 1 dòng (`TC06`, `TC08`, `TC18`, `TC20`, `TC22`, `TC23`, `TC28`, `TC29`, `TC32`, `TC39`, `TC40`), hoặc thiếu bước tự đăng ký/nạp giỏ hàng cô lập (`POST /api/register` + `POST /api/cart`) để đảm bảo self-contained.
+>    - **Nguyên tắc vàng khi hiệu chỉnh (`Corrected_Spec`):**
+>      * Chốt mã HTTP và khóa JSON lỗi đơn trị để viết script Postman/Newman chạy được (ví dụ chốt `total_amount` theo SRS `FR-08`: khi gửi giá trị sai lệch ở `TC30` Price Tampering, assert rõ ràng rằng đơn hàng KHÔNG BAO GIỜ được lưu với `total_amount === 1`, tức hoặc bị từ chối `400` hoặc nếu `200` thì `GET /api/orders/:id` phải ghi đúng `200000`).
+>      * Các case cần trạng thái giỏ hàng sạch/rỗng hoặc IDOR 2 người dùng (`TC21`, `TC22`, `TC34`, `TC35`...) phải dùng tài khoản tự đăng ký mới qua `POST /api/register` (`*_{{run_id}}@eshop.com`) trong Pre-request để không làm bẩn lẫn nhau.
+>      * **KHÔNG bẻ cong Expected Result theo lỗi của SUT:** mọi điểm SUT làm sai SRS/Security đều giữ nguyên kỳ vọng chuẩn và ghi chú `[Expected FAIL on current SUT -> Genuine Bug / Potential Bug]`.
+> 3. Cuối file, thêm **Bảng thống kê kết quả Audit** (số lượng và tỷ lệ `VALID`, `INVALID`, `INCOMPLETE` trên tổng 40 cases, đảm bảo cộng đủ 40 không trùng không sót).
+
+### AI Output
+
+1. **Đối chiếu mã nguồn thực tế (`backend/server.js:100–110, 284–349, 510–568` & `backend/database.js:73–81`) với Spec:**
+   - **Chi tiết đặc tả bỏ ngỏ được chốt theo Implementation:**
+     - `POST /api/checkout` trả `200 OK` `{ message: "Checkout successful", orderId: this.lastID }`; `GET /api/orders/:id` trả đủ 6 cột `{ id, user_id, total_amount, status, shipping_address, created_at }`; toàn bộ phản hồi lỗi dùng khóa **`error`** (`401` thiếu token, `403` sai JWT, `404` không tìm thấy đơn/sai chủ ở `cancel` hoặc sai method).
+   - **Các lỗi thật của SUT phát hiện so với SRS/Security (giữ nguyên kỳ vọng chuẩn trong test cases):**
+     - **Price Tampering (`FR-08`, `server.js:297–309`):** Tin tưởng hoàn toàn `total_amount` từ `req.body`, không đọc `userCarts[userId]`, lưu thẳng `1`, `0`, `-100000`, `199999.99`, `null`.
+     - **Không kiểm tra giỏ rỗng & không xóa giỏ (`FR-07`, `FR-08`):** Cho phép checkout khi `userCarts[userId]` rỗng và không xóa giỏ sau checkout (đặt trùng lần 2 vẫn `200 OK`).
+     - **Thiếu toàn bộ Input Validation & Crash `500` thiếu `Content-Type` (`server.js:299–307`):** Chấp nhận `""`, `"   "`, `{}`, số `12345` với `200 OK`; bỏ `Content-Type` trên Express 5 gây `500 TypeError`; malformed JSON lộ stack trace HTML `body-parser`.
+     - **Lỗi Order State Machine (`FR-10`, `server.js:329` & `550–551`):** Cho phép User hủy đơn đang **`shipping`** (`200 OK`) và mở cửa hậu cho phép **`canceled → delivered`** (`200 OK` — bug AI bỏ sót sẽ mở rộng ở Bước 3!).
+     - **Lỗi bảo mật `SEC-02`, `SEC-03`, `SEC-04`:** `authenticateToken` chỉ `split(" ")[1]` nên chấp nhận cả `Basic`/`Token` (`TC32`); `GET /api/orders/:id` không gắn `authenticateToken` và không lọc `user_id` gây **IDOR nghiêm trọng** (`TC34`); `PUT /api/admin/orders/:id/status` và `GET /api/admin/orders` thiếu kiểm tra `role === 'admin'` (`TC36`); `shipping_address` lưu và trả nguyên văn `<script>` gây Stored XSS (`TC39`).
+2. **Kết quả Audit 40 test cases lưu tại `api_testing/testcases/FR08_checkout_audited.md`:**
+   - **`VALID`: 10 cases (`25.0%`)** — `TC01`, `TC03`, `TC09`, `TC10`, `TC12`, `TC13`, `TC14`, `TC16`, `TC17`, `TC31`.
+   - **`INVALID`: 4 cases (`10.0%`)** — `TC04` (trùng `total_amount: 1` với `TC30` & trộn 2 phân hoạch → sửa chuyên kiểm tra thập phân `199999.99`), `TC07` (oracle tự mâu thuẫn `200` vs `400` → sửa kiểm chứng `total_amount === 200000` không được `null`), `TC25` (trộn 2 kỳ vọng trái chiều `confirmed -> 200` vs `shipping -> 400` → sửa tập trung chặn hủy `shipping`), `TC36` (dùng nhảy cóc `pending -> delivered` làm che lấp lỗ hổng `SEC-03` bằng `400` → sửa payload sang `confirmed` để bắt trúng lỗi phân quyền `200 OK`).
+   - **`INCOMPLETE`: 26 cases (`65.0%`)** — `TC02`, `TC05`, `TC06`, `TC08`, `TC11`, `TC15`, `TC18`–`TC24`, `TC26`–`TC30`, `TC32`–`TC35`, `TC37`–`TC40`.
+   - Toàn bộ 30 cases `INVALID` + `INCOMPLETE` đã được hiệu chỉnh đơn trị, cô lập dữ liệu qua `POST /api/register` + `POST /api/cart`, sẵn sàng cho Bước 3 Extend.
