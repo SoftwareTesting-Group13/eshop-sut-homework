@@ -273,3 +273,109 @@ I use AI tools for the following tasks,
    - **Kết quả tái lập 100% theo từng Test Case (`46` cases):**
      - **`21/46` Test Cases `PASS` (`45.65%`):** `TC01`, `TC03`, `TC09`, `TC16`, `TC17`, `TC20`, `TC21`, `TC23`–`TC26`, `TC28`–`TC32`, `TC36`, `TC38`, `TC39`, `TC41`, `TC42`.
      - **`25/46` Test Cases `FAIL` (`54.35%` — bắt trúng các lỗi thật của SUT):** `TC02`, `TC04`–`TC08`, `TC10`–`TC13`, `TC19`, `TC33`, `TC34`, `TC40`, `TC46` (trả `401` thay vì `400`), `TC14` (`400` lộ stack trace HTML `body-parser`), `TC15` (`500` crash `TypeError` + lộ stack trace khi bỏ `Content-Type`, 2 assertions fail), `TC18` (`200` lộ `password` plaintext & cột khóa nội bộ — `SEC-01`), `TC22` (`403` khóa sớm sau 2 lần sai do `login_attempts + 2`), `TC27` (`403` tại giây 31 do khóa `180s` thay vì `30s` theo SRS), `TC35` (`200` JWT thiếu `exp` — `SEC-02`), `TC37` (`200` thay vì `403` trên `GET /api/admin/users` — `SEC-03`), `TC43` (`403` kẹt khóa sau khi đã `reset-password` thành công), `TC44` (TOCTOU Race Condition: cả 5 requests sai song song đều nhận `[401,401,401,401,401]`), `TC45` (`200` thay vì `403`: JWT cũ không bị thu hồi khi tài khoản đang `LOCKED`).
+
+---
+
+## Interaction 007 — Sinh 20 test cases Bước 1A thuần đặc tả (`FR08-TC01` – `FR08-TC20`) cho API 2: `FR-08 (POST /api/checkout)`
+
+- **AI Tool:** Antigravity IDE (Gemini 4 Neon)
+- **Date & Time:** 2026-12-07 22:34:49
+
+### User Prompt
+
+> Chuyển sang **API 2 (Pool B): `FR-08 — Đặt hàng (POST /api/checkout)`**.
+>
+> Quay lại quy trình kiểm thử hộp đen thuần đặc tả từng bước (TUYỆT ĐỐI KHÔNG đọc mã nguồn `backend/server.js` hay `backend/database.js` trong bước này — chỉ sử dụng `api_specification.md` Mục 4.1–4.6 và Đặc tả SRS gốc của `FR-07`, `FR-08`, `FR-10`, `FR-11`, `SEC-01`–`SEC-07`).
+>
+> Thực hiện **Bước 1A — Sinh 20 test cases đầu tiên (`FR08-TC01` đến `FR08-TC20`)** lưu vào `api_testing/testcases/FR08_checkout_ai_draft.md`, phủ 2 nhóm kỹ thuật:
+>
+> 1. **Domain Partitions & Boundary Values** (`FR08-TC01` – `FR08-TC16`, 16 test cases):
+>    - Happy path chuẩn: `POST /api/checkout` có `Authorization: Bearer {{user_token}}`, `total_amount` dương hợp lệ (khớp sản phẩm trong giỏ), `shipping_address` hợp lệ.
+>    - Phân hoạch & giá trị biên cho `total_amount`: biên bằng `0`, số âm (`-100000`), giá trị biên nhỏ dương (`1` hoặc `1000`), số thập phân (`199999.99`), số cực lớn (`999999999999999`), sai kiểu dữ liệu (chuỗi `"200000"`, `null`), và thiếu hoàn toàn trường `total_amount`.
+>    - Phân hoạch & giá trị biên cho `shipping_address`: rỗng `""`, chỉ chứa khoảng trắng `"   "`, thiếu hoàn toàn trường `shipping_address`, sai kiểu dữ liệu (số `12345`), chuỗi quá dài (> 500 ký tự), và chuỗi tiếng Việt có dấu + ký tự đặc biệt địa chỉ hợp lệ (`"123 Lê Lợi, P. Bến Nghé, Q.1, TP.HCM"`).
+>    - Cấu trúc HTTP/JSON request: body rỗng `{}`, JSON lỗi cú pháp (malformed JSON), thiếu `Content-Type: application/json`, và gửi kèm các trường nhạy cảm dư thừa ngoài đặc tả (`status: "delivered"`, `user_id: 1`, `discount_amount: 200000`).
+>
+> 2. **Schema Validation** (`FR08-TC17` – `FR08-TC20`, 4 test cases):
+>    - Kiểm tra chính xác hợp đồng JSON khi `200 OK` (Header `Content-Type: application/json`, `orderId` kiểu số nguyên dương hợp lệ và các trường phản hồi).
+>    - Kiểm tra đối chiếu schema đơn hàng vừa tạo thông qua `GET /api/orders/:id` hoặc `GET /api/orders/my-orders` (khớp `orderId`, `total_amount`, `shipping_address`, `status = "pending"`, kiểu dữ liệu chuẩn).
+>    - Kiểm tra cấu trúc JSON phản hồi lỗi `400 Bad Request` (khi thiếu/sai tham số) và lỗi xác thực `401`/`403` (khi thiếu/sai JWT token): phải là JSON sạch, không trả `orderId`, không lộ stack trace hay lỗi SQL.
+>
+> 3. Trình bày đúng định dạng bảng Markdown 9 cột như API 1 (`TC_ID`, `Category`, `Test_Title`, `Precondition`, `Request_Method_URL`, `Headers`, `Request_Body`, `Expected_Status`, `Expected_Response_Schema_Or_Rule`), mọi request đều gắn header `X-Student-Id: 23120273` (`{{StudentID}}`). Cuối file ghi chú các điểm đặc tả chưa quy định rõ.
+
+### AI Output
+
+1. **Tuân thủ kiểm thử hộp đen thuần đặc tả:** Không đọc `backend/server.js` hay `backend/database.js`; chỉ sử dụng `api_specification.md` (Mục 4.1–4.6) và SRS gốc `85af3ba:README.md` (`FR-07`, `FR-08`, `FR-10`, `FR-11`, `SEC-01`–`SEC-07`).
+2. **Tạo tệp `api_testing/testcases/FR08_checkout_ai_draft.md` (20 test cases bảng Markdown 9 cột, kèm header `X-Student-Id: {{StudentID}}`):**
+   - **Domain Partitions & Boundary Values (`FR08-TC01` – `FR08-TC16`, 16 cases):**
+     - `TC01`: Happy path chuẩn (`total_amount: 200000`, `shipping_address: "123 Le Loi, TP.HCM"`).
+     - `TC02` – `TC07`: Phân hoạch & biên của `total_amount` (`0`, `-100000`, biên nhỏ dương `1` & thập phân `199999.99`, cực lớn `999999999999999`, sai kiểu `"200000"` / `null`, thiếu trường `total_amount`).
+     - `TC08` – `TC12`: Phân hoạch & biên của `shipping_address` (rỗng `""` & toàn khoảng trắng `"   "`, thiếu trường, kiểu số `12345`, quá dài > 500 ký tự, tiếng Việt có dấu UTF-8 `"123 Lê Lợi, P. Bến Nghé, Q.1, TP.HCM"`).
+     - `TC13` – `TC16`: Cấu trúc HTTP/JSON request (body rỗng `{}`, JSON lỗi cú pháp, thiếu `Content-Type`, dư các trường nhạy cảm `status: "delivered"`, `user_id: 1`, `discount_amount: 200000`).
+   - **Schema Validation (`FR08-TC17` – `FR08-TC20`, 4 cases):**
+     - `TC17`: Hợp đồng JSON `200 OK` của `POST /api/checkout` (`Content-Type: application/json`, `orderId` nguyên dương).
+     - `TC18`: Đối chiếu schema đơn hàng vừa tạo qua `GET /api/orders/:id` và `GET /api/orders/my-orders` (`id`, `total_amount`, `shipping_address`, `status = "pending"`, `created_at`).
+     - `TC19`: Cấu trúc JSON phản hồi lỗi đầu vào `400 Bad Request` sạch, không trả `orderId`, không lộ stack trace/SQL.
+     - `TC20`: Cấu trúc JSON phản hồi lỗi xác thực `401`/`403` khi thiếu/sai JWT token (`SEC-02`), không tạo đơn hàng và không lộ stack trace.
+3. **Ghi chú 5 điểm đặc tả chưa quy định rõ** ở cuối file (`200` vs `201`, tên trường phản hồi `POST /api/checkout`, xung đột cách xử lý `total_amount` giữa `api_specification.md` và SRS `FR-08`, giới hạn độ dài `shipping_address`, cơ chế lưu giỏ hàng rỗng và schema chi tiết của `GET /api/orders/:id`).
+
+---
+
+## Interaction 008 — Sinh tiếp 20 test cases Bước 1B thuần đặc tả (`FR08-TC21` – `FR08-TC40`: State Transitions & Security) cho API 2: `FR-08 (POST /api/checkout)`
+
+- **AI Tool:** Antigravity IDE (Gemini 4 Neon)
+- **Date & Time:** 2026-12-07 22:40:57
+
+### User Prompt
+
+> Tiếp tục quy trình kiểm thử hộp đen thuần đặc tả cho API 2 (`FR-08: POST /api/checkout`). Vẫn TUYỆT ĐỐI KHÔNG đọc mã nguồn `backend/server.js` hay `backend/database.js` ở bước này — chỉ sử dụng `api_specification.md` (Mục 4 & 6.2) và Đặc tả SRS gốc (`FR-07`, `FR-08`, `FR-10`, `FR-11`, `SEC-01` – `SEC-07`).
+>
+> Thực hiện **Bước 1B — Nối tiếp 20 test cases (`FR08-TC21` đến `FR08-TC40`)** vào cuối file `api_testing/testcases/FR08_checkout_ai_draft.md` (giữ nguyên định dạng bảng 9 cột của Bước 1A, mọi request đều có header `X-Student-Id: {{StudentID}}`), phủ trọn 2 nhóm kỹ thuật còn lại:
+>
+> 1. **State Transitions — Vòng đời Giỏ hàng (`FR-07`) → Checkout (`FR-08`) → Máy trạng thái Đơn hàng (`FR-10`)** (`FR08-TC21` – `FR08-TC29`, 9 test cases):
+>    - **Checkout khi giỏ hàng rỗng:** Chưa thêm sản phẩm nào vào giỏ hàng (`GET /api/cart` rỗng) rồi gọi `POST /api/checkout` (kỳ vọng bị từ chối `400 Bad Request`).
+>    - **Xóa giỏ hàng sau checkout & chống đặt trùng (Idempotency / Empty Cart Post-Condition):** Sau khi `POST /api/checkout` thành công (`200`), kiểm tra `GET /api/cart` phải rỗng; và nếu gọi lại `POST /api/checkout` lần 2 ngay lập tức phải bị từ chối `400`.
+>    - **Luồng chuyển trạng thái hợp lệ đầy đủ (`FR-10`):** Đơn mới tạo qua checkout có trạng thái `pending` → Admin chuyển tuần tự `pending → confirmed → shipping → delivered` qua `PUT /api/admin/orders/:id/status`.
+>    - **Hủy đơn hợp lệ ở trạng thái `pending` (`FR-10`):** User gọi `PUT /api/orders/:id/cancel` ngay sau khi checkout (`pending → canceled`, kỳ vọng `200 OK`).
+>    - **Hủy đơn khi đơn đã `confirmed` vs chặn hủy khi đang `shipping`:** Kiểm tra quy tắc hủy đơn trước khi giao (`confirmed → canceled`) và bắt buộc từ chối `400` khi hủy đơn đã chuyển sang `shipping`.
+>    - **Chặn hủy đơn đã giao (`delivered`):** Thử gọi `PUT /api/orders/:id/cancel` trên đơn đang ở trạng thái `delivered` (phải bị từ chối `400`).
+>    - **Chặn nhảy cóc trạng thái (`pending → delivered`):** Thử chuyển thẳng đơn vừa checkout từ `pending` sang `delivered` bỏ qua `confirmed` và `shipping` (kỳ vọng từ chối `400`).
+>    - **Chặn chuyển ngược / khôi phục trạng thái kết thúc:** Thử chuyển `delivered → pending` hoặc `canceled → confirmed` (kỳ vọng từ chối `400`).
+>    - **Trạng thái không hợp lệ:** Gửi giá trị trạng thái ngoài danh mục (`{"status": "completed"}` hoặc `""`) lên `PUT /api/admin/orders/:id/status` cho đơn vừa checkout (kỳ vọng `400`).
+>
+> 2. **Security — Kiểm thử bảo mật bám sát `SEC-01` đến `SEC-07`** (`FR08-TC30` – `FR08-TC40`, 11 test cases):
+>    - Ghi rõ mã `SEC-0x` tương ứng vào cột `Category` hoặc `Test_Title`:
+>      * **Price Tampering (`FR-08` / Business Logic Security):** Giỏ hàng có tổng `200000`, nhưng client cố tình sửa payload gửi `{"total_amount": 1, "shipping_address": "123 Le Loi, TP.HCM"}` để mua giá rẻ (yêu cầu server không lưu `total_amount = 1`: phải từ chối `400` hoặc tự tính lại đúng `200000` từ giỏ hàng).
+>      * **Missing / Malformed Auth Header (`SEC-02`):** Gọi `POST /api/checkout` không có header `Authorization`, và gọi với sai tiền tố `Authorization: Basic/Token <jwt>` thay vì `Bearer` (kỳ vọng `401`).
+>      * **Tampered JWT (`SEC-02`):** Gọi `POST /api/checkout` bằng JWT đã bị sửa chữ ký (kỳ vọng `401`/`403`, không tạo đơn).
+>      * **IDOR — Xem trộm đơn hàng người khác (`SEC-02`):** User A checkout tạo `orderId` → User B dùng JWT hợp lệ của B gọi `GET /api/orders/:id` của A (phải bị chặn `403`/`404`, không lộ địa chỉ và tổng tiền của A).
+>      * **IDOR — Hủy trộm đơn hàng người khác (`SEC-02`):** User B dùng JWT của B gọi `PUT /api/orders/:id/cancel` vào đơn hàng đang `pending` của User A (phải bị chặn `403`/`404`, đơn của A vẫn giữ nguyên `pending`).
+>      * **Privilege / Role Escalation (`SEC-03`):** User thường sau khi checkout dùng chính token của mình gọi `PUT /api/admin/orders/:id/status` để tự đổi đơn sang `delivered` (phải bị chặn `403 Forbidden`).
+>      * **SQL Injection trong `shipping_address` (`SEC-05`):** Payload `' OR '1'='1' --` và payload Stacked Query `123 Le Loi'; DROP TABLE orders; --` (phải xử lý bằng Parameterized Query, không gây `500`, không làm hỏng bảng `orders`).
+>      * **Stored XSS trong `shipping_address` (`SEC-04`):** Payload `<script>alert('xss')</script>` trong `shipping_address`, đối chiếu khi đọc lại qua `GET /api/orders/:id` (kiểm tra `Content-Type: application/json`, escape/sanitize an toàn).
+>      * **HTTP Method Security (`SEC-02`):** Gọi sai phương thức `GET /api/checkout` hoặc `DELETE /api/checkout` (phải trả `404`/`405`).
+>
+> 3. Cuối file, thêm bảng thống kê nhanh số lượng test cases theo từng nhóm (tổng đúng 40 cases).
+
+### AI Output
+
+1. **Tuân thủ hộp đen thuần đặc tả:** Tiếp tục không đọc `backend/server.js` hay `backend/database.js`; chỉ đối chiếu `api_specification.md` (Mục 4 & 6.2) và SRS gốc `85af3ba:README.md` (`FR-07`, `FR-08`, `FR-10`, `FR-11`, `FR-12`, `FR-18`, `SEC-01`–`SEC-07`).
+2. **Nối tiếp 20 test cases (`FR08-TC21` – `FR08-TC40`) vào bảng 9 cột trong `api_testing/testcases/FR08_checkout_ai_draft.md`:**
+   - **State Transitions (`FR08-TC21` – `FR08-TC29`, 9 cases):**
+     - `TC21`: Checkout khi giỏ hàng rỗng (`400 Bad Request`).
+     - `TC22`: Xóa giỏ hàng sau checkout (`GET /api/cart` rỗng) & chặn đặt hàng lặp lần 2 (`400 Bad Request`).
+     - `TC23`: Chuyển trạng thái hợp lệ đầy đủ `pending → confirmed → shipping → delivered` qua `PUT /api/admin/orders/:id/status`.
+     - `TC24`: User hủy đơn hợp lệ khi đang `pending` (`pending → canceled`, `200 OK`).
+     - `TC25`: Hủy đơn hợp lệ khi `confirmed` (`200 OK`) vs. chặn User hủy đơn khi đã sang `shipping` (`400 Bad Request`).
+     - `TC26`: Chặn hủy đơn đã ở trạng thái kết thúc `delivered` (`400 Bad Request`).
+     - `TC27`: Chặn nhảy cóc trạng thái `pending → delivered` (`400 Bad Request`).
+     - `TC28`: Chặn chuyển ngược / khôi phục Final States (`delivered → pending` và `canceled → confirmed`, `400 Bad Request`).
+     - `TC29`: Từ chối giá trị trạng thái không hợp lệ (`"completed"` hoặc `""`, `400 Bad Request`).
+   - **Security (`FR08-TC30` – `FR08-TC40`, 11 cases):**
+     - `TC30` (`FR-08`): Price Tampering — giỏ `200000` nhưng gửi `total_amount: 1`.
+     - `TC31` – `TC33` (`SEC-02`): Thiếu `Authorization` (`401`), sai tiền tố `Basic`/`Token` (`401`), và JWT bị sửa chữ ký (`401`/`403`).
+     - `TC34` – `TC35` (`SEC-02`, `FR-11`): IDOR User B xem trộm (`GET /api/orders/:id`) và hủy trộm (`PUT /api/orders/:id/cancel`) đơn hàng của User A (`403`/`404`).
+     - `TC36` (`SEC-03`): Leo thang đặc quyền — User thường gọi `PUT /api/admin/orders/:id/status` đổi đơn sang `delivered` (`403 Forbidden`).
+     - `TC37` – `TC38` (`SEC-05`): SQL Injection cổ điển (`' OR '1'='1' --`) và Stacked Query phá hoại (`123 Le Loi'; DROP TABLE orders; --`) trong `shipping_address`.
+     - `TC39` (`SEC-04`, `FR-18`): Stored XSS `<script>alert('xss')</script>` trong `shipping_address` và đối chiếu khi đọc lại `GET /api/orders/:id`.
+     - `TC40` (`SEC-02`): HTTP Method Security — từ chối `GET /api/checkout` và `DELETE /api/checkout` (`404`/`405`).
+3. **Bổ sung bảng thống kê cuối file:** Tổng đúng **40 test cases** (`16` Domain Partitions & Boundary Values + `4` Schema Validation + `9` State Transitions + `11` Security = `40` cases, vượt mốc `≥ 35 cases/API`).
