@@ -618,3 +618,50 @@ I use AI tools for the following tasks,
      - `TC38` (`SEC-04`): Stored XSS trong `name` (`<script>alert('xss')</script>`) và `description` (`<img src=x onerror=alert(1)>`).
      - `TC39` – `TC40` (`SEC-02`): Mass Assignment truyền `"id": 1` lên `POST /api/products` và HTTP Method Security (`DELETE /api/products`, `PATCH /api/products/1` → `404`/`405`).
 3. **Bổ sung bảng thống kê cuối file:** Tổng đúng **40 test cases** (`16` Domain Partitions & BVA + `4` Schema Validation + `8` State Transitions + `12` Security = `40` cases, vượt mốc `≥ 35 cases/API`).
+
+---
+
+## Interaction 014 — Thực hiện Bước 2: Audit (Human Review) và hiệu chỉnh 40 test cases FR-15 (`POST/PUT/DELETE /api/products`)
+
+- **AI Tool:** Antigravity IDE (Gemini 4 Neon)
+- **Date & Time:** 2026-12-08 01:05:50
+
+### User Prompt
+
+> Thực hiện **Bước 2 — Audit (Human Review)** cho toàn bộ 40 test cases trong `api_testing/testcases/FR15_products_ai_draft.md`.
+>
+> Bây giờ bạn ĐƯỢC PHÉP đọc mã nguồn `backend/server.js` (toàn bộ các route liên quan: `authenticateToken`, `GET /api/products`, `GET /api/products/:id`, `POST /api/products`, `PUT /api/products/:id`, `DELETE /api/products/:id`, và `GET /api/categories`) cùng bảng `products`, `categories` trong `backend/database.js` để xác minh:
+> - Mã HTTP (`200` vs `201`) và cấu trúc JSON trả về thực tế của `POST /api/products`, `PUT /api/products/:id`, `DELETE /api/products/:id`, `GET /api/products/:id` (tên cột thực tế: `id`, `name`, `price`, `description`, `imageUrl` hay `image_url`, `category_id`...) và tên khóa lỗi JSON (`error` hay `message`).
+> - Cơ chế bảo mật `FR-12`, `SEC-02`, `SEC-03`: các route `POST/PUT/DELETE /api/products` có gắn `authenticateToken` và có kiểm tra `req.user.role === 'admin'` hay không?
+> - Validation đầu vào (`name` rỗng/quá 255 ký tự, `price <= 0`/sai kiểu/thiếu, `category_id` không tồn tại, `imageUrl`, thiếu `Content-Type` trên Express 5).
+> - Hành vi với `:id` không tồn tại hoặc đã bị xóa (có kiểm tra `this.changes === 0` để trả `404` không, hay trả `200 OK` giả?), hành vi Partial Update trên `PUT` (có ghi đè `null` lên cột bị thiếu không?), SQL Injection (`SEC-05`) và Stored XSS (`SEC-04`).
+>
+> Yêu cầu tạo tệp `api_testing/testcases/FR15_products_audited.md` với quy tắc nghiêm ngặt sau:
+> 1. **Tóm tắt đối chiếu Spec vs. Implementation** (1 bảng ngắn 6–8 dòng ở đầu file): phân biệt rõ đâu là chi tiết đặc tả bỏ ngỏ cần chốt theo Implementation (ví dụ `200 OK`, tên khóa JSON trả về, tên cột `imageUrl`, khóa lỗi `error`, mã `403` cho sai JWT, `404` cho sai method) và đâu là **sai lệch/lỗi thật của SUT so với SRS `FR-12`, `FR-15`, `SEC-02`–`SEC-05`**.
+> 2. **Bảng Audit đầy đủ cho từng test case từ `FR15-TC01` đến `FR15-TC40`:**
+>    - Gắn đúng 1 nhãn: **`VALID`** | **`INVALID`** | **`INCOMPLETE`** cho **từng** test case kèm cột `Audit_Reasoning` (giải thích cụ thể bằng tiếng Việt) và cột `Corrected_Spec` (cách sửa dứt khoát cho mọi case `INVALID` hoặc `INCOMPLETE`).
+>    - Phải phản ánh đúng các lỗi phát hiện qua Human Review:
+>      * Gắn `INVALID` cho các case thiết kế sai/trộn mục tiêu/lạc endpoint/mâu thuẫn oracle (như `FR15-TC09` chốt lại rõ ràng cho biên giá cực lớn, `FR15-TC12` tách dứt khoát khỏi XSS để chuyên kiểm tra `imageUrl` sai định dạng `"not-a-valid-url"`, `FR15-TC20` đổi request chính sang `DELETE /api/products/999999` đúng phạm vi `FR-15`, `FR15-TC26` tách riêng chỉ test chặn đổi sang `category_id: 99999` trả `400`, `FR15-TC27` chốt oracle bất biến cho Partial Update cấm ghi đè `name = null` — rà thêm các case khác nếu thấy sai bản chất).
+>      * Gắn `INCOMPLETE` cho các case có kỳ vọng nước đôi (`200/201`, `400/404`, `400/415`, `401/403`, `404/405`), dùng placeholder (`TC06`), gộp nhiều requests/payloads vào 1 dòng (`TC04`, `TC07`, `TC08`, `TC13`, `TC17`, `TC18`, `TC21`, `TC24`, `TC25`, `TC30`, `TC36`, `TC37`, `TC38`, `TC40`), chưa chốt khóa JSON lỗi `error`, hoặc thiếu bước tự tạo/dọn sản phẩm cô lập trong Pre-request (`self-contained`) để không làm bẩn các sản phẩm seed (`id = 1..`).
+>    - **Nguyên tắc vàng khi hiệu chỉnh (`Corrected_Spec`):**
+>      * Chốt mã HTTP và khóa JSON đơn trị để viết script Postman/Newman chạy được; lưu ý **tuyệt đối không sửa/xóa các sản phẩm seed (`id = 1..`)**, mọi case test `PUT`/`DELETE` phải tự `POST /api/products` tạo sản phẩm tạm của riêng mình trong Pre-request.
+>      * **KHÔNG bẻ cong Expected Result theo lỗi của SUT:** mọi điểm SUT làm sai SRS/Security đều giữ nguyên kỳ vọng chuẩn và ghi chú `[Expected FAIL on current SUT -> Genuine Bug / Potential Bug]`.
+> 3. Cuối file, thêm **Bảng thống kê kết quả Audit** (số lượng và tỷ lệ `VALID`, `INVALID`, `INCOMPLETE` trên tổng 40 cases, cộng đủ 40 không trùng không sót).
+
+### AI Output
+
+1. **Đối chiếu mã nguồn thực tế (`backend/server.js:141–278` & `backend/database.js:23–26, 64–71`) với Spec:**
+   - **Chi tiết đặc tả bỏ ngỏ được chốt theo Implementation:**
+     - `POST /api/products` trả `200 OK` `{ message: "Product created", id }`; `PUT` trả `200 OK` `{ message: "Product updated" }`; `DELETE` trả `200 OK` `{ message: "Product deleted" }`; `GET /api/products/:id` trả 6 cột `{ id, name, price, description, imageUrl, category_id }`; khóa lỗi là `error`, sai JWT là `403`, sai method là `404`.
+   - **Các lỗi thật nghiêm trọng của SUT phát hiện so với SRS/Security:**
+     - **Bỏ trống hoàn toàn xác thực & phân quyền (`FR-12`, `SEC-02`, `SEC-03` — `server.js:167,179,191`):** Cả `POST`, `PUT`, `DELETE /api/products` không gắn `authenticateToken` và không kiểm tra `role === 'admin'` → khách vãng lai/token giả/user thường đều thao tác được (`200 OK`).
+     - **Lỗi ngầm trong `GET /api/products/:id` (`server.js:161–162`):** Trả `200 OK {}` thay vì `404` khi không tìm thấy sản phẩm, và **ép `row.price = row.price.toString()` thành chuỗi khi `row.id % 2 === 0`** (thậm chí crash `500 TypeError` nếu ID chẵn có `price = null`!).
+     - **Thiếu toàn bộ Input Validation & Crash `500` thiếu `Content-Type`:** Chấp nhận `""`, `"   "`, thiếu trường, `name` 260 ký tự, `price <= 0`/chuỗi/`null`, `category_id = 99999`, `imageUrl` hỏng, `{}` với `200 OK`; thiếu `Content-Type` trên Express 5 văng `500 TypeError`; JSON lỗi cú pháp lộ stack trace `body-parser`.
+     - **Fake `200 OK` trên ID không tồn tại / đã xóa (`server.js:181,192`):** Không kiểm tra `this.changes === 0` nên `PUT`/`DELETE /999999` hoặc ID đã xóa vẫn trả `200 OK`.
+     - **Partial `PUT` ghi đè `NULL` (`server.js:180–183`):** Gửi `{"price": 300000}` xóa trắng `name`, `description`, `imageUrl`, `category_id` thành `NULL`.
+     - **Stored XSS (`SEC-04`) & SQLi tìm kiếm (`SEC-05` dòng 144):** Lưu/trả raw `<script>` và `onerror=` (`TC38`); `GET /api/products?search=` nối chuỗi SQL trực tiếp (sẽ mở rộng ở Bước 3!).
+2. **Kết quả Audit 40 test cases lưu tại `api_testing/testcases/FR15_products_audited.md`:**
+   - **`VALID`: 7 cases (`17.5%`)** — `TC05`, `TC10`, `TC14`, `TC15`, `TC29`, `TC32`, `TC33`.
+   - **`INVALID`: 5 cases (`12.5%`)** — `TC09`, `TC12`, `TC20`, `TC26`, `TC27`.
+   - **`INCOMPLETE`: 28 cases (`70.0%`)** — `TC01`–`TC04`, `TC06`–`TC08`, `TC11`, `TC13`, `TC16`–`TC19`, `TC21`–`TC25`, `TC28`, `TC30`, `TC31`, `TC34`–`TC40`.
+   - Toàn bộ 33 cases `INVALID` + `INCOMPLETE` đã được hiệu chỉnh dứt khoát về dạng đơn trị, tự lập (tự `POST` tạo & `DELETE` dọn sản phẩm tạm, tuyệt đối không làm bẩn seed `id = 1..5`), sẵn sàng cho Bước 3 Extend.
