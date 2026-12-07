@@ -511,3 +511,110 @@ I use AI tools for the following tasks,
        - Lỗi Express Error Handling: `TC14` (`400` lộ HTML stack trace `body-parser`), `TC15` (**`500`** `TypeError` khi bỏ `Content-Type`).
        - Lỗi Order State Machine (`FR-10`): `TC25` (User hủy được đơn `shipping` với `200 OK`), `TC41` (cửa hậu `canceled → delivered` trả `200 OK`).
        - Lỗ hổng bảo mật `SEC-02`, `SEC-03`, `SEC-04`: `TC32` (chấp nhận `Authorization: Basic <jwt>` trả `200`), `TC34` (IDOR User B đọc trộm đơn User A trả `200`), `TC42` (khách vãng lai không token đọc trộm `GET /api/orders/:id` trả `200`), `TC36` (User thường gọi `PUT /api/admin/orders/:id/status` đổi đơn sang `confirmed` trả `200`), `TC43` (User thường gọi `GET /api/admin/orders` trả `200` lộ toàn bộ đơn hệ thống), `TC39` (Stored XSS lưu & trả nguyên thẻ `<script>alert('xss')</script>`).
+
+---
+
+## Interaction 012 — Sinh 20 test cases Bước 1A thuần đặc tả (`FR15-TC01` – `FR15-TC20`) cho API 3: `FR-15 (POST/PUT/DELETE /api/products)`
+
+- **AI Tool:** Antigravity IDE (Gemini 4 Neon)
+- **Date & Time:** 2026-12-08 00:36:01
+
+### User Prompt
+
+> chuyển sang **API 3 (Pool C): `FR-15 — Quản lý Sản phẩm (Product Management CRUD)`** gồm 3 endpoints quản trị: `POST /api/products`, `PUT /api/products/:id`, và `DELETE /api/products/:id` (kèm đối chiếu đọc qua `GET /api/products` và `GET /api/products/:id`).
+>
+> Quay lại quy trình kiểm thử hộp đen thuần đặc tả từng bước (TUYỆT ĐỐI KHÔNG đọc mã nguồn `backend/server.js` hay `backend/database.js` cho phân hệ Products trong bước này — chỉ sử dụng `api_specification.md` Mục 3.1–3.4 & Mục 6 và Đặc tả SRS gốc của `FR-05`, `FR-06`, `FR-12`, `FR-15`, `SEC-01`–`SEC-07`).
+>
+> Thực hiện **Bước 1A — Sinh 20 test cases đầu tiên (`FR15-TC01` đến `FR15-TC20`)** lưu vào `api_testing/testcases/FR15_products_ai_draft.md`, phủ 2 nhóm kỹ thuật:
+>
+> 1. **Domain Partitions & Boundary Values** (`FR15-TC01` – `FR15-TC16`, 16 test cases):
+>    - Happy path chuẩn cho cả 3 thao tác với `Authorization: Bearer {{admin_token}}`:
+>      * Thêm mới sản phẩm hợp lệ (`POST /api/products`) với đủ 5 trường `name`, `price`, `description`, `imageUrl`, `category_id`.
+>      * Cập nhật sản phẩm hợp lệ (`PUT /api/products/:id`) thay đổi tên, giá, mô tả.
+>      * Xóa sản phẩm hợp lệ (`DELETE /api/products/:id`).
+>    - Phân hoạch & giá trị biên cho `name`: rỗng `""`, chỉ khoảng trắng `"   "`, thiếu trường `name`, chuỗi quá dài (> 255 ký tự), và chuỗi tiếng Việt UTF-8 có dấu hợp lệ.
+>    - Phân hoạch & giá trị biên cho `price`: biên bằng `0`, số âm (`-50000`), sai kiểu dữ liệu (chuỗi `"100000"` hoặc `null`), số cực lớn (`999999999999999`), và thiếu trường `price`.
+>    - Phân hoạch cho `category_id`, `imageUrl` & tham số đường dẫn `:id`: `category_id` không tồn tại (`99999`), `imageUrl` sai định dạng URL (ví dụ `"not-a-valid-url"` hoặc `javascript:alert(1)`), và `:id` không tồn tại (`999999`) hoặc sai định dạng chữ (`abc`) khi gọi `PUT`/`DELETE /api/products/:id`.
+>    - Cấu trúc HTTP/JSON request: body rỗng `{}`, JSON lỗi cú pháp (malformed JSON), và thiếu header `Content-Type: application/json`.
+>
+> 2. **Schema Validation** (`FR15-TC17` – `FR15-TC20`, 4 test cases):
+>    - Xác thực hợp đồng JSON phản hồi khi `POST /api/products` thành công (`200`/`201`, `Content-Type: application/json`, trả về định danh sản phẩm mới tạo & thông báo) và đối chiếu lại đủ các trường qua `GET /api/products/:id`.
+>    - Xác thực hợp đồng JSON phản hồi khi `PUT /api/products/:id` và `DELETE /api/products/:id` thành công.
+>    - Xác thực cấu trúc JSON phản hồi lỗi đầu vào (`400 Bad Request`) và lỗi không tìm thấy (`404 Not Found`): phải là JSON sạch, không lộ stack trace hay thông báo lỗi SQLite.
+>
+> 3. Trình bày đúng định dạng bảng Markdown 9 cột như API 1 & 2 (`TC_ID`, `Category`, `Test_Title`, `Precondition`, `Request_Method_URL`, `Headers`, `Request_Body`, `Expected_Status`, `Expected_Response_Schema_Or_Rule`), mọi request đều gắn header `X-Student-Id: 23120273` (`{{StudentID}}`). Cuối file ghi chú các điểm đặc tả chưa quy định rõ.
+
+### AI Output
+
+1. **Tuân thủ hộp đen thuần đặc tả:** Tuyệt đối không đọc phần Products trong `backend/server.js` hay `backend/database.js`; chỉ sử dụng `api_specification.md` (Mục 3.1–3.4 & Mục 6) và SRS gốc `85af3ba:README.md` (`FR-05`, `FR-06`, `FR-12`, `FR-15`, `SEC-01`–`SEC-07`).
+2. **Tạo tệp `api_testing/testcases/FR15_products_ai_draft.md` (20 test cases bảng Markdown 9 cột, gắn `X-Student-Id: {{StudentID}}`):**
+   - **Domain Partitions & Boundary Values (`FR15-TC01` – `FR15-TC16`, 16 cases):**
+     - `TC01`–`TC03`: Happy path cho đủ 3 thao tác Admin `POST /api/products` (kèm tên tiếng Việt UTF-8 có dấu đủ 5 trường), `PUT /api/products/:id`, và `DELETE /api/products/:id`.
+     - `TC04`–`TC06` (`name`): rỗng `""` & toàn khoảng trắng `"   "`, thiếu trường `name`, và vượt biên > 255 ký tự (260 ký tự theo `FR-15`).
+     - `TC07`–`TC10` (`price`): biên `0` & âm `-50000`, sai kiểu `"100000"` / `null`, cực lớn `999999999999999`, và thiếu trường `price`.
+     - `TC11`–`TC13` (`category_id`, `imageUrl`, `:id`): `category_id = 99999` không tồn tại, `imageUrl` sai định dạng (`not-a-valid-url` & `javascript:alert(1)`), và `:id = 999999` / `abc` trên `PUT`/`DELETE`.
+     - `TC14`–`TC16` (Cấu trúc request): body rỗng `{}`, JSON lỗi cú pháp, và thiếu header `Content-Type`.
+   - **Schema Validation (`FR15-TC17` – `FR15-TC20`, 4 cases):**
+     - `TC17`: Hợp đồng JSON `POST /api/products` thành công & đối chiếu đủ 6 trường qua `GET /api/products/:id`.
+     - `TC18`: Hợp đồng JSON `PUT /api/products/:id` và `DELETE /api/products/:id` thành công.
+     - `TC19`: Schema JSON lỗi đầu vào `400 Bad Request` sạch (không trả `id`, không lộ stack trace/SQL).
+     - `TC20`: Schema JSON lỗi không tìm thấy `404 Not Found` sạch cho `:id = 999999`.
+3. **Ghi chú 5 điểm đặc tả chưa quy định rõ** ở cuối file (`200` vs `201` & tên khóa định danh, yêu cầu `Authorization` Mục 3.3 vs `FR-12`, tính tùy chọn của `description`/`imageUrl`, trần giá `price`, và hành vi `PUT`/`DELETE` khi `:id` không tồn tại).
+
+---
+
+## Interaction 013 — Sinh tiếp 20 test cases Bước 1B thuần đặc tả (`FR15-TC21` – `FR15-TC40`: State Transitions & Security) cho API 3: `FR-15 (POST/PUT/DELETE /api/products)`
+
+- **AI Tool:** Antigravity IDE (Gemini 4 Neon)
+- **Date & Time:** 2026-12-08 00:56:04
+
+### User Prompt
+
+> Tiếp tục quy trình kiểm thử hộp đen thuần đặc tả cho API 3 (`FR-15: POST/PUT/DELETE /api/products`). Vẫn TUYỆT ĐỐI KHÔNG đọc mã nguồn `backend/server.js` hay `backend/database.js` cho phân hệ Products ở bước này — chỉ sử dụng `api_specification.md` (Mục 3.1–3.4 & Mục 6) và Đặc tả SRS gốc (`FR-05`, `FR-06`, `FR-12`, `FR-15`, `SEC-01` – `SEC-07`).
+>
+> Thực hiện **Bước 1B — Nối tiếp 20 test cases (`FR15-TC21` đến `FR15-TC40`)** vào cuối file `api_testing/testcases/FR15_products_ai_draft.md` (giữ nguyên định dạng bảng 9 cột của Bước 1A, mọi request đều gắn header `X-Student-Id: 23120273` (`{{StudentID}}`)), phủ trọn 2 nhóm kỹ thuật còn lại:
+>
+> 1. **State Transitions — Vòng đời CRUD Sản phẩm (`FR-15` liên đới `FR-05`, `FR-06`)** (`FR15-TC21` – `FR15-TC28`, 8 test cases):
+>    - **Vòng đời CRUD đầy đủ (`Create → Read → Update → Read → Delete → Read 404`):** Tạo sản phẩm mới (`POST`) → kiểm tra xuất hiện trong `GET /api/products/:id` và `GET /api/products?search=` → sửa (`PUT`) → kiểm tra giá trị mới → xóa (`DELETE`) → xác nhận `GET /api/products/:id` trả `404`.
+>    - **Chặn cập nhật sau khi xóa (`DELETED → PUT`):** Gọi `PUT /api/products/{{deletedId}}` sau khi sản phẩm đã bị xóa (kỳ vọng `404 Not Found`, không khôi phục/tạo lại bản ghi).
+>    - **Chặn xóa lặp (`DELETED → DELETE`):** Gọi `DELETE /api/products/{{deletedId}}` lần thứ 2 trên sản phẩm đã xóa (kỳ vọng `404 Not Found`).
+>    - **Cô lập dữ liệu khi cập nhật (`FR-15`):** Tạo 2 sản phẩm A và B → cập nhật sản phẩm A → kiểm tra sản phẩm B vẫn giữ nguyên trạng thái và giá trị cũ.
+>    - **Cô lập dữ liệu khi xóa:** Tạo 2 sản phẩm A và B → xóa sản phẩm A → kiểm tra sản phẩm B vẫn tồn tại bình thường qua `GET /api/products/{{idB}}` (`200 OK`).
+>    - **Chuyển đổi danh mục khi cập nhật (`category_id`):** Tạo sản phẩm thuộc `category_id = 1` → cập nhật chuyển sang `category_id = 2` (kỳ vọng `200 OK`, đọc lại đúng `category_id = 2`); và kiểm tra không cho chuyển sang `category_id = 99999` không tồn tại.
+>    - **Cập nhật thiếu trường (Partial Update trên `PUT`):** Gọi `PUT /api/products/{{productId}}` chỉ truyền `{"price": 300000}` (thiếu `name`, `description`, `category_id`) — xác minh từ chối `400 Bad Request` hoặc giữ nguyên dữ liệu cũ, tuyệt đối không ghi đè `name = null`.
+>    - **Bảo toàn trạng thái cũ khi `PUT` dữ liệu không hợp lệ:** Gọi `PUT /api/products/{{productId}}` với `{"name": "", "price": -50000, "category_id": 1}` — kỳ vọng từ chối `400 Bad Request` và kiểm tra `GET /api/products/{{productId}}` vẫn giữ nguyên tên & giá ban đầu.
+>
+> 2. **Security — Kiểm thử bảo mật bám sát `SEC-01` đến `SEC-07` & `FR-12`** (`FR15-TC29` – `FR15-TC40`, 12 test cases):
+>    - Ghi rõ mã `SEC-0x` tương ứng vào cột `Category` hoặc `Test_Title`:
+>      * **Missing Authorization (`SEC-02`) trên `POST /api/products`:** Khách chưa đăng nhập gọi thêm sản phẩm (kỳ vọng `401 Unauthorized`).
+>      * **Missing Authorization (`SEC-02`) trên `PUT /api/products/:id` và `DELETE /api/products/:id`:** Khách chưa đăng nhập gọi sửa/xóa sản phẩm (kỳ vọng `401 Unauthorized`).
+>      * **Tampered / Invalid JWT (`SEC-02`) trên `POST /api/products`:** Gửi token sai chữ ký (kỳ vọng `401`/`403`, không tạo sản phẩm).
+>      * **Wrong Auth Scheme (`SEC-02`):** Gửi `Authorization: Basic {{admin_token}}` thay vì `Bearer` khi gọi `POST /api/products` (kỳ vọng `401 Unauthorized`).
+>      * **Role Escalation (`SEC-03`, `FR-12`) — User thường gọi `POST /api/products`:** Dùng token của `test@eshop.com` (`role = 'user'`) cố thêm sản phẩm mới (phải bị chặn `403 Forbidden`).
+>      * **Role Escalation (`SEC-03`, `FR-12`) — User thường gọi `PUT /api/products/:id`:** Dùng token user thường cố sửa giá sản phẩm xuống `1` VND (phải bị chặn `403 Forbidden`, giá cũ giữ nguyên).
+>      * **Role Escalation (`SEC-03`, `FR-12`) — User thường gọi `DELETE /api/products/:id`:** Dùng token user thường cố xóa sản phẩm (phải bị chặn `403 Forbidden`, sản phẩm vẫn tồn tại).
+>      * **SQL Injection trong `name`/`description` (`SEC-05`):** Gửi payload `' OR '1'='1' --` và Stacked Query `SP Test'; DROP TABLE products; --` trên `POST /api/products` (Parameterized Query xử lý an toàn, không `500`, bảng `products` nguyên vẹn).
+>      * **SQL Injection qua tham số đường dẫn `:id` (`SEC-05`):** Gửi `DELETE /api/products/1 OR 1=1` hoặc `PUT /api/products/1 OR 1=1` — phải bị vô hiệu hóa hoàn toàn, tuyệt đối không xóa/sửa hàng loạt toàn bộ bảng `products`.
+>      * **Stored XSS trong `name` và `description` (`SEC-04`):** Gửi `<script>alert('xss')</script>` trong `name` và `<img src=x onerror=alert(1)>` trong `description` trên `POST /api/products`, kiểm tra lại qua `GET /api/products/:id` (Content-Type `application/json`, sanitize/escape an toàn chống Stored XSS).
+>      * **Mass Assignment ghi đè `id` (`SEC-02`):** Gửi `{"id": 1, "name": "Overwrite Attempt", "price": 1000, "description": "Test", "imageUrl": "", "category_id": 1}` lên `POST /api/products` — phải bỏ qua trường `id: 1` (tự sinh ID mới tăng dần, không ghi đè sản phẩm `id = 1` có sẵn).
+>      * **HTTP Method Security (`SEC-02`):** Gọi sai phương thức `DELETE /api/products` (không có `:id`, tránh xóa cả bảng) hoặc `PATCH /api/products/1` (kỳ vọng `404`/`405`).
+>
+> 3. Cuối file, thêm bảng thống kê nhanh số lượng test cases theo từng nhóm (tổng đúng 40 cases).
+
+### AI Output
+
+1. **Tuân thủ hộp đen thuần đặc tả:** Tiếp tục không đọc phần Products trong `backend/server.js` hay `backend/database.js`; chỉ sử dụng `api_specification.md` (Mục 3.1–3.4 & Mục 6) và SRS gốc `85af3ba:README.md` (`FR-05`, `FR-06`, `FR-12`, `FR-15`, `SEC-01`–`SEC-07`).
+2. **Nối tiếp 20 test cases (`FR15-TC21` – `FR15-TC40`) vào bảng 9 cột trong `api_testing/testcases/FR15_products_ai_draft.md`:**
+   - **State Transitions (`FR15-TC21` – `FR15-TC28`, 8 cases):**
+     - `TC21`: Vòng đời CRUD đầy đủ `Create → Read/Search → Update → Read → Delete → Read 404`.
+     - `TC22` – `TC23`: Chặn `PUT` và `DELETE` lặp trên ID đã xóa (`404 Not Found`).
+     - `TC24` – `TC25`: Cô lập dữ liệu giữa SP A và SP B khi cập nhật (`FR-15`) và khi xóa.
+     - `TC26`: Chuyển đổi danh mục hợp lệ `1 → 2` (`200 OK`) vs. từ chối `category_id = 99999` (`400 Bad Request`).
+     - `TC27` – `TC28`: Partial Update thiếu trường trên `PUT` (cấm ghi đè `name = null`) và bảo toàn trạng thái cũ khi `PUT` dữ liệu lỗi (`400 Bad Request`).
+   - **Security (`FR15-TC29` – `FR15-TC40`, 12 cases):**
+     - `TC29` – `TC32` (`SEC-02`): Thiếu `Authorization` trên `POST`/`PUT`/`DELETE` (`401`), JWT sửa chữ ký (`401`/`403`), sai scheme `Basic` (`401`).
+     - `TC33` – `TC35` (`SEC-03`, `FR-12`): Leo thang đặc quyền User thường gọi `POST`, `PUT` (hạ giá `1` VND), và `DELETE /api/products/:id` (`403 Forbidden`).
+     - `TC36` – `TC37` (`SEC-05`): SQL Injection trong `name`/`description` (`' OR '1'='1' --` và `DROP TABLE products`) và SQL Injection qua path `:id` (`1 OR 1=1`).
+     - `TC38` (`SEC-04`): Stored XSS trong `name` (`<script>alert('xss')</script>`) và `description` (`<img src=x onerror=alert(1)>`).
+     - `TC39` – `TC40` (`SEC-02`): Mass Assignment truyền `"id": 1` lên `POST /api/products` và HTTP Method Security (`DELETE /api/products`, `PATCH /api/products/1` → `404`/`405`).
+3. **Bổ sung bảng thống kê cuối file:** Tổng đúng **40 test cases** (`16` Domain Partitions & BVA + `4` Schema Validation + `8` State Transitions + `12` Security = `40` cases, vượt mốc `≥ 35 cases/API`).
