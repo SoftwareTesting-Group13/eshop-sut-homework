@@ -368,6 +368,20 @@
 
 ---
 
+## AI-HW06-024 — 08/12/2026
+
+**Prompt (nguyên văn):**
+> OK Commit + setup những việc cần làm cho Pool B cho t xem sơ qua thử nhé
+
+**Output (tóm tắt):**
+- Commit `ba01da0` — FR-01 audit 38 case + 5 extended case.
+- Setup Pool B: `testcases/FR10-cancel/PLAN.md` (bảng dữ liệu seed, 10 probe hành vi thật, phân bổ 12/10/10/8 = 40 case, prompt 4 phase), `scripts/seed-fr10-orders.mjs`, `postman/cancel-data.csv`, thêm biến `orderPending..orderOtherUser` + `userTokenB` vào environment.
+- Cập nhật checklist phase 4 → 🔄.
+
+**Human review:** chờ review bản setup trước khi chạy P1.
+
+---
+
 ## Ghi chú bổ sung (cần làm trước khi nộp)
 
 - [ ] Điền **giờ chính xác** (HH:MM) cho từng lượt nếu có thể lấy từ lịch sử chat.

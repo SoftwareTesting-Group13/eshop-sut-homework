@@ -3,8 +3,15 @@
   "values": [
     { "key": "baseUrl", "value": "http://localhost:3000", "enabled": true },
     { "key": "userToken", "value": "", "enabled": true },
+    { "key": "userTokenB", "value": "", "enabled": true },
     { "key": "adminToken", "value": "", "enabled": true },
     { "key": "orderId", "value": "", "enabled": true },
+    { "key": "orderPending", "value": "", "enabled": true },
+    { "key": "orderConfirmed", "value": "", "enabled": true },
+    { "key": "orderShipping", "value": "", "enabled": true },
+    { "key": "orderDelivered", "value": "", "enabled": true },
+    { "key": "orderCanceled", "value": "", "enabled": true },
+    { "key": "orderOtherUser", "value": "", "enabled": true },
     { "key": "categoryId", "value": "", "enabled": true }
   ]
 }

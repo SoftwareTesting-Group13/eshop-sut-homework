@@ -1,0 +1,22 @@
+{
+  "createdAt": "2026-12-08T08:10:18.440Z",
+  "userA": {
+    "email": "hw06_fr10_a@eshop.test",
+    "password": "Test1234!",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NTEsInJvbGUiOiJ1c2VyIiwiaWF0IjoxNzk2NzE3NDE4fQ.V4foSkNWL5bFAp-CMamsA9hBcux18N-eg5cSI2dV-Co"
+  },
+  "userB": {
+    "email": "hw06_fr10_b@eshop.test",
+    "password": "Test1234!",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NTIsInJvbGUiOiJ1c2VyIiwiaWF0IjoxNzk2NzE3NDE4fQ.vSdWw8en8kgUMvhMB4QN1kfDwIxYOj_041moSZHWo3c"
+  },
+  "adminToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk2NzE3NDE4fQ.c-YHqyqMh--SVQy62NxYxVxp19RbFxwIO8iKK8K2vvM",
+  "orders": {
+    "pending": 2,
+    "confirmed": 3,
+    "shipping": 4,
+    "delivered": 5,
+    "canceled": 6,
+    "otherUser": 7
+  }
+}

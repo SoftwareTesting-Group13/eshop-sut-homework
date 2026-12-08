@@ -1,0 +1,10 @@
+caseId,orderVar,tokenVar,expectedStatus,note
+C-B01,orderPending,userToken,200,huy don pending - hop le
+C-B02,orderConfirmed,userToken,200,huy don confirmed - hop le
+C-B03,orderShipping,userToken,400,spec mo ho: chua giao hay khong (SUT tra 200)
+C-B04,orderDelivered,userToken,400,da giao - phai tu choi
+C-B05,orderCanceled,userToken,400,da huy - phai tu choi
+C-B06,orderOtherUser,userToken,404,IDOR - huy don nguoi khac
+C-B07,orderPending,userTokenB,404,IDOR chieu nguoc - B huy don A
+C-B08,orderId,userToken,401,khong token - orderId rong
+C-B09,orderId,adminToken,404,admin token tren endpoint user - id khong ton tai

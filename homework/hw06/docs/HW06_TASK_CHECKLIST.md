@@ -18,7 +18,7 @@
 | 1. Xác nhận 3 API trong group | ✅ | FR-01 register / FR-10 cancel-user / FR-14 category |
 | 2. API Pool A: generate ≥35 (4 đợt prompt) | ✅ | 38 case: partition 15, state 5, security 10, schema 8 → `testcases/FR01-register/` |
 | 3. API Pool A: audit + extend +5 | ✅ | 38 case audit (10 VALID / 26 INVALID / 2 INCOMPLETE) + 5 case extend (thêm bug B6–B9) → `AUDIT.*` + `EXTENDED.*` |
-| 4. API Pool B: generate → audit → extend | ⬜ | như trên |
+| 4. API Pool B: generate → audit → extend | 🔄 | setup xong: seed 5 trạng thái + order user khác, 10 probe hành vi → `testcases/FR10-cancel/PLAN.md`, `postman/cancel-data.csv` |
 | 5. API Pool C: generate → audit → extend | ⬜ | như trên |
 | 6. Postman collection + env + CSV + header script | 🔄 | collection/env/CSV/pre-request đã tạo + import; folder PoolA/B/C còn trống request |
 | 7. Newman local + HTML report | ⬜ | hostname localhost |
@@ -282,6 +282,8 @@ mkdir -p homework/hw06/ncuong/{testcases,postman,scripts,evidence/issues,skills/
 > Dẫn từng bước, không gộp. Lưu nguyên văn prompt + output + ngày giờ vào `ai-audit.md`.
 
 **Trạng thái FR-01:** đã chạy đủ 4 đợt — 15 partition + 5 state + 10 security + 8 schema = **38 case**, lưu `testcases/FR01-register/P1-partition.csv` → `P4-schema.csv`. Prompt/output: `reports/ai-audit.md` AI-HW06-014..021.
+
+**Trạng thái FR-10 (Pool B):** setup xong — `testcases/FR10-cancel/PLAN.md` (dữ liệu seed 5 trạng thái, 10 probe hành vi thật, phân bổ 12/10/10/8 = 40 case, prompt 4 phase điền sẵn), `scripts/seed-fr10-orders.mjs`, `postman/cancel-data.csv`. Chưa chạy P1.
 
 **P1 — Partitions (mục tiêu 10–12 case):**
 
