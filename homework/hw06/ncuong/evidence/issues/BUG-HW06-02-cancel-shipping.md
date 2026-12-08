@@ -1,6 +1,6 @@
 # BUG-HW06-02 — FR-10 Cancel succeeds on shipping order
 
-> GitHub Issue: _(điền sau khi tạo)_ · SUT: `http://localhost:3000` · SV: 23120223
+> GitHub Issue: [#150](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/150) · SUT: `http://localhost:3000` · SV: 23120223
 
 ## Tóm tắt
 
