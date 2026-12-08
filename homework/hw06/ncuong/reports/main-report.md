@@ -59,7 +59,7 @@ Chi tiết: `testcases/FR*/REPORT.md`, `AUDIT.md/csv`, `EXTENDED.md/csv`.
 
 ## 6. Bugs và Issues
 
-24 bug B1–B24 (chi tiết trong `testcases/*/AUDIT.md`). 4 Issues đã tạo, mỗi Issue có steps copy-paste + screenshot:
+24 bug B1–B24 (chi tiết trong `testcases/*/AUDIT.md`). 9 Issues đã tạo, mỗi Issue có steps copy-paste + screenshot, phủ hết 24 bugs:
 
 | Issue | Bug | Link |
 | --- | --- | --- |
@@ -67,12 +67,17 @@ Chi tiết: `testcases/FR*/REPORT.md`, `AUDIT.md/csv`, `EXTENDED.md/csv`.
 | Hủy được đơn shipping | B10 | [#150](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/150) |
 | GET đơn không token lộ dữ liệu | B11 | [#151](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/151) |
 | PUT/DELETE id lạ vẫn 200 | B18 | [#152](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/152) |
+| Email trùng / không normalize | B2/B6/B7/B9 | [#153](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/153) |
+| Empty-password bypass (Critical) | B8 (+B4/B5) | [#154](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/154) |
+| Admin state + message/format | B12/B13/B14/B16 | [#155](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/155) |
+| JWT không revoke (2 FR) | B15/B24 | [#156](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/156) |
+| Category bundle | B17/B19/B20/B21/B22/B23 | [#157](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/157) |
 
-Evidence: `evidence/issues/BUG-HW06-*.md` + `issue-*.png`. Các bug còn lại đã document trong `AUDIT/EXTENDED/REPORT`, chưa tách Issue riêng.
+Evidence: `evidence/issues/BUG-HW06-*.md` (9 file) + `issue-*.png` (9 ảnh). B8 + B12 verify live ngày 08/12/2026 (id 85, order 162).
 
 ## 7. Hạn chế
 
-Chưa hoàn thành theo §14 đề: CI (chưa có workflow + 2 runs xanh/đỏ), Skill (`skills/api-test-generator/` còn trống — thiếu diagram tự vẽ + pseudocode + video), Excel (mới có CSV), `ai-critique.md`, các PDF, `git-commit-log.txt`, `README.md`, zip nộp bài.
+Chưa hoàn thành theo §14 đề: Skill (`skills/api-test-generator/` còn trống — thiếu diagram tự vẽ + pseudocode + video), các PDF, zip nộp bài. Đã xong: CI (workflow + runs xanh/đỏ + report), Excel (4 xlsx), critique, `git-commit-log.txt`, `README.md`.
 
 ## 8. Tổng kết và tự chấm
 
@@ -100,7 +105,7 @@ Thực thi: **250 requests / 250 assertions / passed 250 / failed 0**.
 
 ## Appendix
 
-- A: `reports/ai-audit.md` (34 lượt AI-HW06-001–034).
-- B: AI Critique — chưa viết.
-- C: Git log — `git log -- homework/hw06` (tới `031396c`).
-- D: Evidence — `header-console.png`, `newman-console.png`, `newman-report.html`, `issues/`.
+- A: `reports/ai-audit.md` (37 lượt AI-HW06-001–037).
+- B: AI Critique — `reports/ai-critique.md` (299 từ).
+- C: Git log — `git-commit-log.txt` (16 commits tới `c2e8aae`).
+- D: Evidence — `header-console.png`, `newman-console.png`, `newman-report.html`, `cicd-pass/fail.png`, `issues/` (9 md + 9 png).

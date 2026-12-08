@@ -24,7 +24,7 @@ Setup dùng: `POST /api/login` (lấy token), `POST /api/checkout` (tạo order 
 | FR-14 category | 52 | 5 | 60 | 60 | 0 | 8 (B17–B24) |
 | **Tổng** | **130** | **15** | **250 requests / 250 assertions** | **250** | **0** | **24** |
 
-Runner + Newman: 250/250 pass (25 reqs × 10 data iterations). Issues: #149–#152.
+Runner + Newman: 250/250 pass (25 reqs × 10 data iterations). Issues: #149–#157 (9 issues, phủ 24 bugs).
 
 ## Bảng tự đánh giá
 
