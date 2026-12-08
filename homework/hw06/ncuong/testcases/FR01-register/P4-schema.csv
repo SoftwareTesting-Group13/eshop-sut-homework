@@ -1,0 +1,15 @@
+TC-ID,Aspect,Request,Expected status,Expected schema/body,Lý do
+FR01-P4-01,Status + Content-Type (success),"POST /api/register
+{""name"": ""Nguyen Van A"", ""email"": ""hw06_p4_01@eshop.test"", ""password"": ""Test1234!""}",200 + header Content-Type: application/json,HTTP 200; Content-Type bắt đầu bằng application/json,Client cần parse JSON; trả text/HTML là sai hợp đồng.
+FR01-P4-02,Body schema (success),"POST /api/register
+{""name"": ""Nguyen Van A"", ""email"": ""hw06_p4_01@eshop.test"", ""password"": ""Test1234!""}",200,"Đúng 2 key: {message: string, id: number}; không có field lạ",Spec chỉ định nghĩa message + id; field thừa là vi phạm schema.
+FR01-P4-03,Message text (success),"POST /api/register
+{""name"": ""Nguyen Van A"", ""email"": ""hw06_p4_01@eshop.test"", ""password"": ""Test1234!""}",200,"message === ""User registered successfully""","Chuỗi phải khớp đúng spec, kể cả hoa/thường."
+FR01-P4-04,id semantics (success),"POST /api/register
+{""name"": ""Nguyen Van A"", ""email"": ""hw06_p4_01@eshop.test"", ""password"": ""Test1234!""}",200,id là number > 0 và tồn tại thật (đối chiếu GET /api/admin/users),"id trả về phải map đúng user vừa tạo, không phải số ảo."
+FR01-P4-05,Error body schema (validation),"POST /api/register
+{""name"": """", ""email"": ""hw06_p4_05@eshop.test"", ""password"": ""Test1234!""}",400,"{error: string} — JSON hợp lệ, Content-Type application/json","Lỗi validate phải có cấu trúc JSON nhất quán, không trả HTML."
+FR01-P4-06,Error status (duplicate),POST /api/register (email đã tồn tại),409,"{error: string} — JSON, không lộ stack/SQL",Trùng tài nguyên nên là 409; body lỗi vẫn phải đúng schema.
+FR01-P4-07,Malformed JSON,"POST /api/register
+raw body: {""name"": ""A"", ",400,"{error: string} — JSON, không phải HTML/stack trace",JSON sai cú pháp vẫn phải trả lỗi JSON nhất quán.
+FR01-P4-08,Consistency across errors,2 request lỗi: name rỗng; password rỗng,400 / 400,Cùng shape {error: string}; không lúc có lúc không,Cùng loại lỗi phải cùng cấu trúc response.

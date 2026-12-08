@@ -243,6 +243,117 @@
 
 ---
 
+## AI-HW06-017 — 08/12/2026
+
+**Prompt (nguyên văn):**
+> OK qua phase 3 đi
+
+**Output (tóm tắt):**
+- Gửi prompt phase 3 — Security (SQLi/XSS/JSON injection, mass assignment role, email người khác, lộ thông tin qua error) để người dùng dán lại; chưa sinh case.
+
+**Human review:** chưa có.
+
+---
+
+## AI-HW06-018 — 08/12/2026
+
+**Prompt (nguyên văn):**
+> Bạn là QA engineer đang thực hiện API Testing theo từng phase và đây là phase 3. Sinh test case cho API POST /api/register của EShop
+> (base http://localhost:3000).
+>
+> Ngữ cảnh:
+> - Body JSON: { name, email, password }
+> - Spec: thành công 200 + {"message":"User registered successfully","id":<number>}
+> - Hãy ghi rõ mỗi expected là "theo chuẩn thông thường", không phải theo code.
+>
+> Yêu cầu: CHỈ dùng kỹ thuật SECURITY
+> (không xét partition đơn field, không xét state, không xét schema response).
+> - Tấn công qua 3 field: SQL injection, XSS/script, JSON/NoSQL injection, ký tự điều khiển.
+> - Lạm dụng logic: đăng ký trùng email để chiếm tài khoản, tự gửi thêm field role/role_id
+>   (mass assignment), đăng ký bằng email của người khác.
+> - Kiểm tra lộ thông tin: thông báo lỗi có lộ SQL/schema/stack trace không;
+>   response có phân biệt được email đã tồn tại hay không.
+> - Mỗi case gồm: TC-ID, Attack type, Input JSON, Expected status, Expected body, Lý do.
+> - 8–10 case, không trùng ý.
+
+**Output (tóm tắt):**
+- Sinh 10 case security: SQLi email/name, XSS name, mass assignment `role`/`is_admin`, chiếm tài khoản qua email người khác, gây lỗi DB để dò lộ thông tin, email enumeration, null byte, JSON/NoSQL injection; lưu `testcases/FR01-register/P3-security.csv`.
+
+**Human review:** chờ người dùng review 10 case trước khi sang phase 4 (schema).
+
+---
+
+## AI-HW06-019 — 08/12/2026
+
+**Prompt (nguyên văn):**
+> 1. **Generate with AI.** Provide the SUT's API specification to an AI tool and drive it — step by step, not with a single generic prompt — to generate test cases for the API (target **≥ 35 per API**). The cases must cover: **domain partitions** on every parameter (e.g., email format, password complexity, price > 0), **state transitions** (FR-10: pending → confirmed → shipping → delivered, plus cancelation rules), **security** (SEC-01–SEC-07, e.g., SQL injection, IDOR, role escalation), and **schema validation** (the response shape exactly matches the spec).
+>
+> Ủa cái này có nhất thiết phải tạo ra file csv ko v m
+
+**Output (tóm tắt):**
+- Đối chiếu đề: mục 9 (Generate) không bắt CSV; mục 14 (Submission) bắt "Excel test cases and test summary" → bản nộp cuối phải có `.xlsx`.
+- Giải thích CSV hiện tại chỉ là file trung gian (dễ diff/git, feed Newman Runner), cuối cùng gộp thành workbook Excel 4 sheet: RawAI / Audit / Extended / Summary.
+- Kiểm tra số case FR-01 hiện tại: 15 + 5 + 10 = 30, cần phase 4 thêm ≥5 để đạt ≥35.
+
+**Human review:** chờ người dùng chốt có tiếp tục CSV rồi xuất Excel hay đổi cách lưu.
+
+---
+
+## AI-HW06-020 — 08/12/2026
+
+**Prompt (nguyên văn):**
+> Thôi v để đi, qua phase 4 nhé
+
+**Output (tóm tắt):**
+- Gửi prompt phase 4 — Schema/Response validation (status, Content-Type, field `message`/`id`, kiểu dữ liệu, cấu trúc lỗi nhất quán) để người dùng dán lại; chưa sinh case.
+
+**Human review:** chưa có.
+
+---
+
+## AI-HW06-021 — 08/12/2026
+
+**Prompt (nguyên văn):**
+> Bạn là QA engineer đang thực hiện API Testing theo từng phase và đây là phase 4. Sinh test case cho API POST /api/register của EShop
+> (base http://localhost:3000).
+>
+> Ngữ cảnh:
+> - Body JSON: { name, email, password }
+> - Spec: thành công 200 + {"message":"User registered successfully","id":<number>}
+> - Hãy ghi rõ mỗi expected là "theo chuẩn thông thường" và đối chiếu đúng spec.
+>
+> Yêu cầu: CHỈ dùng kỹ thuật SCHEMA / RESPONSE VALIDATION
+> (không xét partition đơn field, không xét state, không xét security).
+> - Response thành công: status 200, Content-Type application/json,
+>   đúng 2 field message (string) + id (number), không thừa field lạ,
+>   message khớp đúng chuỗi spec.
+> - Response lỗi: status 4xx đúng loại (400/409/422), body lỗi có cấu trúc JSON nhất quán,
+>   Content-Type application/json (không trả HTML/text).
+> - Body JSON sai cú pháp (malformed) cũng phải trả lỗi JSON nhất quán.
+> - id trả về phải tương ứng user vừa tạo (đối chiếu được qua API đọc user).
+> - Mỗi case gồm: TC-ID, Aspect, Request, Expected status, Expected schema/body, Lý do.
+> - 6–8 case, không trùng ý.
+
+**Output (tóm tắt):**
+- Sinh 8 case schema/response, lưu `testcases/FR01-register/P4-schema.csv`.
+- Tổng FR-01: 15 + 5 + 10 + 8 = **38 case**, đạt mốc ≥35.
+
+**Human review:** chờ review 8 case; nếu ok chuyển sang Audit (chấm VALID/INVALID/INCOMPLETE cho cả 38 case).
+
+---
+
+## AI-HW06-022 — 08/12/2026
+
+**Prompt (nguyên văn):**
+> ok commit
+
+**Output (tóm tắt):**
+- Commit mốc hoàn tất generate FR-01: thêm `P3-security.csv` (10) + `P4-schema.csv` (8) và cập nhật `ai-audit.md` (AI-HW06-017..022).
+
+**Human review:** chờ người dùng chuyển sang bước Audit.
+
+---
+
 ## Ghi chú bổ sung (cần làm trước khi nộp)
 
 - [ ] Điền **giờ chính xác** (HH:MM) cho từng lượt nếu có thể lấy từ lịch sử chat.
