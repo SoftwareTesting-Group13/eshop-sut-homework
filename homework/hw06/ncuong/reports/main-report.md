@@ -54,6 +54,8 @@ Chi tiết: `testcases/FR*/REPORT.md`, `AUDIT.md/csv`, `EXTENDED.md/csv`.
 
 - Runner (env `hw06-local`, Data `register-data.csv`, 10 iterations): **250/250 pass, Failed 0, Errors 0** (25 reqs × 10 vòng).
 - Newman local: **10 iterations / 250 requests / 250 assertions / failed 0**. Report: `postman/newman-report.html`. Evidence: `evidence/header-console.png` (`X-Student-Id`), `evidence/newman-console.png` (`localhost:3000` + bảng failed 0).
+- CI: workflow `.github/workflows/hw06-api-tests.yml` chạy đúng lệnh Newman trên (Node 20, start backend + poll `curl`), 3 runs: [xanh](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/actions/runs/48092292817) ✅ → [đỏ demo](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/actions/runs/48092462339) ❌ (sửa cố ý `C1-list` 200→201) → revert [xanh lại](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/actions/runs/48092606060) ✅. Chi tiết: `reports/cicd-report.md`, ảnh `evidence/cicd-pass/fail.png`.
+- Excel: `testcases/api-poolA.xlsx`, `api-poolB.xlsx`, `api-poolC.xlsx` (mỗi file 6 sheets P1/P2/P3/P4/Audit/Extended) + `testcases/summary.xlsx` (Summary + Bugs B1–B24).
 - Postman BUG steps (B10/B13/B18) assert theo actual để giữ pipeline xanh; chuẩn đúng ghi trong `AUDIT.md`.
 - Features đã dùng: workspace, collection + folders, variables, environments, pre-request script, tests + `pm.environment.set`, Runner + data file, htmlextra report. Chưa dùng: monitor, mock server.
 
@@ -75,11 +77,7 @@ Chi tiết: `testcases/FR*/REPORT.md`, `AUDIT.md/csv`, `EXTENDED.md/csv`.
 
 Evidence: `evidence/issues/BUG-HW06-*.md` (9 file) + `issue-*.png` (9 ảnh). B8 + B12 verify live ngày 08/12/2026 (id 85, order 162).
 
-## 7. Hạn chế
-
-Chưa hoàn thành theo §14 đề: Skill (`skills/api-test-generator/` còn trống — thiếu diagram tự vẽ + pseudocode + video), các PDF, zip nộp bài. Đã xong: CI (workflow + runs xanh/đỏ + report), Excel (4 xlsx), critique, `git-commit-log.txt`, `README.md`.
-
-## 8. Tổng kết và tự chấm
+## 7. Tổng kết và tự chấm
 
 | API | Generated | Added | Bugs |
 | --- | ---: | ---: | --- |
@@ -101,7 +99,7 @@ Thực thi: **250 requests / 250 assertions / passed 250 / failed 0**.
 ## Tham khảo
 
 - Đề HW06, `HW06_TASK_CHECKLIST.md`, `HW06_HIEU_DE.md`, `api_specification.md`.
-- `testcases/FR*/REPORT.md`, `AUDIT.md/csv`, `P*.csv`, `_actual.json`, `postman/`, `scripts/run-newman.sh`, `evidence/`, `reports/ai-audit.md`.
+- `testcases/FR*/REPORT.md`, `AUDIT.md/csv`, `P*.csv`, `api-pool*.xlsx`, `summary.xlsx`, `_actual.json`, `postman/`, `scripts/run-newman.sh`, `evidence/`, `reports/ai-audit.md`, `reports/cicd-report.md`.
 
 ## Appendix
 
