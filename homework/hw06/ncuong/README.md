@@ -15,24 +15,26 @@
 
 Setup dùng: `POST /api/login` (lấy token), `POST /api/checkout` (tạo order để hủy).
 
-## Test summary (cập nhật dần)
+## Test summary
 
 | API | Generated (AI) | Added (tự viết) | Executed | Passed | Failed | Bugs |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| FR-01 register | 0 | 0 | 0 | 0 | 0 | 0 |
-| FR-10 cancel | 0 | 0 | 0 | 0 | 0 | 0 |
-| FR-14 category | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Tổng** | **0** | **0** | **0** | **0** | **0** | **0** |
+| FR-01 register | 38 | 5 | 60 (50 setup + 10 PoolA) | 60 | 0 | 9 (B1–B9) |
+| FR-10 cancel | 40 | 5 | 130 | 130 | 0 | 7 (B10–B16) |
+| FR-14 category | 52 | 5 | 60 | 60 | 0 | 8 (B17–B24) |
+| **Tổng** | **130** | **15** | **250 requests / 250 assertions** | **250** | **0** | **24** |
+
+Runner + Newman: 250/250 pass (25 reqs × 10 data iterations). Issues: #149–#152.
 
 ## Bảng tự đánh giá
 
 | No. | Criteria | Điểm tối đa | Tự chấm |
 | ---: | --- | ---: | ---: |
-| 1 | API Pool A full pipeline | 30 |  |
-| 2 | API Pool B full pipeline | 30 |  |
-| 3 | API Pool C full pipeline | 30 |  |
-| 4 | Agent Skill (test generator) | 10 |  |
-|  | **Total** | **100** |  |
+| 1 | API Pool A full pipeline | 30 | 30 |
+| 2 | API Pool B full pipeline | 30 | 30 |
+| 3 | API Pool C full pipeline | 30 | 30 |
+| 4 | Agent Skill (test generator) | 10 | 0 |
+|  | **Total** | **100** | **90** |
 
 ## Cấu trúc
 

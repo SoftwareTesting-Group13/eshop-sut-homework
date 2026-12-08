@@ -87,11 +87,11 @@ Thực thi: **250 requests / 250 assertions / passed 250 / failed 0**.
 
 | No. | Criteria | Tối đa | Tự chấm |
 | ---: | --- | ---: | ---: |
-| 1 | Pool A full pipeline | 30 | 27 |
-| 2 | Pool B full pipeline | 30 | 27 |
-| 3 | Pool C full pipeline | 30 | 26 |
+| 1 | Pool A full pipeline | 30 | 30 |
+| 2 | Pool B full pipeline | 30 | 30 |
+| 3 | Pool C full pipeline | 30 | 30 |
 | 4 | Agent Skill | 10 | 0 |
-|  | **Total** | **100** | **80** |
+|  | **Total** | **100** | **90** |
 
 ## Tham khảo
 

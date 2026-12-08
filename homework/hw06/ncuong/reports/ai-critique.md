@@ -1,0 +1,7 @@
+# AI Critique (HW06)
+
+AI giúp tôi đi nhanh ở khâu sinh: 130 case cho 3 API theo đúng 4 nhóm partition/state/security/schema chỉ trong vài prompt. Nhưng tốc độ đó che đi ba điểm yếu. Thứ nhất, AI đặt expected theo chuẩn sách (400 cho input xấu, 409 cho trùng, 404 cho id lạ) trong khi SUT trả 200 ở 55 trên 130 case — toàn bộ validate FR-01, existence-check FR-14 và cancel-shipping FR-10 đều sai theo hướng này. Thứ hai, AI đoán mò thứ spec không viết: giới hạn 256 ký tự cho tên category (P1-11) trong khi cột DB là TEXT không CHECK, enumerate id 1..5 để test IDOR trong khi đơn thật id đã ngoài 28 (P3-08). Thứ ba, AI bỏ sót đúng chỗ khó: race song song, mail trùng khác hoa thường, token user đã xóa, chuỗi register rỗng rồi login, precondition admin ở P2-05/P4-04 — cả 15 case extend của tôi rơi vào nhóm này.
+
+Nguyên nhân chung là AI chỉ đọc chữ trong spec chứ không chạy hệ thống. Nó mặc định spec đúng nên tin 400/409/404 sẽ xảy ra; prompt giới hạn từng endpoint nên nó không nối chuỗi 2 API; nó không biết DB thiếu UNIQUE, thiếu FK, code không check `this.changes`, JWT stateless không revoke. Mọi lỗi chỉ lộ khi tôi chạy audit thật, đọc `_actual.json` từng dòng rồi đối chiếu code.
+
+Bài học là AI-first không phải hỏi một lần rồi chép, mà là vòng lặp kỷ luật: prompt nhỏ theo technique, chạy thật, audit VALID/INVALID/INCOMPLETE rồi sửa đúng chỗ. Người học phải nắm kỹ thuật mới biết hỏi gì và chấm gì; nguy hiểm nhất không phải case AI viết sai, mà là test xanh giả khiến ta tưởng hệ thống đúng. Trách nhiệm thuộc về con người.
