@@ -1,0 +1,37 @@
+[
+  {
+    "id": "FR10-E1",
+    "status": "200/400",
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Order canceled successfully\"} | {\"error\":\"Cannot cancel this order.\"}",
+    "note": "id=36"
+  },
+  {
+    "id": "FR10-E2",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Order canceled successfully\"}",
+    "note": "id thật=37 gọi id=037"
+  },
+  {
+    "id": "FR10-E3",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Order canceled successfully\"}",
+    "note": "user B id=52 đã bị xóa, order=38"
+  },
+  {
+    "id": "FR10-E4",
+    "status": 400,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Invalid state transition from canceled to confirmed\"}",
+    "note": "id=39 status sau=canceled"
+  },
+  {
+    "id": "FR10-E5",
+    "status": 404,
+    "ctype": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /api/orders/40/cancel</pre>\n</body>\n</html>\n",
+    "note": "id=40 method=POST"
+  }
+]

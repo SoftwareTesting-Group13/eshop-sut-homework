@@ -1,0 +1,13 @@
+TC-ID,Field,Partition,Input,Expected status,Expected body,Lý do
+FR10-P1-01,id (path),hợp lệ — đơn pending của chính mình,"PUT /api/orders/{orderPending}/cancel, header Bearer userToken",200,"{""message"":""Order canceled successfully""}","Điều kiện hợp lệ cơ bản: đơn chưa giao, đúng chủ."
+FR10-P1-02,id (path),không tồn tại,PUT /api/orders/999999/cancel,404,"{""error"":""Order not found""}","Không có đơn thì phải 404, không 500."
+FR10-P1-03,id (path),biên dưới — 0,PUT /api/orders/0/cancel,404,"{""error"":""Order not found""}",id=0 không phải đơn hợp lệ.
+FR10-P1-04,id (path),biên âm,PUT /api/orders/-1/cancel,404,"{""error"":""Order not found""}",id âm không tồn tại.
+FR10-P1-05,id (path),sai kiểu — chữ,PUT /api/orders/abc/cancel,404,"{""error"":""Order not found""}",id phải là số; chuỗi rác không được gây 500.
+FR10-P1-06,id (path),sai kiểu — số thực,PUT /api/orders/1.5/cancel,404,"{""error"":""Order not found""}","id là INTEGER, 1.5 không khớp."
+FR10-P1-07,id (path),biên trên — số rất lớn,PUT /api/orders/99999999999999999999/cancel,404,"{""error"":""Order not found""}",Tràn số không được crash server.
+FR10-P1-08,id (path),SQL injection,PUT /api/orders/1%20OR%201%3D1/cancel,404,"{""error"":""Order not found""}",Query tham số hoá phải vô hiệu payload.
+FR10-P1-09,id (path),có khoảng trắng,PUT /api/orders/%201%20/cancel,404,"{""error"":""Order not found""}",Không trim path id; ' 1 ' không khớp id 1.
+FR10-P1-10,Authorization,thiếu hẳn header,"PUT /api/orders/{orderPending}/cancel, không Authorization",401,"{""error"":""Unauthorized""}",Endpoint yêu cầu đăng nhập.
+FR10-P1-11,Authorization,token sai/không verify được,"PUT /api/orders/{orderPending}/cancel, Bearer abc.def.ghi",403,"{""error"":""Forbidden""}",Token không hợp lệ phải bị chặn.
+FR10-P1-12,body,thừa field (body không bắt buộc),"PUT /api/orders/{orderPending}/cancel, body {""status"":""delivered""}",200,"{""message"":""Order canceled successfully""}",API không dùng body; field lạ phải bị bỏ qua.

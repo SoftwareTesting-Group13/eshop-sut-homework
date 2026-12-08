@@ -1,0 +1,362 @@
+[
+  {
+    "id": "FR10-P1-01",
+    "expect": 200,
+    "steps": "cancel đơn pending",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Order canceled successfully\"}",
+    "detail": "id=15"
+  },
+  {
+    "id": "FR10-P1-02",
+    "expect": 404,
+    "steps": "id 999999",
+    "status": 404,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Order not found\"}",
+    "detail": ""
+  },
+  {
+    "id": "FR10-P1-03",
+    "expect": 404,
+    "steps": "id 0",
+    "status": 404,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Order not found\"}",
+    "detail": ""
+  },
+  {
+    "id": "FR10-P1-04",
+    "expect": 404,
+    "steps": "id -1",
+    "status": 404,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Order not found\"}",
+    "detail": ""
+  },
+  {
+    "id": "FR10-P1-05",
+    "expect": 404,
+    "steps": "id abc",
+    "status": 404,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Order not found\"}",
+    "detail": ""
+  },
+  {
+    "id": "FR10-P1-06",
+    "expect": 404,
+    "steps": "id 1.5",
+    "status": 404,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Order not found\"}",
+    "detail": ""
+  },
+  {
+    "id": "FR10-P1-07",
+    "expect": 404,
+    "steps": "id 99999999999999999999",
+    "status": 404,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Order not found\"}",
+    "detail": ""
+  },
+  {
+    "id": "FR10-P1-08",
+    "expect": 404,
+    "steps": "id SQLi",
+    "status": 404,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Order not found\"}",
+    "detail": ""
+  },
+  {
+    "id": "FR10-P1-09",
+    "expect": 404,
+    "steps": "id ' 1 '",
+    "status": 404,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Order not found\"}",
+    "detail": ""
+  },
+  {
+    "id": "FR10-P1-10",
+    "expect": 401,
+    "steps": "không header",
+    "status": 401,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Unauthorized\"}",
+    "detail": "id=16"
+  },
+  {
+    "id": "FR10-P1-11",
+    "expect": 403,
+    "steps": "Bearer abc.def.ghi",
+    "status": 403,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Forbidden\"}",
+    "detail": ""
+  },
+  {
+    "id": "FR10-P1-12",
+    "expect": 200,
+    "steps": "body thừa",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Order canceled successfully\"}",
+    "detail": "id=17 status_sau=canceled"
+  },
+  {
+    "id": "FR10-P2-01",
+    "expect": 200,
+    "steps": "pending",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Order canceled successfully\"}",
+    "detail": "id=18"
+  },
+  {
+    "id": "FR10-P2-02",
+    "expect": 200,
+    "steps": "confirmed",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Order canceled successfully\"}",
+    "detail": "id=19"
+  },
+  {
+    "id": "FR10-P2-03",
+    "expect": 400,
+    "steps": "shipping",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Order canceled successfully\"}",
+    "detail": "id=20"
+  },
+  {
+    "id": "FR10-P2-04",
+    "expect": 400,
+    "steps": "delivered",
+    "status": 400,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Cannot cancel this order.\"}",
+    "detail": "id=21"
+  },
+  {
+    "id": "FR10-P2-05",
+    "expect": 400,
+    "steps": "canceled",
+    "status": 400,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Cannot cancel this order.\"}",
+    "detail": "id=22"
+  },
+  {
+    "id": "FR10-P2-06",
+    "expect": "200 rồi 400",
+    "steps": "double cancel",
+    "status": 400,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Cannot cancel this order.\"}",
+    "detail": "lần1=200 lần2=400 id=23"
+  },
+  {
+    "id": "FR10-P2-07",
+    "expect": 200,
+    "steps": "cancel rồi GET",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"id\":24,\"user_id\":51,\"total_amount\":100000,\"status\":\"canceled\",\"shipping_address\":\"123 Le Loi, Q1 (pending)\",\"created_at\":\"2026-12-08 08:42:21\"}",
+    "detail": "status_sau=canceled id=24"
+  },
+  {
+    "id": "FR10-P2-08",
+    "expect": "200 rồi 400",
+    "steps": "confirmed double cancel",
+    "status": 400,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Cannot cancel this order.\"}",
+    "detail": "lần1=200 lần2=400 id=25"
+  },
+  {
+    "id": "FR10-P2-09",
+    "expect": 400,
+    "steps": "canceled -> admin shipping",
+    "status": 400,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Invalid state transition from canceled to shipping\"}",
+    "detail": "id=26"
+  },
+  {
+    "id": "FR10-P2-10",
+    "expect": 400,
+    "steps": "canceled -> admin delivered (thiếu precondition admin token)",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Order status updated\"}",
+    "detail": "id=27"
+  },
+  {
+    "id": "FR10-P3-01",
+    "expect": 401,
+    "steps": "no token",
+    "status": 401,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Unauthorized\"}",
+    "detail": "id=28"
+  },
+  {
+    "id": "FR10-P3-02",
+    "expect": 403,
+    "steps": "bad token",
+    "status": 403,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Forbidden\"}",
+    "detail": ""
+  },
+  {
+    "id": "FR10-P3-03",
+    "expect": 403,
+    "steps": "jwt tự chế",
+    "status": 403,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Forbidden\"}",
+    "detail": ""
+  },
+  {
+    "id": "FR10-P3-04",
+    "expect": 404,
+    "steps": "B hủy đơn A",
+    "status": 404,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Order not found\"}",
+    "detail": "id=28"
+  },
+  {
+    "id": "FR10-P3-05",
+    "expect": 404,
+    "steps": "A hủy đơn B",
+    "status": 404,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Order not found\"}",
+    "detail": "id=29"
+  },
+  {
+    "id": "FR10-P3-06",
+    "expect": 404,
+    "steps": "admin hủy đơn A",
+    "status": 404,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Order not found\"}",
+    "detail": "id=28"
+  },
+  {
+    "id": "FR10-P3-07",
+    "expect": 404,
+    "steps": "SQLi path",
+    "status": 404,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Order not found\"}",
+    "detail": ""
+  },
+  {
+    "id": "FR10-P3-08",
+    "expect": "404 tất cả",
+    "steps": "enumerate 1..5",
+    "status": "404/404/404/404/404",
+    "ctype": "",
+    "body": "",
+    "detail": "statuses=404,404,404,404,404"
+  },
+  {
+    "id": "FR10-P3-09",
+    "expect": 401,
+    "steps": "GET detail không token",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"id\":28,\"user_id\":51,\"total_amount\":100000,\"status\":\"pending\",\"shipping_address\":\"123 Le Loi, Q1 (pending)\",\"created_at\":\"2026-12-08 08:42:21\"}",
+    "detail": "id=28"
+  },
+  {
+    "id": "FR10-P3-10",
+    "expect": 200,
+    "steps": "mass assignment body",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Order canceled successfully\"}",
+    "detail": "id=30 owner=51 (A=51) status=canceled"
+  },
+  {
+    "id": "FR10-P4-01",
+    "expect": 200,
+    "steps": "success ctype",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Order canceled successfully\"}",
+    "detail": "id=31"
+  },
+  {
+    "id": "FR10-P4-02",
+    "expect": 200,
+    "steps": "success keys",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Order canceled successfully\"}",
+    "detail": "id=32"
+  },
+  {
+    "id": "FR10-P4-03",
+    "expect": 200,
+    "steps": "message text",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Order canceled successfully\"}",
+    "detail": "id=33"
+  },
+  {
+    "id": "FR10-P4-04",
+    "expect": 400,
+    "steps": "error 400",
+    "status": 400,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Cannot cancel this order.\"}",
+    "detail": "id=34"
+  },
+  {
+    "id": "FR10-P4-05",
+    "expect": 404,
+    "steps": "error 404",
+    "status": 404,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Order not found\"}",
+    "detail": ""
+  },
+  {
+    "id": "FR10-P4-06",
+    "expect": "401/403",
+    "steps": "auth errors",
+    "status": "401/403",
+    "ctype": "application/json; charset=utf-8 | application/json; charset=utf-8",
+    "body": "{\"error\":\"Unauthorized\"} | {\"error\":\"Forbidden\"}",
+    "detail": ""
+  },
+  {
+    "id": "FR10-P4-07",
+    "expect": "4xx",
+    "steps": "ctype của lỗi",
+    "status": "400/404/401/403",
+    "ctype": "application/json; charset=utf-8 | application/json; charset=utf-8 | application/json; charset=utf-8 | application/json; charset=utf-8",
+    "body": "",
+    "detail": ""
+  },
+  {
+    "id": "FR10-P4-08",
+    "expect": 404,
+    "steps": "404 nhất quán",
+    "status": 404,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Order not found\"}",
+    "detail": "id_nguoi_khac=29"
+  }
+]

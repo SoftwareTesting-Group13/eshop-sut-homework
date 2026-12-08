@@ -130,6 +130,6 @@ Ghi expected là "theo chuẩn thông thường".
 - [x] Seed đủ 5 trạng thái + order của user B (`scripts/seed-fr10-orders.mjs`).
 - [x] Ghi lại hành vi thật của 10 probe (bảng mục 2).
 - [x] Tạo `postman/cancel-data.csv` cho Runner (orderId + trạng thái mong đợi).
-- [ ] Chạy P1 → P2 → P3 → P4, mỗi phase lưu CSV riêng.
-- [ ] Audit 40 case → `AUDIT.csv` + `AUDIT.md`.
-- [ ] Extend ≥5 → `EXTENDED.csv` + `EXTENDED.md`.
+- [x] Chạy P1 → P2 → P3 → P4: 12 + 10 + 10 + 8 = **40 case** (P1-partition.csv → P4-schema.csv).
+- [x] Audit 40 case → **36 VALID / 3 INVALID / 1 INCOMPLETE** (`AUDIT.csv` + `AUDIT.md`).
+- [x] Extend 5 case → `EXTENDED.csv` + `EXTENDED.md` (B14–B16).

@@ -1,0 +1,11 @@
+TC-ID,State before,Action,Input,Expected status,Expected body,Lý do
+FR10-P2-01,pending,Hủy đơn pending,"PUT cancel, token A",200,"{""message"":""Order canceled successfully""}",pending là trạng thái được hủy.
+FR10-P2-02,confirmed,Hủy đơn confirmed,"PUT cancel, token A",200,"{""message"":""Order canceled successfully""}",confirmed chưa giao → được hủy.
+FR10-P2-03,shipping,Hủy đơn shipping,"PUT cancel, token A",400,"{""error"":""Cannot cancel this order.""}",Code ghi rõ chỉ pending/confirmed; spec nói 'chưa giao' nên case mơ hồ — cần audit.
+FR10-P2-04,delivered,Hủy đơn delivered,"PUT cancel, token A",400,"{""error"":""Cannot cancel this order.""}",Đã giao thì không được hủy.
+FR10-P2-05,canceled,Hủy đơn đã canceled,"PUT cancel, token A",400,"{""error"":""Cannot cancel this order.""}",Không hủy lại đơn đã hủy.
+FR10-P2-06,pending → canceled,Hủy 2 lần liên tiếp,2 request PUT cancel,200 rồi 400,"lần 1 message, lần 2 error","Lần 2 phải bị chặn, không nhân đôi hiệu ứng."
+FR10-P2-07,pending → canceled,Hủy rồi đọc lại trạng thái,"PUT cancel, sau đó GET /api/orders/:id",200 + status=canceled,"{""status"":""canceled""}",Kiểm tra trạng thái thật đã ghi DB.
+FR10-P2-08,confirmed → canceled,Hủy đơn confirmed rồi hủy lại,PUT cancel x2,200 rồi 400,"lần 1 message, lần 2 error",Chỉ chuyển 1 lần.
+FR10-P2-09,canceled,"Sau khi hủy, admin đẩy sang shipping",admin PUT status=shipping,400,"{""error"":""Invalid state transition ...""}",canceled không được quay lại shipping.
+FR10-P2-10,canceled,Admin đẩy đơn canceled sang delivered,admin PUT status=delivered (chưa ghi precondition token admin),400,"{""error"":""Invalid state transition ...""}",AI case thiếu precondition login admin — kiểm tra khi audit.

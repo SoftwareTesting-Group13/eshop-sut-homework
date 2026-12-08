@@ -1,0 +1,9 @@
+TC-ID,Aspect,Request,Expected status,Expected schema/body,Lý do
+FR10-P4-01,Status + Content-Type (success),PUT cancel đơn pending,200 + application/json,Header Content-Type bắt đầu bằng application/json,Client cần parse JSON.
+FR10-P4-02,Body schema (success),PUT cancel đơn pending,200,Đúng 1 key {message: string}; không field lạ,Spec chỉ có message.
+FR10-P4-03,Message text (success),PUT cancel đơn pending,200,"message === ""Order canceled successfully""",Khớp đúng chuỗi hành vi.
+FR10-P4-04,Error body (400),Hủy đơn delivered,400,"{""error"": string} — JSON, không stack/SQL",Lỗi nghiệp vụ phải JSON nhất quán.
+FR10-P4-05,Error body (404),id không tồn tại,404,"{""error"": ""Order not found""}",Không lộ chi tiết nội bộ.
+FR10-P4-06,Error body (401/403),thiếu token / token sai,401 / 403,"{""error"":""Unauthorized""} / {""error"":""Forbidden""}",Phân biệt đúng loại lỗi xác thực.
+FR10-P4-07,Content-Type của lỗi,4 request lỗi (400/404/401/403),4xx,"Tất cả application/json, không HTML/text",Không có nhánh trả HTML.
+FR10-P4-08,Nhất quán 404,id không tồn tại vs đơn người khác,404 / 404,"Cùng shape {error:""Order not found""}",Không phân biệt được để dò id.

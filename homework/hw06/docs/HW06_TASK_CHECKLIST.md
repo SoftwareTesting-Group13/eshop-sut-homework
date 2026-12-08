@@ -18,7 +18,7 @@
 | 1. Xác nhận 3 API trong group | ✅ | FR-01 register / FR-10 cancel-user / FR-14 category |
 | 2. API Pool A: generate ≥35 (4 đợt prompt) | ✅ | 38 case: partition 15, state 5, security 10, schema 8 → `testcases/FR01-register/` |
 | 3. API Pool A: audit + extend +5 | ✅ | 38 case audit (10 VALID / 26 INVALID / 2 INCOMPLETE) + 5 case extend (thêm bug B6–B9) → `AUDIT.*` + `EXTENDED.*` |
-| 4. API Pool B: generate → audit → extend | 🔄 | setup xong: seed 5 trạng thái + order user khác, 10 probe hành vi → `testcases/FR10-cancel/PLAN.md`, `postman/cancel-data.csv` |
+| 4. API Pool B: generate → audit → extend | ✅ | 40 case (12/10/10/8) → audit **36 VALID / 3 INVALID / 1 INCOMPLETE** → extend 5 (B14–B16); `testcases/FR10-cancel/` |
 | 5. API Pool C: generate → audit → extend | ⬜ | như trên |
 | 6. Postman collection + env + CSV + header script | 🔄 | collection/env/CSV/pre-request đã tạo + import; folder PoolA/B/C còn trống request |
 | 7. Newman local + HTML report | ⬜ | hostname localhost |

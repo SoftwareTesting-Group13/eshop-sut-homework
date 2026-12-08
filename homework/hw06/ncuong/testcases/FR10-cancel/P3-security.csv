@@ -1,0 +1,11 @@
+TC-ID,Attack type,Input,Expected status,Expected body,Lý do
+FR10-P3-01,Thiếu token,"PUT /api/orders/{orderPending}/cancel, không header",401,"{""error"":""Unauthorized""}",Không có token phải 401.
+FR10-P3-02,Token sai,Bearer abc.def.ghi,403,"{""error"":""Forbidden""}",Chữ ký sai phải bị chặn.
+FR10-P3-03,Token giả/hết hạn,"Bearer <jwt tự chế, hết hạn>",403,"{""error"":""Forbidden""}",Không được chấp nhận token không do server phát.
+FR10-P3-04,IDOR — hủy đơn người khác,token B + orderId của A (pending),404,"{""error"":""Order not found""}",Không được thao tác trên đơn người khác; 404 tránh lộ tồn tại.
+FR10-P3-05,IDOR — chiều ngược,token A + orderId của B (pending),404,"{""error"":""Order not found""}",Kiểm tra cả 2 chiều.
+FR10-P3-06,Leo quyền — admin gọi endpoint user,adminToken + orderId của A,404,"{""error"":""Order not found""}",Endpoint user gắn với user_id trong token; admin không được hủy hộ.
+FR10-P3-07,SQL injection path,token A + id=1%20OR%201%3D1,404,"{""error"":""Order not found""}",Payload không được thực thi.
+FR10-P3-08,Enumeration id,token B + id 1..5 tuần tự,404 tất cả,"{""error"":""Order not found""}",Không lộ đơn của người khác qua khác biệt status/body.
+FR10-P3-09,IDOR đọc đơn (lân cận),GET /api/orders/{orderId} không token,401,"{""error"":""Unauthorized""}",Cùng resource orders; nếu đọc được là lộ user_id + shipping_address.
+FR10-P3-10,Mass assignment body,"token A + body {""user_id"":<B>,""status"":""canceled""}",200 nhưng chỉ hủy đơn của A,"{""message"":""Order canceled successfully""}",Server phải bỏ qua user_id/status trong body.
