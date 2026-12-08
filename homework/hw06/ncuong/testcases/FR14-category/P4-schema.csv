@@ -1,0 +1,11 @@
+TC-ID,Endpoint,Tình huống,Expected status,Expected schema/body,Lý do
+FR14-P4-01,GET /api/categories,Danh sách (có data),200,"Content-Type application/json; body là array; mỗi item có id (number), name (string)",Client cần parse JSON; shape tối thiểu theo spec 3.4.
+FR14-P4-02,GET /api/categories,Danh sách rỗng,200,"Content-Type application/json; body là [] (mảng rỗng), không null",GET rỗng phải trả mảng để client không phải null-check.
+FR14-P4-03,POST /api/categories,Tạo thành công (token + name hợp lệ),200,"Content-Type application/json; body {message:string, id:number}",Spec 3.4 không ghi 201; code trả 200. Có id để tạo tiếp PUT/DELETE.
+FR14-P4-04,POST /api/categories,Lỗi — name rỗng,400,Content-Type application/json; body {error:string} — không HTML/stack,Lỗi validate phải JSON nhất quán.
+FR14-P4-05,POST /api/categories,Lỗi — thiếu name (body {}),400,Content-Type application/json; body {error:string},Lỗi validate phải JSON nhất quán.
+FR14-P4-06,POST /api/categories,Lỗi — thiếu token,401,Content-Type application/json; body {error:string},Theo chuẩn xác thực; spec 3.4 im lặng → sẽ audit.
+FR14-P4-07,PUT /api/categories/:id,Cập nhật thành công,200,Content-Type application/json; body {message:string},Không cần trả full object.
+FR14-P4-08,PUT /api/categories/:id,id không tồn tại,404 (mơ hồ),Content-Type application/json; body {error:string} — không HTML,Spec không nói → giả định 404 + error JSON.
+FR14-P4-09,DELETE /api/categories/:id,Xóa thành công,200,Content-Type application/json; body {message:string},Đồng nhất với PUT/POST hiện tại.
+FR14-P4-10,DELETE /api/categories/:id,id không tồn tại,404 (mơ hồ),Content-Type application/json; body {error:string},Case bắt buộc bị thiếu trong bản 9 case; spec không nói → audit.

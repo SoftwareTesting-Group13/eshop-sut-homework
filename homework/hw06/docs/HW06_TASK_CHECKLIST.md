@@ -19,8 +19,8 @@
 | 2. API Pool A: generate ≥35 (4 đợt prompt) | ✅ | 38 case: partition 15, state 5, security 10, schema 8 → `testcases/FR01-register/` |
 | 3. API Pool A: audit + extend +5 | ✅ | 38 case audit (10 VALID / 26 INVALID / 2 INCOMPLETE) + 5 case extend (thêm bug B6–B9) → `AUDIT.*` + `EXTENDED.*` |
 | 4. API Pool B: generate → audit → extend | ✅ | 40 case (12/10/10/8) → audit **36 VALID / 3 INVALID / 1 INCOMPLETE** → extend 5 (B14–B16); `testcases/FR10-cancel/` |
-| 5. API Pool C: generate → audit → extend | ⬜ | như trên |
-| 6. Postman collection + env + CSV + header script | 🔄 | collection/env/CSV/pre-request đã tạo + import; folder PoolA/B/C còn trống request |
+| 5. API Pool C: generate → audit → extend | ✅ | 52 case (21/11/10/10) → audit **25 VALID / 26 INVALID / 1 INCOMPLETE** → extend 5 (B22–B24 + khẳng định B20/mở rộng B21); `REPORT.md` chung/FR, đã xóa P1/P2-review rời |
+| 6. Postman collection + env + CSV + header script | 🔄 | collection/env/CSV/pre-request đã tạo + import; 00-setup 5 reqs OK; **3 folder PoolA/B/C còn 0 request** |
 | 7. Newman local + HTML report | ⬜ | hostname localhost |
 | 8. Bug Issues + screenshot | ⬜ | tối thiểu 3–5 issues |
 | 9. CI Actions: 1 xanh + 1 đỏ + report | ⬜ | link + screenshot |
@@ -283,7 +283,9 @@ mkdir -p homework/hw06/ncuong/{testcases,postman,scripts,evidence/issues,skills/
 
 **Trạng thái FR-01:** đã chạy đủ 4 đợt — 15 partition + 5 state + 10 security + 8 schema = **38 case**, lưu `testcases/FR01-register/P1-partition.csv` → `P4-schema.csv`. Prompt/output: `reports/ai-audit.md` AI-HW06-014..021.
 
-**Trạng thái FR-10 (Pool B):** setup xong — `testcases/FR10-cancel/PLAN.md` (dữ liệu seed 5 trạng thái, 10 probe hành vi thật, phân bổ 12/10/10/8 = 40 case, prompt 4 phase điền sẵn), `scripts/seed-fr10-orders.mjs`, `postman/cancel-data.csv`. Chưa chạy P1.
+**Trạng thái FR-10 (Pool B):** đã chạy đủ 4 đợt — 12 partition + 10 state + 10 security + 8 schema = **40 case** (`P1-partition.csv` → `P4-schema.csv`), audit 36 VALID / 3 INVALID / 1 INCOMPLETE + extend 5 (B14–B16), `REPORT.md` chung. Setup: `testcases/FR10-cancel/PLAN.md`, `scripts/seed-fr10-orders.mjs`, `postman/cancel-data.csv`.
+
+**Trạng thái FR-14 (Pool C):** đã chạy đủ 4 đợt — 21 partition + 11 state + 10 security + 10 schema = **52 case**, audit 25 VALID / 26 INVALID / 1 INCOMPLETE + extend 5 (B22–B24), `REPORT.md` chung (đã gộp/xóa P1-review, P2-review, P2-state-diagram).
 
 **P1 — Partitions (mục tiêu 10–12 case):**
 

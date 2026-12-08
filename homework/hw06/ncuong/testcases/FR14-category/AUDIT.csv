@@ -1,0 +1,53 @@
+TC-ID,Phase,AI-Expected,Actual,Verdict,Lý do + cách verify,Bản sửa
+FR14-P1-01,P1,200,"200 — [{""id"":1,""name"":""Điện thoại""},{""id"":2,""name"":""Laptop""},{""id"":3,""name"":""Phụ kiện""",VALID,"Đúng expected: status 200, body khớp.",—
+FR14-P1-02,P1,200,"200 — {""message"":""Category created"",""id"":4}",VALID,"Đúng expected: status 200, body khớp.",—
+FR14-P1-03,P1,200 + lưu đúng tiếng Việt,"200 — {""message"":""Category created"",""id"":5}",VALID,Đúng expected; GET lại thấy tên tiếng Việt.,—
+FR14-P1-04,P1,400,"200 — {""message"":""Category created"",""id"":6}",INVALID,SUT 200 tạo category tên rỗng; code INSERT trực tiếp không validate (server.js:249-255).,Giữ 400; log B17.
+FR14-P1-05,P1,400,"200 — {""message"":""Category created"",""id"":7}",INVALID,SUT 200; body {} → name=NULL vẫn INSERT.,Giữ 400; log B17.
+FR14-P1-06,P1,400,"200 — {""message"":""Category created"",""id"":8}",INVALID,name=null vẫn INSERT thành NULL.,Giữ 400; log B17.
+FR14-P1-07,P1,400,"200 — {""message"":""Category created"",""id"":9}",INVALID,name=123 (số) vẫn nhận.,Giữ 400; log B17.
+FR14-P1-08,P1,400,"200 — {""message"":""Category created"",""id"":10}",INVALID,name mảng vẫn nhận.,Giữ 400; log B17.
+FR14-P1-09,P1,400,"200 — {""message"":""Category created"",""id"":11}",INVALID,name toàn space vẫn nhận; thiếu trim().,Giữ 400; log B17.
+FR14-P1-10,P1,200,"200 — {""message"":""Category created"",""id"":12}",VALID,Đúng expected: 255 ký tự vẫn cho.,—
+FR14-P1-11,P1,400,"200 — {""message"":""Category created"",""id"":13}",INVALID,"AI đoán giới hạn 256; spec và DB (TEXT, không CHECK) không giới hạn → AI sai.",Sửa Expected=200; không log bug.
+FR14-P1-12,P1,401,"401 — {""error"":""Unauthorized""}",VALID,Đúng expected: thiếu token 401.,—
+FR14-P1-13,P1,200 + name mới,"200 — {""message"":""Category updated""}",VALID,Đúng expected; GET lại tên mới.,—
+FR14-P1-14,P1,400,"200 — {""message"":""Category updated""}",INVALID,PUT name rỗng vẫn 200; không validate.,Giữ 400; log B17.
+FR14-P1-15,P1,404,"200 — {""message"":""Category updated""}",INVALID,PUT id không tồn tại vẫn 200; không check this.changes.,Giữ 404; log B18.
+FR14-P1-16,P1,404,"200 — {""message"":""Category updated""}",INVALID,PUT id=abc vẫn 200; không validate kiểu + changes.,Giữ 404; log B18.
+FR14-P1-17,P1,404,"200 — {""message"":""Category updated""}",INVALID,PUT id=0 vẫn 200.,Giữ 404; log B18.
+FR14-P1-18,P1,200 + mất khỏi list,"200 — {""message"":""Category deleted""}",VALID,Đúng expected; GET lại không còn.,—
+FR14-P1-19,P1,404,"200 — {""message"":""Category deleted""}",INVALID,DELETE id không tồn tại vẫn 200.,Giữ 404; log B18.
+FR14-P1-20,P1,404,"200 — {""message"":""Category deleted""}",INVALID,DELETE id=abc vẫn 200.,Giữ 404; log B18.
+FR14-P1-21,P1,404/405 + JSON,"404 — <!DOCTYPE html> <html lang=""en""> <head> <meta charset=""utf-8""> <title>Error</tit",INVALID,"404 đúng nhưng body HTML Express (text/html), không JSON.",Giữ JSON; log B21.
+FR14-P2-01,P2,200 + list có,"200 — {""message"":""Category created"",""id"":17}",VALID,Đúng expected.,—
+FR14-P2-02,P2,200 + tên mới,"200 — {""message"":""Category updated""}",VALID,Đúng expected; tên cũ mất.,—
+FR14-P2-03,P2,200 + list không còn,"200 — {""message"":""Category deleted""}",VALID,Đúng expected.,—
+FR14-P2-04,P2,404,"200 — {""message"":""Category deleted""}",INVALID,Xóa lần 2 vẫn 200.,Giữ 404; log B18.
+FR14-P2-05,P2,404,"200 — {""message"":""Category updated""}",INVALID,PUT lên đã xóa vẫn 200.,Giữ 404; log B18.
+FR14-P2-06,P2,409,"200 — {""message"":""Category created"",""id"":23}",INVALID,Trùng tên vẫn 200 (count=2); DB không UNIQUE.,Giữ 409; log B19.
+FR14-P2-07,P2,409,"200 — {""message"":""Category updated""}",INVALID,Rename sang tên đã có vẫn 200.,Giữ 409; log B19.
+FR14-P2-08,P2,409 + product không mồ côi,"200 — {""message"":""Category deleted""}",INVALID,Xóa category đang có product vẫn 200; product mồ côi; không FK.,Giữ 409; log B20.
+FR14-P2-09,P2,"200/200, tên cuối B","200 — {""message"":""Category updated""}",VALID,Đúng expected.,—
+FR14-P2-10,P2,200 + id mới,"200 — {""message"":""Category created"",""id"":29}",VALID,"Tái tạo tên đã xóa được, id mới.",—
+FR14-P2-11,P2,200 + product giữ category_id,"200 — {""message"":""Category updated""}",VALID,Rename giữ id nên product không ảnh hưởng.,—
+FR14-P3-01,P3,401,"401 — {""error"":""Unauthorized""}",VALID,Thiếu token 401 đúng.,—
+FR14-P3-02,P3,403,"403 — {""error"":""Forbidden""}",VALID,Token giả 403 đúng.,—
+FR14-P3-03,P3,403,"403 — {""error"":""Forbidden""}",VALID,Fake JWT 403 đúng.,—
+FR14-P3-04,P3,403,"403 — {""error"":""Forbidden""}",VALID,Token null 403 đúng.,—
+FR14-P3-05,P3,403 hoặc 200 (mơ hồ),"200 — {""message"":""Category created"",""id"":31}",VALID,"User thường tạo được 200; spec im lặng, case mở 2 nhánh.",Ghi chú mơ hồ phân quyền.
+FR14-P3-06,P3,200 + bảng còn,"200 — {""message"":""Category created"",""id"":32}",VALID,"SQLi thành literal, bảng còn → parameterized tốt.",—
+FR14-P3-07,P3,404 + count không đổi,"200 — {""message"":""Category deleted""}",INVALID,Không inject được (tốt) nhưng vẫn 200 dù 0 dòng bị xóa.,Giữ 404; log B18.
+FR14-P3-08,P3,"200, id server sinh, id=1 không đổi","200 — {""message"":""Category created"",""id"":33}",VALID,"Mass assignment bị bỏ qua, id server sinh.",—
+FR14-P3-09,P3,200 + lưu literal,"200 — {""message"":""Category created"",""id"":34}",VALID,XSS lưu literal ở API.,—
+FR14-P3-10,P3,200 + chỉ id/name,"200 — [{""id"":1,""name"":""Điện thoại""},{""id"":2,""name"":""Laptop""},{""id"":3,""name"":""Phụ kiện""",INVALID,GET lẫn name=null do B17.,Giữ shape; log B17.
+FR14-P4-01,P4,200 JSON + item id/name,"200 — [{""id"":1,""name"":""Điện thoại""},{""id"":2,""name"":""Laptop""},{""id"":3,""name"":""Phụ kiện""",INVALID,Content-Type JSON đúng nhưng lẫn name=null.,Giữ expected; log B17.
+FR14-P4-02,P4,200 + [],— không chạy (cần DB trống),INCOMPLETE,Không setup được DB trống an toàn (seed bị product tham chiếu).,Dùng DB test riêng + snapshot/restore.
+FR14-P4-03,P4,"200 {message,id}","200 — {""message"":""Category created"",""id"":35}",VALID,Đúng 2 key message/id.,—
+FR14-P4-04,P4,400,"200 — {""message"":""Category created"",""id"":36}",INVALID,name rỗng vẫn 200 (B17).,Giữ 400; log B17.
+FR14-P4-05,P4,400,"200 — {""message"":""Category created"",""id"":37}",INVALID,Thiếu name vẫn 200 (B17).,Giữ 400; log B17.
+FR14-P4-06,P4,401 {error},"401 — {""error"":""Unauthorized""}",VALID,401 + error JSON đúng.,—
+FR14-P4-07,P4,200 {message},"200 — {""message"":""Category updated""}",VALID,Đúng expected.,—
+FR14-P4-08,P4,404,"200 — {""message"":""Category updated""}",INVALID,PUT không tồn tại vẫn 200 (B18).,Giữ 404; log B18.
+FR14-P4-09,P4,200 {message},"200 — {""message"":""Category deleted""}",VALID,Đúng expected.,—
+FR14-P4-10,P4,404,"200 — {""message"":""Category deleted""}",INVALID,DELETE không tồn tại vẫn 200 (B18).,Giữ 404; log B18.

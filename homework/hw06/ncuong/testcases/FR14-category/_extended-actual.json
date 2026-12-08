@@ -1,0 +1,59 @@
+[
+  {
+    "id": "FR14-E1",
+    "tech": "Race condition (2 POST trùng tên song song)",
+    "input": "2 POST cùng name cùng lúc",
+    "expect": "1 request 200 + 1 request 409 (chỉ 1 dòng)",
+    "status": 200200,
+    "ctype": "",
+    "body": "200 {\"message\":\"Category created\",\"id\":4} | 200 {\"message\":\"Category created\",\"id\":5} | count=2",
+    "miss": "AI chỉ tạo trùng tuần tự (P2-06), không thử song song.",
+    "verdict": "BUG"
+  },
+  {
+    "id": "FR14-E2",
+    "tech": "Type coercion của path id",
+    "input": "PUT id='06' thay vì '6'",
+    "expect": "404 (id phải khớp tuyệt đối)",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category updated\"}",
+    "miss": "AI chỉ thử id chữ/số/0 (P1-16/17), không thử tiền tố 0.",
+    "verdict": "BUG",
+    "detail": "name sau PUT=E2-hacked"
+  },
+  {
+    "id": "FR14-E3",
+    "tech": "Vòng đời token (revoke)",
+    "input": "Admin xóa user, dùng token cũ POST category",
+    "expect": "401/403 — token phải vô hiệu",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category created\",\"id\":7}",
+    "miss": "AI chỉ test thiếu/sai token (P3-01→04), không test token của user đã xóa.",
+    "verdict": "BUG"
+  },
+  {
+    "id": "FR14-E4",
+    "tech": "FK orphan read-back",
+    "input": "Tạo cat→product→xóa cat→GET lại product",
+    "expect": "409 khi xóa, product không mồ côi",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category deleted\"} || product sau xóa={\"id\":6,\"name\":\"E4-prod-1796737400018\",\"price\":\"1000\",\"description\":\"\",\"imageUrl",
+    "miss": "AI chỉ check status xóa (P2-08), không GET lại product để chứng minh mồ côi.",
+    "verdict": "BUG",
+    "detail": "catGone=true orphan=true"
+  },
+  {
+    "id": "FR14-E5",
+    "tech": "Sai HTTP method/route",
+    "input": "POST /api/categories/:id thay vì PUT",
+    "expect": "404/405 JSON",
+    "status": 404,
+    "ctype": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /api/categories/6</pre>\n</body>\n</html>\n",
+    "miss": "AI chỉ test đúng method, không test routing sai (P1-21 chỉ thử thiếu id).",
+    "verdict": "BUG"
+  }
+]

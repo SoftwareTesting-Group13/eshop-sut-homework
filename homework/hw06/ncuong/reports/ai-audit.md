@@ -382,6 +382,214 @@
 
 ---
 
+## AI-HW06-025 — 08/12/2026
+
+**Prompt (nguyên văn):**
+> Tiếp đi, từng bước như cũ nhé, không làm 1 lần hết luôn
+
+**Output (tóm tắt):**
+- Gửi prompt phase 1 — Partition/Boundary cho FR-14 category CRUD (4 endpoint) để người dùng dán lại; chưa sinh case.
+
+**Human review:** chưa có.
+
+---
+
+## AI-HW06-026 — 08/12/2026
+
+**Prompt (nguyên văn):**
+> Bạn là QA engineer đang thực hiện API Testing theo từng phase và đây là phase 1. Sinh test case cho nhóm API Categories (FR-14) của EShop (base http://localhost:3000).
+>
+> Ngữ cảnh spec (dán nguyên văn từ api_specification.md mục 3.4):
+> - Lấy danh sách: GET /api/categories
+> - Thêm mới: POST /api/categories (Body: {"name": "Tên DM"})
+> - Cập nhật: PUT /api/categories/:id
+> - Xóa: DELETE /api/categories/:id
+>
+> Yêu cầu: CHỈ dùng kỹ thuật PHÂN VÙNG TƯƠNG ĐƯƠNG + GIÁ TRỊ BIÊN
+> (không xét state transition, không xét security, không xét schema response).
+>
+> 1. Liệt kê parameter của cả 4 endpoint: path id, body name, header Authorization, method.
+> 2. Với mỗi parameter chia partition: valid / invalid / boundary / missing / wrong-type.
+> 3. Sinh 15 case dạng bảng: TC-ID | Endpoint | Field | Partition | Input | Expected status | Expected body | Lý do.
+>    - Phủ đủ 4 endpoint, đừng dồn hết vào POST.
+>    - Ghi expected là "theo chuẩn thông thường", nêu rõ case nào spec không quy định (mơ hồ) để audit sau.
+>    - Không trùng ý.
+
+**Output (tóm tắt):**
+- Sinh 15 case partition: GET 2, POST 8, PUT 3, DELETE 2 → `testcases/FR14-category/P1-partition.csv`.
+- Đánh dấu mơ hồ: spec 3.4 không ghi yêu cầu token, không quy định độ dài name, không nói hành vi id không tồn tại.
+
+**Human review:** chờ review 15 case.
+
+---
+
+## AI-HW06-027 — 08/12/2026
+
+**Prompt (nguyên văn):**
+> Review kỹ hơn 1 lần nữa xem nào
+
+**Output (tóm tắt):**
+- Review ma trận `parameter × partition` của P1: phát hiện 6 lỗ hổng (thiếu method/path, thiếu body name của PUT, thiếu null/array, thiếu tên tiếng Việt, thiếu biên id=0, 1 case giá trị thấp).
+- Sửa `P1-partition.csv`: 15 → **21 case**; bỏ case `?search=phone`.
+- Thêm `testcases/FR14-category/P1-review.md` (ma trận coverage, lý do giữ nguyên, dự đoán từ code).
+
+**Human review:** chờ xác nhận bản 21 case.
+
+---
+
+## AI-HW06-028 — 08/12/2026
+
+**Prompt (nguyên văn):**
+> OK gửi prompt phase 2
+
+**Output (tóm tắt):**
+- Gửi prompt phase 2 — State transition cho FR-14 category (vòng đời NotExisted → Existed → Deleted, rename, xóa 2 lần, update sau xóa, trùng tên, product tham chiếu) để người dùng dán lại; chưa sinh case.
+
+**Human review:** chưa có.
+
+---
+
+## AI-HW06-029 — 08/12/2026
+
+**Prompt (nguyên văn):**
+> Tiếp tục nhóm API Categories (FR-14) của EShop (base http://localhost:3000). Đây là vòng đời thực thể:
+>
+> Spec mục 3.4 (dán nguyên văn):
+> - Lấy danh sách: GET /api/categories
+> - Thêm mới: POST /api/categories (Body: {"name": "Tên DM"})
+> - Cập nhật: PUT /api/categories/:id
+> - Xóa: DELETE /api/categories/:id
+>
+> Ghi chú ngữ cảnh:
+> - Category KHÔNG có cột status. "Trạng thái" ở đây là: NotExisted → Existed(name) → Deleted, cộng với việc name bị đổi qua PUT.
+> - Bảng products có cột category_id tham chiếu category, nhưng DB KHÔNG khai báo FOREIGN KEY.
+> - Khi kiểm tra trạng thái sau mỗi thao tác, dùng GET /api/categories (hoặc GET id nếu có) để đối chiếu, không chỉ tin response.
+>
+> Yêu cầu: CHỈ dùng kỹ thuật STATE TRANSITION
+> (không partition đơn field, không security, không schema response).
+>
+> 1. Vẽ máy trạng thái của category (gồm cả nhánh lặp và nhánh sai).
+> 2. Sinh 10 case dạng bảng: TC-ID | State before | Action | Input | Expected status | Expected body | Trạng thái sau (verify) | Lý do.
+>    - Một nửa hợp lệ, một nửa bất hợp lệ.
+>    - Bắt buộc có: tạo → đọc lại; tạo → đổi tên → đọc lại; tạo → xóa → đọc lại; xóa 2 lần; update sau khi xóa; tạo trùng tên; đổi tên thành tên đã tồn tại; xóa category đang được product tham chiếu.
+>    - Mỗi case ghi precondition setup cụ thể (id nào, tạo bằng gì).
+>    - Nêu rõ case nào spec không định nghĩa (trùng tên, tham chiếu product) để audit sau.
+
+**Output (tóm tắt):**
+- Sinh 10 case state → `testcases/FR14-category/P2-state.csv`.
+- Vẽ máy trạng thái (mermaid + text) → `P2-state-diagram.md`.
+- Đánh dấu mơ hồ: trùng tên (tạo/rename), xóa category đang được product dùng.
+
+**Human review:** chờ review 10 case.
+
+---
+
+## AI-HW06-030 — 08/12/2026
+
+**Prompt (nguyên văn):**
+> Review + check lại với spec xem cái nữa nha
+
+**Output (tóm tắt):**
+- Đối chiếu P2 với spec 3.4/3.3 + code: phát hiện 5 lỗ hổng (thiếu precondition token → INCOMPLETE, thiếu case rename giữ liên kết product, thiếu setup product, P2-04 trùng P1-19, verify nhầm endpoint `GET /:id` không tồn tại).
+- Sửa `P2-state.csv`: 10 → **11 case**, ghi `(token)` cho mọi thao tác ghi.
+- Thêm `P2-review.md`; cập nhật `P2-state-diagram.md`.
+- Ghi chú ngoài phạm vi: `POST /api/products` thiếu auth, `GET /api/products?search=` nối chuỗi SQL, `GET /api/products/:id` trả 200 `{}` và đổi kiểu `price`.
+
+**Human review:** chờ xác nhận bản 11 case.
+
+---
+
+## AI-HW06-031 — 08/12/2026
+
+**Prompt (nguyên văn):**
+> OK tiếp phase 3 nhé
+
+**Output (tóm tắt):**
+- Gửi prompt phase 3 — Security cho FR-14 category: map SEC-01..SEC-07 (thiếu/sai token, JWT giả, leo quyền, SQLi name/id, mass assignment, stored XSS, lộ dữ liệu qua GET public) kèm payload cụ thể; chưa sinh case.
+
+**Human review:** chưa có.
+
+---
+
+## AI-HW06-032 — 08/12/2026
+
+**Prompt (nguyên văn):**
+> Tiếp tục nhóm API Categories (FR-14) của EShop (base http://localhost:3000). Spec mục 3.4:
+> - GET /api/categories
+> - POST /api/categories (Body: {"name": "Tên DM"})
+> - PUT /api/categories/:id
+> - DELETE /api/categories/:id
+>
+> Ràng buộc bảo mật cần map (đề bài gọi là SEC-01..SEC-07):
+> thiếu token / token sai / token giả hoặc hết hạn / leo quyền (user thường gọi thao tác quản trị) /
+> SQL injection / IDOR hoặc thao tác phá dữ liệu dùng chung / lộ dữ liệu nhạy cảm.
+>
+> Yêu cầu: CHỈ dùng kỹ thuật SECURITY
+> (không partition đơn field, không state, không schema response).
+>
+> Sinh 10 case dạng bảng: TC-ID | Attack type | Endpoint | Payload cụ thể | Expected status | Expected body | Vì sao payload nguy hiểm.
+>
+> Bắt buộc phủ:
+> - Thiếu Authorization, token sai, JWT tự chế ký sai secret, token chuỗi "null"/"undefined".
+> - User thường gọi POST/PUT/DELETE (spec 3.4 không nói cần admin, 3.3 chỉ nói product là admin → nêu rõ đây là điểm mơ hồ).
+> - SQL injection trong name ('; DROP TABLE categories;--) và trong path id (1 OR 1=1) khi DELETE.
+> - Mass assignment: POST {"name":"X","id":1} và field role/is_admin.
+> - Stored XSS: name chứa <script>alert(1)</script>.
+> - GET list không token (lộ toàn bộ danh mục) — spec không nói public hay không.
+> Mỗi case ghi expected theo chuẩn (401/403/400/404) và cách verify hậu quả (bảng còn nguyên, dữ liệu không bị ghi đè).
+
+**Output (tóm tắt):**
+- Sinh 10 case security → `testcases/FR14-category/P3-security.csv`.
+- Đánh dấu mơ hồ: quyền admin của category (3.4 im lặng), GET list public.
+
+**Human review:** chờ review 10 case.
+
+---
+
+## AI-HW06-033 — 08/12/2026
+
+**Prompt (nguyên văn):**
+> OK tiếp đi (ko audit log prompt cái này)
+
+**Output (tóm tắt):**
+- Gửi prompt phase 4 — Schema/Response validation cho FR-14 (4 endpoint) để người dùng dán lại; chưa sinh case.
+
+**Human review:** chưa có.
+
+---
+
+## AI-HW06-034 — 08/12/2026
+
+**Prompt (nguyên văn):**
+> Tiếp tục nhóm API Categories (FR-14) của EShop (base http://localhost:3000). Spec mục 3.4:
+> - GET /api/categories → danh sách
+> - POST /api/categories (Body: {"name":"Tên DM"}) → thêm mới
+> - PUT /api/categories/:id → cập nhật
+> - DELETE /api/categories/:id → xóa
+>
+> Yêu cầu: CHỈ dùng kỹ thuật SCHEMA / RESPONSE VALIDATION
+> (không partition đơn field, không state, không security).
+>
+> Sinh 9 case dạng bảng: TC-ID | Endpoint | Tình huống | Expected status | Expected schema/body | Lý do.
+>
+> Bắt buộc bao gồm:
+> - GET: 200 + mảng JSON; mỗi phần tử có ít nhất `id`, `name` (kiểu đúng).
+> - POST thành công: 200/201 tuỳ code; body có `message` và `id` (number).
+> - POST lỗi (name rỗng, thiếu name, thiếu token): đúng status + body `{error:string}`, Content-Type application/json.
+> - PUT thành công: `{message:string}`; PUT id không tồn tại: `{error:string}` (mơ hồ — sẽ audit).
+> - DELETE thành công: `{message:string}`; DELETE id không tồn tại: `{error:string}`.
+> - Phân biệt response 200 vs 401 vs 404 vs 400: body shape khác nhau, không trả HTML/stack.
+> - GET khi không có category: trả mảng rỗng `[]`, không null.
+> Ghi rõ mỗi expected là "theo chuẩn thông thường" và đối chiếu đúng spec.
+
+**Output (tóm tắt):**
+- Sinh 10 case schema (bản 9 case thiếu DELETE id không tồn tại) → `testcases/FR14-category/P4-schema.csv`.
+- Đánh dấu mơ hồ: 404 cho PUT/DELETE id không tồn tại; 401 do spec im lặng.
+
+**Human review:** chờ review 10 case.
+
+---
+
 ## Ghi chú bổ sung (cần làm trước khi nộp)
 
 - [ ] Điền **giờ chính xác** (HH:MM) cho từng lượt nếu có thể lấy từ lịch sử chat.

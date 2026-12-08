@@ -1,0 +1,22 @@
+TC-ID,Endpoint,Field,Partition,Input,Expected status,Expected body,Lý do
+FR14-P1-01,GET /api/categories,(không param),hợp lệ — không truyền gì,GET /api/categories,200,Mảng JSON các category,"Endpoint đọc, không có parameter; kiểm tra tối thiểu."
+FR14-P1-02,POST /api/categories,name,hợp lệ — ASCII,"{""name"":""Books""}",200,"{""message"":""Category created"",""id"":<number>}",Tên thông thường.
+FR14-P1-03,POST /api/categories,name,hợp lệ — tiếng Việt có dấu,"{""name"":""Đồ gia dụng""}",200,"{""message"":""Category created"",""id"":<number>}","SUT là shop Việt; tên có dấu phải lưu/trả đúng, không lỗi encoding."
+FR14-P1-04,POST /api/categories,name,rỗng,"{""name"":""""}",400,"{""error"":<string>}",Tên rỗng là invalid; spec không nói mã lỗi → mơ hồ.
+FR14-P1-05,POST /api/categories,name,thiếu key,{},400,"{""error"":<string>}",name bắt buộc theo spec.
+FR14-P1-06,POST /api/categories,name,null,"{""name"":null}",400,"{""error"":<string>}",null không phải string.
+FR14-P1-07,POST /api/categories,name,sai kiểu — number,"{""name"":123}",400,"{""error"":<string>}",name phải là string.
+FR14-P1-08,POST /api/categories,name,sai kiểu — array,"{""name"":[""A""]}",400,"{""error"":<string>}",Mảng không phải tên hợp lệ; tránh việc SQLite lưu '[object Object]'.
+FR14-P1-09,POST /api/categories,name,toàn khoảng trắng,"{""name"":""   ""}",400,"{""error"":<string>}",Sau trim không còn ký tự.
+FR14-P1-10,POST /api/categories,name,biên — 255 ký tự,"{""name"":""<255 ký tự>""}",200,"{""message"":""Category created"",""id"":<number>}",Giả định chuẩn 255; spec không quy định → sẽ chấm lại ở audit.
+FR14-P1-11,POST /api/categories,name,biên trên — 256 ký tự,"{""name"":""<256 ký tự>""}",400,"{""error"":<string>}",Giả định vượt 255 phải chặn; spec không quy định → sẽ chấm lại ở audit.
+FR14-P1-12,POST /api/categories,Authorization,thiếu header,không token,401,"{""error"":""Unauthorized""}",Spec 3.4 không ghi yêu cầu token; theo chuẩn ghi dữ liệu phải xác thực → audit. PUT/DELETE dùng chung middleware nên không lặp case.
+FR14-P1-13,PUT /api/categories/:id,id + name,hợp lệ,"PUT /api/categories/{id} {""name"":""Tên đã sửa""}",200,"{""message"":""Category updated""}",Cập nhật đúng id tồn tại.
+FR14-P1-14,PUT /api/categories/:id,name,rỗng (id hợp lệ),"PUT /api/categories/{id} {""name"":""""}",400,"{""error"":<string>}",Update cũng phải validate name; bản 15 case cũ bỏ sót partition này.
+FR14-P1-15,PUT /api/categories/:id,id,không tồn tại,"PUT /api/categories/999999 {""name"":""X""}",404,"{""error"":<string>}",Không có category phải 404; spec không nói → mơ hồ.
+FR14-P1-16,PUT /api/categories/:id,id,sai kiểu — chữ,"PUT /api/categories/abc {""name"":""X""}",404,"{""error"":<string>}",id phải là số; chuỗi rác không được 500.
+FR14-P1-17,PUT /api/categories/:id,id,biên dưới — 0,"PUT /api/categories/0 {""name"":""X""}",404,"{""error"":<string>}",id=0 không tồn tại.
+FR14-P1-18,DELETE /api/categories/:id,id,hợp lệ,DELETE /api/categories/{id},200,"{""message"":""Category deleted""}",Xóa đúng id tồn tại.
+FR14-P1-19,DELETE /api/categories/:id,id,không tồn tại,DELETE /api/categories/999999,404,"{""error"":<string>}",Xóa id không tồn tại phải 404; spec không nói → mơ hồ.
+FR14-P1-20,DELETE /api/categories/:id,id,sai kiểu — chữ,DELETE /api/categories/abc,404,"{""error"":<string>}",id rác không được gây 500.
+FR14-P1-21,PUT /api/categories (thiếu :id),method + path,sai cấu trúc path,"PUT /api/categories {""name"":""X""}",404 hoặc 405,JSON lỗi hoặc body rỗng,Partition theo method/path; không được 500 hay treo.

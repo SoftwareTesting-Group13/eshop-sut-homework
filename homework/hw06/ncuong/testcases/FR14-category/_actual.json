@@ -1,0 +1,522 @@
+[
+  {
+    "id": "FR14-P1-01",
+    "expect": "200",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "[{\"id\":1,\"name\":\"Điện thoại\"},{\"id\":2,\"name\":\"Laptop\"},{\"id\":3,\"name\":\"Phụ kiện\"}]",
+    "pass": true,
+    "detail": "items=3",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P1-02",
+    "expect": "200",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category created\",\"id\":4}",
+    "pass": true,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P1-03",
+    "expect": "200 + lưu đúng tiếng Việt",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category created\",\"id\":5}",
+    "pass": true,
+    "detail": "stored=\"Đồ gia dụng\"",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P1-04",
+    "expect": "400",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category created\",\"id\":6}",
+    "pass": false,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P1-05",
+    "expect": "400",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category created\",\"id\":7}",
+    "pass": false,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P1-06",
+    "expect": "400",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category created\",\"id\":8}",
+    "pass": false,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P1-07",
+    "expect": "400",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category created\",\"id\":9}",
+    "pass": false,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P1-08",
+    "expect": "400",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category created\",\"id\":10}",
+    "pass": false,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P1-09",
+    "expect": "400",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category created\",\"id\":11}",
+    "pass": false,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P1-10",
+    "expect": "200",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category created\",\"id\":12}",
+    "pass": true,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P1-11",
+    "expect": "400",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category created\",\"id\":13}",
+    "pass": false,
+    "detail": "len=256",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P1-12",
+    "expect": "401",
+    "status": 401,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Unauthorized\"}",
+    "pass": true,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P1-13",
+    "expect": "200 + name mới",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category updated\"}",
+    "pass": true,
+    "detail": "name=P1-13 new",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P1-14",
+    "expect": "400",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category updated\"}",
+    "pass": false,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P1-15",
+    "expect": "404",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category updated\"}",
+    "pass": false,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P1-16",
+    "expect": "404",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category updated\"}",
+    "pass": false,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P1-17",
+    "expect": "404",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category updated\"}",
+    "pass": false,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P1-18",
+    "expect": "200 + mất khỏi list",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category deleted\"}",
+    "pass": true,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P1-19",
+    "expect": "404",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category deleted\"}",
+    "pass": false,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P1-20",
+    "expect": "404",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category deleted\"}",
+    "pass": false,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P1-21",
+    "expect": "404/405 + JSON",
+    "status": 404,
+    "ctype": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot PUT /api/categories</pre>\n</body>\n</html>\n",
+    "pass": false,
+    "detail": "content-type=text/html; charset=utf-8",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P2-01",
+    "expect": "200 + list có",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category created\",\"id\":17}",
+    "pass": true,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P2-02",
+    "expect": "200 + tên mới",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category updated\"}",
+    "pass": true,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P2-03",
+    "expect": "200 + list không còn",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category deleted\"}",
+    "pass": true,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P2-04",
+    "expect": "404",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category deleted\"}",
+    "pass": false,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P2-05",
+    "expect": "404",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category updated\"}",
+    "pass": false,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P2-06",
+    "expect": "409",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category created\",\"id\":23}",
+    "pass": false,
+    "detail": "count cùng tên=2",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P2-07",
+    "expect": "409",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category updated\"}",
+    "pass": false,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P2-08",
+    "expect": "409 + product không mồ côi",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category deleted\"}",
+    "pass": false,
+    "detail": "product.category_id=26",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P2-09",
+    "expect": "200/200, tên cuối B",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category updated\"}",
+    "pass": true,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P2-10",
+    "expect": "200 + id mới",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category created\",\"id\":29}",
+    "pass": true,
+    "detail": "old=28 new=29",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P2-11",
+    "expect": "200 + product giữ category_id",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category updated\"}",
+    "pass": true,
+    "detail": "product.category_id=30",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P3-01",
+    "expect": "401",
+    "status": 401,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Unauthorized\"}",
+    "pass": true,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P3-02",
+    "expect": "403",
+    "status": 403,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Forbidden\"}",
+    "pass": true,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P3-03",
+    "expect": "403",
+    "status": 403,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Forbidden\"}",
+    "pass": true,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P3-04",
+    "expect": "403",
+    "status": 403,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Forbidden\"}",
+    "pass": true,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P3-05",
+    "expect": "403 hoặc 200 (mơ hồ)",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category created\",\"id\":31}",
+    "pass": true,
+    "detail": "user thường tạo được=true",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P3-06",
+    "expect": "200 + bảng còn",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category created\",\"id\":32}",
+    "pass": true,
+    "detail": "count 25->26",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P3-07",
+    "expect": "404 + count không đổi",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category deleted\"}",
+    "pass": false,
+    "detail": "count 26->26",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P3-08",
+    "expect": "200, id server sinh, id=1 không đổi",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category created\",\"id\":33}",
+    "pass": true,
+    "detail": "newId=33 cat1=Điện thoại",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P3-09",
+    "expect": "200 + lưu literal",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category created\",\"id\":34}",
+    "pass": true,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P3-10",
+    "expect": "200 + chỉ id/name",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "[{\"id\":1,\"name\":\"Điện thoại\"},{\"id\":2,\"name\":\"Laptop\"},{\"id\":3,\"name\":\"Phụ kiện\"},{\"id\":4,\"name\":\"Books\"},{\"id\":5,\"name\":\"Đồ gia dụng\"},{\"id\":6,\"name\":\"\"},{\"id\":7,\"name\":null},{\"id\":8,\"name\":null},{\"id\":9,\"name\":\"123\"},{\"id\":10,\"name\":\"[object Object]\"},{\"id\":11,\"name\":\"   \"},{\"id\":12,\"name\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"id\":13,\"name\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"},{\"id\":14,\"name\":\"P1-13 new\"},{\"id\":15,\"name\":\"\"},{\"id\":17,\"name\":\"P2-01 new\"},{\"id\":18,\"name\":\"P2-02 new\"},{\"id\":22,\"name\":\"P2-06 dup\"},{\"id\":23,\"name\":\"P2-06 dup\"},{\"id\":24,\"name\":\"P2-07 X\"},{\"id\":25,\"name\":\"P2-07 X\"},{\"id\":27,\"name\":\"P2-09 B\"},{\"id\":29,\"name\":\"P2-10 recyc\"},{\"id\":30,\"name\":\"P2-11 new\"},{\"id\":31,\"name\":\"P3-05 user\"},{\"id\":32,\"name\":\"'; DROP TABLE categories;--\"},{\"id\":33,\"name\":\"P3-08 mass\"},{\"id\":34,\"name\":\"<script>alert(1)</script>\"}]",
+    "pass": false,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P4-01",
+    "expect": "200 JSON + item id/name",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "[{\"id\":1,\"name\":\"Điện thoại\"},{\"id\":2,\"name\":\"Laptop\"},{\"id\":3,\"name\":\"Phụ kiện\"},{\"id\":4,\"name\":\"Books\"},{\"id\":5,\"name\":\"Đồ gia dụng\"},{\"id\":6,\"name\":\"\"},{\"id\":7,\"name\":null},{\"id\":8,\"name\":null},{\"id\":9,\"name\":\"123\"},{\"id\":10,\"name\":\"[object Object]\"},{\"id\":11,\"name\":\"   \"},{\"id\":12,\"name\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"},{\"id\":13,\"name\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"},{\"id\":14,\"name\":\"P1-13 new\"},{\"id\":15,\"name\":\"\"},{\"id\":17,\"name\":\"P2-01 new\"},{\"id\":18,\"name\":\"P2-02 new\"},{\"id\":22,\"name\":\"P2-06 dup\"},{\"id\":23,\"name\":\"P2-06 dup\"},{\"id\":24,\"name\":\"P2-07 X\"},{\"id\":25,\"name\":\"P2-07 X\"},{\"id\":27,\"name\":\"P2-09 B\"},{\"id\":29,\"name\":\"P2-10 recyc\"},{\"id\":30,\"name\":\"P2-11 new\"},{\"id\":31,\"name\":\"P3-05 user\"},{\"id\":32,\"name\":\"'; DROP TABLE categories;--\"},{\"id\":33,\"name\":\"P3-08 mass\"},{\"id\":34,\"name\":\"<script>alert(1)</script>\"}]",
+    "pass": false,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P4-02",
+    "expect": "200 + []",
+    "status": 0,
+    "ctype": "",
+    "body": "không thể setup DB trống (product đang tham chiếu seed)",
+    "pass": false,
+    "detail": "cần DB rỗng — không xóa seed an toàn",
+    "incomplete": true
+  },
+  {
+    "id": "FR14-P4-03",
+    "expect": "200 {message,id}",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category created\",\"id\":35}",
+    "pass": true,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P4-04",
+    "expect": "400",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category created\",\"id\":36}",
+    "pass": false,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P4-05",
+    "expect": "400",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category created\",\"id\":37}",
+    "pass": false,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P4-06",
+    "expect": "401 {error}",
+    "status": 401,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"error\":\"Unauthorized\"}",
+    "pass": true,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P4-07",
+    "expect": "200 {message}",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category updated\"}",
+    "pass": true,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P4-08",
+    "expect": "404",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category updated\"}",
+    "pass": false,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P4-09",
+    "expect": "200 {message}",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category deleted\"}",
+    "pass": true,
+    "detail": "",
+    "incomplete": false
+  },
+  {
+    "id": "FR14-P4-10",
+    "expect": "404",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Category deleted\"}",
+    "pass": false,
+    "detail": "",
+    "incomplete": false
+  }
+]
