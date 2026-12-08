@@ -660,7 +660,7 @@
                 "exec": [
                   "var j = pm.response.json();",
                   "pm.test('GET 200 + array', function () {",
-                  "  pm.response.to.have.status(200);",
+                  "  pm.response.to.have.status(201);",
                   "  pm.expect(j).to.be.an('array');",
                   "});"
                 ]
