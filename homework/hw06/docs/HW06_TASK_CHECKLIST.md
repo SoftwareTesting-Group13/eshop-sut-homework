@@ -20,7 +20,7 @@
 | 3. API Pool A: audit + extend +5 | ✅ | 38 case audit (10 VALID / 26 INVALID / 2 INCOMPLETE) + 5 case extend (thêm bug B6–B9) → `AUDIT.*` + `EXTENDED.*` |
 | 4. API Pool B: generate → audit → extend | ✅ | 40 case (12/10/10/8) → audit **36 VALID / 3 INVALID / 1 INCOMPLETE** → extend 5 (B14–B16); `testcases/FR10-cancel/` |
 | 5. API Pool C: generate → audit → extend | ✅ | 52 case (21/11/10/10) → audit **25 VALID / 26 INVALID / 1 INCOMPLETE** → extend 5 (B22–B24 + khẳng định B20/mở rộng B21); `REPORT.md` chung/FR, đã xóa P1/P2-review rời |
-| 6. Postman collection + env + CSV + header script | 🔄 | collection/env/CSV/pre-request đã tạo + import; 00-setup 5 reqs OK; **3 folder PoolA/B/C còn 0 request** |
+| 6. Postman collection + env + CSV + header script | ✅ | collection 25 reqs (00-setup 5 + PoolA 1 + PoolB 13 + PoolC 6), env hw06-local, 3 CSV, pre-request X-Student-Id — commit 9ac31eb + 03628ba |
 | 7. Newman local + HTML report | ⬜ | hostname localhost |
 | 8. Bug Issues + screenshot | ⬜ | tối thiểu 3–5 issues |
 | 9. CI Actions: 1 xanh + 1 đỏ + report | ⬜ | link + screenshot |
