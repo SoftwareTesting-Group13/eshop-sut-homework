@@ -1,3 +1,8 @@
+ef9af89 2026-12-08 22:46:48 +0700 docs(hw06): reference ci runs and excel files in report
+cbdb19b 2026-12-08 22:42:17 +0700 docs(hw06): update report for 9 issues covering all 24 bugs
+8510f69 2026-12-08 22:40:48 +0700 docs(hw06): link 5 more bug issues #153-#157
+911643a 2026-12-08 22:40:20 +0700 docs(hw06): add 5 more bug issues evidence (B2-B9, B12-B24)
+d91c8d1 2026-12-08 22:29:26 +0700 docs(hw06): add git commit log
 c2e8aae 2026-12-08 22:29:21 +0700 docs(hw06): finalize report, critique and self-grade 90
 2cbdf7e 2026-12-08 22:22:38 +0700 docs(hw06): add ci green and red run evidence
 5ec961b 2026-12-08 22:21:43 +0700 Revert "ci(hw06): red demo with one failing assertion"

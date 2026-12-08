@@ -105,5 +105,5 @@ Thực thi: **250 requests / 250 assertions / passed 250 / failed 0**.
 
 - A: `reports/ai-audit.md` (37 lượt AI-HW06-001–037).
 - B: AI Critique — `reports/ai-critique.md` (299 từ).
-- C: Git log — `git-commit-log.txt` (16 commits tới `c2e8aae`).
+- C: Git log — `git-commit-log.txt` (20 commits tới `ef9af89`).
 - D: Evidence — `header-console.png`, `newman-console.png`, `newman-report.html`, `cicd-pass/fail.png`, `issues/` (9 md + 9 png).
