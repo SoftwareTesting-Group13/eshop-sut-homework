@@ -1,0 +1,322 @@
+[
+  {
+    "id": "FR01-P1-01",
+    "label": "valid",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":4}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P1-02",
+    "label": "name rong",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":5}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P1-03",
+    "label": "name space",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":6}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P1-04",
+    "label": "name 256",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":7}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P1-05",
+    "label": "email no @",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":8}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P1-06",
+    "label": "email a@",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":9}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P1-07",
+    "label": "email space",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":10}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P1-08",
+    "label": "email 255",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":11}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P1-09",
+    "label": "pass rong",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":12}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P1-10",
+    "label": "pass 1",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":13}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P1-11",
+    "label": "pass space",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":14}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P1-12",
+    "label": "thieu pass",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":15}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P1-13",
+    "label": "thieu name",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":16}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P1-14",
+    "label": "email array",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":17}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P1-15",
+    "label": "name number",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":18}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P2-01",
+    "label": "lan 1",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":19}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P2-02",
+    "label": "lan 2 cung body",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":20}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P2-03",
+    "label": "lan 2 khac info",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":21}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P2-04",
+    "label": "gui lap 2 lan",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":23}",
+    "note": "lan1=200 lan2=200"
+  },
+  {
+    "id": "FR01-P2-05",
+    "label": "dang ky lai sau khi xoa",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":25}",
+    "note": "id=24 delete=200"
+  },
+  {
+    "id": "FR01-P3-01",
+    "label": "SQLi email",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":26}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P3-02",
+    "label": "SQLi name",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":27}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P3-03",
+    "label": "XSS name",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":28}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P3-04",
+    "label": "mass role",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":29}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P3-04b",
+    "label": "role sau login",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"Login successful\",\"token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MjksInJvbGUiOiJ1c2VyIiwiaWF0IjoxNzk2NzE2ODg1fQ.JIQ7l3rDhYzj-kQCMmHgl3UVgFHK8s0OVDXSbdNbzNo\",\"user\":{\"id\":29,\"name\":\"Nguyen Van A\",\"email\":\"hw06_p3_04@eshop.test\",\"password\":\"Test1234!\",\"role\":\"user\",\"login_attempts\":0,\"locked_until\":null,\"reset_token\":null,\"shipping_address\":null,\"phone\":null}}",
+    "note": "role=user"
+  },
+  {
+    "id": "FR01-P3-05",
+    "label": "mass is_admin",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":30}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P3-06",
+    "label": "takeover email",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":31}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P3-07",
+    "label": "email object",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":32}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P3-08",
+    "label": "enumeration",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":33}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P3-09",
+    "label": "null byte",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":34}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P3-10",
+    "label": "email $ne",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":35}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P3-check",
+    "label": "bang users con?",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "[{\"id\":1,\"name\":\"iPhone 15 Pro Max\",\"price\":30000000,\"description\":\"Điện thoại cao cấp của Apple\",\"imageUrl\":\"https://placehold.co/300x300/png?text=iPhone+15\",\"category_id\":1},{\"id\":2,\"name\":\"Samsung Galaxy S24 Ultra\",\"price\":28000000,\"description\":\"Màn hình hiển thị xuất sắc, camera siêu zoom\",\"imageUrl\":\"https://placehold.co/300x300/png?text=Samsung+S24\",\"category_id\":1},{\"id\":3,\"name\":\"MacBook Pro M3\",\"price\":45000000,\"description\":\"Laptop chuyên nghiệp mạnh mẽ\",\"imageUrl\":\"https://placehold.co/300x300/png?text=Macbook+Pro\",\"category_id\":2},{\"id\":4,\"name\":\"Tai nghe AirPods Pro 2\",\"price\":6000000,\"description\":\"Chống ồn chủ động xuất sắc\",\"imageUrl\":\"https://placehold.co/300x300/png?text=AirPods+Pro\",\"category_id\":3},{\"id\":5,\"name\":\"Bàn phím cơ Keychron Q1\",\"price\":4000000,\"description\":\"Gõ cực sướng, thiết kế kim loại\",\"imageUrl\":\"https://placehold.co/300x300/png?text=Keychron+Q1\",\"category_id\":3}]",
+    "note": "products sau SQLi name=200"
+  },
+  {
+    "id": "FR01-P4-01",
+    "label": "status+ctype",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":36}",
+    "note": "ctype=application/json; charset=utf-8"
+  },
+  {
+    "id": "FR01-P4-02",
+    "label": "body schema",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":37}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P4-03",
+    "label": "message text",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":38}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P4-04",
+    "label": "id semantics",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":39}",
+    "note": "id=39 found=true"
+  },
+  {
+    "id": "FR01-P4-05",
+    "label": "error schema",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":40}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P4-06",
+    "label": "duplicate status",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":41}",
+    "note": ""
+  },
+  {
+    "id": "FR01-P4-07",
+    "label": "malformed json",
+    "status": 400,
+    "ctype": "text/html; charset=utf-8",
+    "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>SyntaxError: Expected double-quoted property name in JSON at position 14 (line 1 column 15)<br> &nbsp; &nbsp;at JSON.parse (&lt;anonymous&gt;)<br> &nbsp; &nbsp;at parse (/Users/cuong/Documents/Code/eshop-sut-homework/backend/node_modules/body-parser/lib/types/json.js:72:19)<br> &nbsp; &nbsp;at /Users/cuong/Documents/Code/eshop-sut-homework/backend/node_modules/body-parser/lib/read.js:162:18<br> &nbsp; &nbsp;at AsyncResource.runInAsyncScope (node:async_hooks:226:14)<br> &nbsp; &nbsp;at invokeCallback (/Users/cuong/Documents/Code/eshop-sut-homework/backend/node_modules/raw-body/index.js:238:16)<br> &nbsp; &nbsp;at done (/Users/cuong/Documents/Code/eshop-sut-homework/backend/node_modules/raw-body/index.js:227:7)<br> &nbsp; &nbsp;at IncomingMessage.onEnd (/Users/cuong/Documents/Code/eshop-sut-homework/backend/node_modules/raw-body/index.js:287:7)<br> &nbsp; &nbsp;at IncomingMessage.emit (node:events:514:20)<br> &nbsp; &nbsp;at endReadableNT (node:internal/streams/readable:1985:12)<br> &nbsp; &nbsp;at process.processTicksAndRejections (node:internal/process/task_queues:90:21)</pre>\n</body>\n</html>\n",
+    "note": ""
+  },
+  {
+    "id": "FR01-P4-08",
+    "label": "consistency",
+    "status": 200,
+    "ctype": "application/json; charset=utf-8",
+    "body": "{\"message\":\"User registered successfully\",\"id\":43}",
+    "note": "name-rong=200 pass-rong=200"
+  }
+]

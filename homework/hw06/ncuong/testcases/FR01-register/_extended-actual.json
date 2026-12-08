@@ -1,0 +1,32 @@
+[
+  {
+    "id": "FR01-E1",
+    "status": 200,
+    "body": "{\"message\":\"User registered successfully\",\"id\":45}",
+    "note": "lan1=200 lan2=200"
+  },
+  {
+    "id": "FR01-E2",
+    "status": 200,
+    "body": "{\"message\":\"User registered successfully\",\"id\":47}",
+    "note": "song song: 200 / 200"
+  },
+  {
+    "id": "FR01-E3",
+    "status": 200,
+    "body": "{\"message\":\"Login successful\",\"token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NDgsInJvbGUiOiJ1c2VyIiwiaWF0IjoxNzk2NzE3MjQxfQ.ov9qPIqqlNzetlpr_Uh5Jy1XDcvU5itS1ypFzDqgnHI\",\"user\":{\"id\":48,\"name\":\"A\",\"email\":\"hw06_ext3@eshop.test\",\"password\":\"\",\"role\":\"user\",\"login_attempts\":0,\"locked_until\":null,\"reset_token\":null,\"shipping_address\":null,\"phone\":null}}",
+    "note": "register=200 login=200"
+  },
+  {
+    "id": "FR01-E4",
+    "status": 200,
+    "body": "{\"message\":\"User registered successfully\",\"id\":49}",
+    "note": "login_role=user"
+  },
+  {
+    "id": "FR01-E5",
+    "status": 200,
+    "body": "{\"message\":\"User registered successfully\",\"id\":50}",
+    "note": "login_trim=401 login_space=200"
+  }
+]

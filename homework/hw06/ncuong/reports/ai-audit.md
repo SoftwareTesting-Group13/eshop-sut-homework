@@ -354,6 +354,20 @@
 
 ---
 
+## AI-HW06-023 — 08/12/2026
+
+**Prompt (nguyên văn):**
+> Khoan, phần nào xong thì tick + note vô check list dùm t đi
+
+**Output (tóm tắt):**
+- Cập nhật `docs/HW06_TASK_CHECKLIST.md`: bảng tiến độ (0 🔄, 1 ✅, 2 ✅, 6 🔄), ghi chú 38 case FR-01.
+- Sửa mục 1.2 còn sót nội dung 3 API cũ → đúng FR-01/10/14.
+- Tick `header-console.png` + Postman features đã dùng; tách riêng mục còn thiếu (Newman, Runner, mock, monitor).
+
+**Human review:** chờ người dùng kiểm tra checklist rồi sang Audit.
+
+---
+
 ## Ghi chú bổ sung (cần làm trước khi nộp)
 
 - [ ] Điền **giờ chính xác** (HH:MM) cho từng lượt nếu có thể lấy từ lịch sử chat.

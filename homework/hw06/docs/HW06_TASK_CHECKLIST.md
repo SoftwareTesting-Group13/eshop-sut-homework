@@ -14,13 +14,13 @@
 
 | Phase | Trạng thái | Ghi chú |
 | --- | :---: | --- |
-| 0. Scaffold + chạy backend + thử tay 3 API | ⬜ | chưa làm |
-| 1. Xác nhận 3 API trong group | ⬜ | register / cancel-user / category-CRUD |
-| 2. API Pool A: generate ≥35 (4 đợt prompt) | ⬜ | partition + state + security + schema |
-| 3. API Pool A: audit + extend +5 | ⬜ | Excel verdict + lý do + bản sửa |
+| 0. Scaffold + chạy backend + thử tay 3 API | 🔄 | scaffold + backend `:3000` OK · đã chạy 00-setup (register/login/checkout/categories) · cancel chưa thử tay |
+| 1. Xác nhận 3 API trong group | ✅ | FR-01 register / FR-10 cancel-user / FR-14 category |
+| 2. API Pool A: generate ≥35 (4 đợt prompt) | ✅ | 38 case: partition 15, state 5, security 10, schema 8 → `testcases/FR01-register/` |
+| 3. API Pool A: audit + extend +5 | ✅ | 38 case audit (10 VALID / 26 INVALID / 2 INCOMPLETE) + 5 case extend (thêm bug B6–B9) → `AUDIT.*` + `EXTENDED.*` |
 | 4. API Pool B: generate → audit → extend | ⬜ | như trên |
 | 5. API Pool C: generate → audit → extend | ⬜ | như trên |
-| 6. Postman collection + env + CSV + header script | ⬜ | console screenshot BẮT BUỘC |
+| 6. Postman collection + env + CSV + header script | 🔄 | collection/env/CSV/pre-request đã tạo + import; folder PoolA/B/C còn trống request |
 | 7. Newman local + HTML report | ⬜ | hostname localhost |
 | 8. Bug Issues + screenshot | ⬜ | tối thiểu 3–5 issues |
 | 9. CI Actions: 1 xanh + 1 đỏ + report | ⬜ | link + screenshot |
@@ -69,9 +69,9 @@ Chỉ cần backend `:3000` cho HW06. Frontend không cần. Tài khoản seed s
 
 Với mỗi API, gọi tay 1 request đúng + 1 request sai trong Postman/curl để hiểu spec:
 
-- Login: đúng pass → 200 có token? sai pass → mấy? không có user → mấy?
-- Checkout: có token + tiền + địa chỉ → có orderId? thiếu token → mấy? tiền rỗng → mấy?
-- Admin status: token admin + orderId có thật + status hợp lệ → mấy? token user thường → mấy? status lạ → mấy?
+- FR-01 register: body hợp lệ → 200 có `message` + `id`? email rỗng/thiếu field → mấy? email trùng → mấy?
+- FR-10 cancel: token user + order pending → 200? không token → mấy? đơn `delivered`/`canceled` → mấy?
+- FR-14 category: `GET` không token → mấy? `POST/PUT/DELETE` thiếu token → mấy? `name` rỗng → mấy?
 
 Ghi lại status + hình dạng JSON quan sát được — đây là "đáp án" để sau này audit AI (AI đoán sai thì lấy cái này ra sửa).
 
@@ -281,6 +281,8 @@ mkdir -p homework/hw06/ncuong/{testcases,postman,scripts,evidence/issues,skills/
 
 > Dẫn từng bước, không gộp. Lưu nguyên văn prompt + output + ngày giờ vào `ai-audit.md`.
 
+**Trạng thái FR-01:** đã chạy đủ 4 đợt — 15 partition + 5 state + 10 security + 8 schema = **38 case**, lưu `testcases/FR01-register/P1-partition.csv` → `P4-schema.csv`. Prompt/output: `reports/ai-audit.md` AI-HW06-014..021.
+
 **P1 — Partitions (mục tiêu 10–12 case):**
 
 ```text
@@ -343,9 +345,9 @@ Mỗi case thêm ghi **"vì sao AI miss"**: prompt thiếu ngữ cảnh / model 
 Cấu trúc collection:
 
 ```text
-EShop-HW06-23120223 (bộ 01/10/14)
+EShop-HW06-23120223 (FR-01/10/14)
 ├── 00-setup (register 2 user + login user/admin lưu token; checkout 1 order pending để FR-10 có cái hủy; GET categories lấy id mẫu)
-├── PoolA-register (35 req, dùng CSV register-data.csv)
+├── PoolA-FR01-register (38 case, dùng CSV register-data.csv)
 ├── PoolB-cancel (login → checkout tạo order → PUT cancel → verify; mỗi trạng thái 1 case)
 └── PoolC-category (GET/POST/PUT/DELETE; dùng {{categoryId}} chuyền tay)
 ```
@@ -410,8 +412,10 @@ newman run homework/hw06/ncuong/postman/collection.json \
  -r cli,htmlextra --reporter-htmlextra-export homework/hw06/ncuong/postman/newman-report.html
 ```
 
-- [ ] Chụp `header-console.png` (Postman Console thấy `X-Student-Id`), `newman-console.png` (terminal thấy localhost).
-- [ ] Checklist Postman features (tick ≥7 để ghi report): workspace, collection/folders, variables `{{baseUrl}}`, environments, pre-request, tests + `pm.environment.set`, Runner + data file, mock server, monitor.
+- [x] `header-console.png` — đã có `evidence/header-console.png` (Console thấy `X-Student-Id: 23120223`).
+- [ ] `newman-console.png` — chưa chạy Newman.
+- [x] Postman features đã dùng: workspace, collection/folders, variables `{{baseUrl}}`, environments, pre-request, tests + `pm.environment.set`.
+- [ ] Postman features còn lại: Runner + data file, mock server, monitor.
 
 ### 4.5. Report bugs — từ reproduce đến Issue
 
