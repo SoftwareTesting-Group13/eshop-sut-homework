@@ -1,0 +1,118 @@
+{
+  "info": {
+    "name": "FR-15 Price BVA Data-Driven Runner (HW06 - 23120273)",
+    "description": "Standalone Data-Driven Testing collection designed to be executed with api_testing/postman/fr15_price_bva_data.csv via Postman Collection Runner or Newman (-d flag). Automatically injects X-Student-Id: 23120273, logs in as Admin, validates expected_status per CSV row, and cleans up every temporary product (never touching seed id = 1..5).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "StudentID", "value": "23120273" }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+          "pm.request.headers.upsert({ key: 'X-Student-Id', value: studentId });",
+          "console.log('[HW06-DataDriven-Header]', pm.iterationData.get('case_id') || pm.info.requestName, '| X-Student-Id =', studentId);"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "FR15-DDT - POST /api/products (Price & Category BVA from CSV)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+              "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+              "if (!pm.collectionVariables.get('ddt_admin_token')) {",
+              "  pm.sendRequest({",
+              "    url: baseUrl + '/api/login',",
+              "    method: 'POST',",
+              "    header: { 'Content-Type': 'application/json', 'X-Student-Id': studentId },",
+              "    body: { mode: 'raw', raw: JSON.stringify({ email: pm.environment.get('adminEmail') || 'admin@eshop.com', password: pm.environment.get('adminPassword') || 'Admin123!' }) }",
+              "  }, function (err, res) {",
+              "    if (!err && res && res.code === 200) {",
+              "      pm.collectionVariables.set('ddt_admin_token', res.json().token);",
+              "    }",
+              "  });",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const caseId = pm.iterationData.get('case_id') || 'ROW';",
+              "const expectedStatus = Number(pm.iterationData.get('expected_status'));",
+              "const note = pm.iterationData.get('note') || '';",
+              "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+              "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+              "const adminToken = pm.collectionVariables.get('ddt_admin_token') || '';",
+              "let jsonData = null;",
+              "try { jsonData = pm.response.json(); } catch (e) {}",
+              "",
+              "pm.test('[' + caseId + '] Status matches expected_status (' + expectedStatus + ') — ' + note, function () {",
+              "  pm.response.to.have.status(expectedStatus);",
+              "});",
+              "",
+              "if (expectedStatus === 200) {",
+              "  pm.test('[' + caseId + '] Valid BVA row creates product with positive integer id', function () {",
+              "    pm.expect(jsonData).to.be.an('object');",
+              "    pm.expect(jsonData.id).to.be.a('number').and.above(0);",
+              "  });",
+              "} else {",
+              "  pm.test('[' + caseId + '] Invalid BVA row returns error JSON and no product id', function () {",
+              "    pm.expect(jsonData).to.be.an('object');",
+              "    pm.expect(jsonData.error).to.be.a('string').and.not.empty;",
+              "    pm.expect(jsonData).to.not.have.property('id');",
+              "  });",
+              "}",
+              "",
+              "// Auto-cleanup any temporary product created (never touch seed id = 1..5)",
+              "if (jsonData && Number.isInteger(Number(jsonData.id)) && Number(jsonData.id) > 5) {",
+              "  pm.sendRequest({",
+              "    url: baseUrl + '/api/products/' + jsonData.id,",
+              "    method: 'DELETE',",
+              "    header: { 'Authorization': 'Bearer ' + adminToken, 'X-Student-Id': studentId }",
+              "  }, function () {});",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{ddt_admin_token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"{{name}}\",\n  \"price\": {{price}},\n  \"description\": \"Data-Driven BVA {{case_id}}: {{note}}\",\n  \"imageUrl\": \"https://placehold.co/300x300\",\n  \"category_id\": {{category_id}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/products",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "products"]
+        },
+        "description": "Data-Driven Boundary Value Analysis request fed by fr15_price_bva_data.csv (8 iterations)."
+      },
+      "response": []
+    }
+  ]
+}

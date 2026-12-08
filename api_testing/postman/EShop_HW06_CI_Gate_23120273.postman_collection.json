@@ -1,0 +1,2143 @@
+{
+  "info": {
+    "name": "EShop API CI Regression Gate — HW06 (23120273)",
+    "description": "CI/CD Regression Gate extracted from EShop_HW06_23120273.postman_collection.json. Mode: Sample Commit 1 — All-Passing Baseline Gate (18/18 Pass). Preserves Collection-level Pre-request Script injecting X-Student-Id: 23120273.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "StudentID",
+      "value": "23120273",
+      "type": "string"
+    },
+    {
+      "key": "userEmail",
+      "value": "test@eshop.com",
+      "type": "string"
+    },
+    {
+      "key": "userPassword",
+      "value": "Test1234!",
+      "type": "string"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@eshop.com",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "Admin123!",
+      "type": "string"
+    },
+    {
+      "key": "run_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+          "pm.request.headers.upsert({ key: 'X-Student-Id', value: studentId });",
+          "if (!pm.collectionVariables.get('run_id')) {",
+          "  pm.collectionVariables.set('run_id', String(Date.now()));",
+          "}",
+          "console.log('[HW06-Student-Header]', pm.info.requestName, '| X-Student-Id =', pm.request.headers.get('X-Student-Id'));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - FR-02 Login (POST /api/login)",
+      "description": "6 CI Regression Gate test cases extracted from 01 - FR-02 Login (POST /api/login).",
+      "item": [
+        {
+          "name": "FR02-TC01 - Valid login with standard user credentials",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function safeJson() {",
+                  "  try { return pm.response.json(); } catch (e) { return null; }",
+                  "}",
+                  "function decodeJwtPart(b64url) {",
+                  "  let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');",
+                  "  while (b64.length % 4 !== 0) b64 += '=';",
+                  "  if (typeof atob === 'function') return JSON.parse(atob(b64));",
+                  "  const BufferLib = require('buffer').Buffer;",
+                  "  return JSON.parse(BufferLib.from(b64, 'base64').toString('utf8'));",
+                  "}",
+                  "const jsonData = safeJson();",
+                  "pm.test('FR02-TC01: Status code is 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('FR02-TC01: Returns Login successful message, JWT token, and matching user email', function () {",
+                  "  pm.expect(jsonData).to.be.an('object');",
+                  "  pm.expect(jsonData.message).to.eql('Login successful');",
+                  "  pm.expect(jsonData.token).to.be.a('string').and.not.empty;",
+                  "  pm.expect(jsonData.user).to.be.an('object');",
+                  "  pm.expect(jsonData.user.email).to.eql(pm.environment.get('userEmail') || 'test@eshop.com');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Source: AI-Generated (VALID) | Category: Domain Partitions & Boundary Values",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC03 - Exact case-sensitive email comparison (UPPERCASE email)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "const runId = pm.collectionVariables.get('run_id') || String(Date.now());",
+                  "function sendJson(method, urlPath, bodyObj, token, cb) {",
+                  "  const headers = { 'Content-Type': 'application/json', 'X-Student-Id': studentId };",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  const req = { url: baseUrl + urlPath, method: method, header: headers };",
+                  "  if (bodyObj !== null && bodyObj !== undefined) {",
+                  "    req.body = { mode: 'raw', raw: JSON.stringify(bodyObj) };",
+                  "  }",
+                  "  pm.sendRequest(req, cb);",
+                  "}",
+                  "function registerUser(email, password, cb) {",
+                  "  sendJson('POST', '/api/register', { name: 'Test ' + email.split('@')[0], email: email, password: password }, null, cb);",
+                  "}",
+                  "function repeatWrongLogin(email, password, count, done) {",
+                  "  if (count <= 0) return done();",
+                  "  sendJson('POST', '/api/login', { email: email, password: password }, null, function () {",
+                  "    repeatWrongLogin(email, password, count - 1, done);",
+                  "  });",
+                  "}",
+                  "const lowerEmail = 'case_tc03_' + runId + '@eshop.com';",
+                  "pm.collectionVariables.set('tc03_upper_email', lowerEmail.toUpperCase());",
+                  "registerUser(lowerEmail, 'Test1234!', function () {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function safeJson() {",
+                  "  try { return pm.response.json(); } catch (e) { return null; }",
+                  "}",
+                  "function decodeJwtPart(b64url) {",
+                  "  let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');",
+                  "  while (b64.length % 4 !== 0) b64 += '=';",
+                  "  if (typeof atob === 'function') return JSON.parse(atob(b64));",
+                  "  const BufferLib = require('buffer').Buffer;",
+                  "  return JSON.parse(BufferLib.from(b64, 'base64').toString('utf8'));",
+                  "}",
+                  "const jsonData = safeJson();",
+                  "pm.test('FR02-TC03: Status code is 401 Unauthorized for unnormalized uppercase email', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('FR02-TC03: Returns generic error and no token', function () {",
+                  "  pm.expect(jsonData).to.be.an('object');",
+                  "  pm.expect(jsonData.error).to.eql('Invalid email or password');",
+                  "  pm.expect(jsonData).to.not.have.property('token');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Source: AI-Generated (INVALID -> Fixed) | Verifies exact case matching against registered lowercase email",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{tc03_upper_email}}\",\n  \"password\": \"Test1234!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC09 - Valid registered email with wrong password (1st failure)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "const runId = pm.collectionVariables.get('run_id') || String(Date.now());",
+                  "function sendJson(method, urlPath, bodyObj, token, cb) {",
+                  "  const headers = { 'Content-Type': 'application/json', 'X-Student-Id': studentId };",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  const req = { url: baseUrl + urlPath, method: method, header: headers };",
+                  "  if (bodyObj !== null && bodyObj !== undefined) {",
+                  "    req.body = { mode: 'raw', raw: JSON.stringify(bodyObj) };",
+                  "  }",
+                  "  pm.sendRequest(req, cb);",
+                  "}",
+                  "function registerUser(email, password, cb) {",
+                  "  sendJson('POST', '/api/register', { name: 'Test ' + email.split('@')[0], email: email, password: password }, null, cb);",
+                  "}",
+                  "function repeatWrongLogin(email, password, count, done) {",
+                  "  if (count <= 0) return done();",
+                  "  sendJson('POST', '/api/login', { email: email, password: password }, null, function () {",
+                  "    repeatWrongLogin(email, password, count - 1, done);",
+                  "  });",
+                  "}",
+                  "const email = 'user_tc09_' + runId + '@eshop.com';",
+                  "pm.collectionVariables.set('tc09_email', email);",
+                  "registerUser(email, 'Test1234!', function () {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function safeJson() {",
+                  "  try { return pm.response.json(); } catch (e) { return null; }",
+                  "}",
+                  "function decodeJwtPart(b64url) {",
+                  "  let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');",
+                  "  while (b64.length % 4 !== 0) b64 += '=';",
+                  "  if (typeof atob === 'function') return JSON.parse(atob(b64));",
+                  "  const BufferLib = require('buffer').Buffer;",
+                  "  return JSON.parse(BufferLib.from(b64, 'base64').toString('utf8'));",
+                  "}",
+                  "const jsonData = safeJson();",
+                  "pm.test('FR02-TC09: Status code is 401 Unauthorized', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('FR02-TC09: Returns generic error without leaking specific cause and no token', function () {",
+                  "  pm.expect(jsonData).to.be.an('object');",
+                  "  pm.expect(jsonData.error).to.eql('Invalid email or password');",
+                  "  pm.expect(jsonData).to.not.have.property('token');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Source: AI-Generated (INCOMPLETE -> Fixed) | Isolated test user via POST /api/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{tc09_email}}\",\n  \"password\": \"WrongPassword99!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC17 - Schema Validation: 200 OK JWT 3-part format, Content-Type, HS256 header & claims",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function safeJson() {",
+                  "  try { return pm.response.json(); } catch (e) { return null; }",
+                  "}",
+                  "function decodeJwtPart(b64url) {",
+                  "  let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');",
+                  "  while (b64.length % 4 !== 0) b64 += '=';",
+                  "  if (typeof atob === 'function') return JSON.parse(atob(b64));",
+                  "  const BufferLib = require('buffer').Buffer;",
+                  "  return JSON.parse(BufferLib.from(b64, 'base64').toString('utf8'));",
+                  "}",
+                  "const jsonData = safeJson();",
+                  "pm.test('FR02-TC17: Status 200 OK and Content-Type is application/json', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "pm.test('FR02-TC17: token matches 3-part Base64URL JWT format with alg=HS256 and id/role claims', function () {",
+                  "  pm.expect(jsonData.token).to.match(/^[A-Za-z0-9-_]+\\.[A-Za-z0-9-_]+\\.[A-Za-z0-9-_]+$/);",
+                  "  const parts = jsonData.token.split('.');",
+                  "  const header = decodeJwtPart(parts[0]);",
+                  "  const payload = decodeJwtPart(parts[1]);",
+                  "  pm.expect(header.alg).to.eql('HS256');",
+                  "  pm.expect(payload.id).to.eql(jsonData.user.id);",
+                  "  pm.expect(payload.role).to.eql('user');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Source: AI-Generated (VALID) | Category: Schema Validation",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC28 - Valid login with Admin account verifies role=admin in user and JWT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function safeJson() {",
+                  "  try { return pm.response.json(); } catch (e) { return null; }",
+                  "}",
+                  "function decodeJwtPart(b64url) {",
+                  "  let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');",
+                  "  while (b64.length % 4 !== 0) b64 += '=';",
+                  "  if (typeof atob === 'function') return JSON.parse(atob(b64));",
+                  "  const BufferLib = require('buffer').Buffer;",
+                  "  return JSON.parse(BufferLib.from(b64, 'base64').toString('utf8'));",
+                  "}",
+                  "const jsonData = safeJson();",
+                  "pm.test('FR02-TC28: Admin login returns 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('FR02-TC28: user.role and decoded JWT payload.role both equal admin', function () {",
+                  "  pm.expect(jsonData.user.role).to.eql('admin');",
+                  "  const payload = decodeJwtPart(jsonData.token.split('.')[1]);",
+                  "  pm.expect(payload.role).to.eql('admin');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Source: AI-Generated (INVALID -> Fixed: Reclassified to Domain Partitions & Schema Validation, verified Admin123!)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "FR02-TC29 - [SEC-05] Classic SQL Injection in email (' OR '1'='1' --)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function safeJson() {",
+                  "  try { return pm.response.json(); } catch (e) { return null; }",
+                  "}",
+                  "function decodeJwtPart(b64url) {",
+                  "  let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');",
+                  "  while (b64.length % 4 !== 0) b64 += '=';",
+                  "  if (typeof atob === 'function') return JSON.parse(atob(b64));",
+                  "  const BufferLib = require('buffer').Buffer;",
+                  "  return JSON.parse(BufferLib.from(b64, 'base64').toString('utf8'));",
+                  "}",
+                  "const jsonData = safeJson();",
+                  "pm.test('FR02-TC29: [SEC-05] SQLi in email is rejected with 401 Unauthorized (no 200 bypass, no 500 SQL error)', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "  pm.expect(jsonData.error).to.eql('Invalid email or password');",
+                  "  pm.expect(jsonData).to.not.have.property('token');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Source: AI-Generated (INCOMPLETE -> Fixed) | Category: Security (SEC-05)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"' OR '1'='1' --\",\n  \"password\": \"any_password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - FR-08 Checkout (POST /api/checkout)",
+      "description": "6 CI Regression Gate test cases extracted from 02 - FR-08 Checkout (POST /api/checkout).",
+      "item": [
+        {
+          "name": "FR08-TC01 - Happy path: valid checkout matching cart total (200000) and standard address",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "const runId = pm.collectionVariables.get('run_id') || String(Date.now());",
+                  "const userEmailDefault = pm.environment.get('userEmail') || 'test@eshop.com';",
+                  "const userPassDefault = pm.environment.get('userPassword') || 'Test1234!';",
+                  "const adminEmailDefault = pm.environment.get('adminEmail') || 'admin@eshop.com';",
+                  "const adminPassDefault = pm.environment.get('adminPassword') || 'Admin123!';",
+                  "function sendJson(method, urlPath, bodyObj, token, cb) {",
+                  "  const headers = { 'Content-Type': 'application/json', 'X-Student-Id': studentId };",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  const req = { url: baseUrl + urlPath, method: method, header: headers };",
+                  "  if (bodyObj !== null && bodyObj !== undefined) {",
+                  "    req.body = { mode: 'raw', raw: JSON.stringify(bodyObj) };",
+                  "  }",
+                  "  pm.sendRequest(req, cb);",
+                  "}",
+                  "function loginAccount(email, password, cb) {",
+                  "  sendJson('POST', '/api/login', { email: email, password: password }, null, function (err, res) {",
+                  "    const data = res ? res.json() : {};",
+                  "    cb(data.token || '', data.user || null, res ? res.code : 0);",
+                  "  });",
+                  "}",
+                  "function registerAndLogin(prefix, password, cb) {",
+                  "  const email = prefix + '_' + runId + '@eshop.com';",
+                  "  sendJson('POST', '/api/register', { name: 'User ' + prefix, email: email, password: password }, null, function () {",
+                  "    loginAccount(email, password, function (token, user) {",
+                  "      cb(email, token, user);",
+                  "    });",
+                  "  });",
+                  "}",
+                  "function addCartItem(token, price, quantity, cb) {",
+                  "  sendJson('POST', '/api/cart', { id: 1, name: 'Sản phẩm A', price: price, quantity: quantity }, token, cb);",
+                  "}",
+                  "function createOrder(token, totalAmount, shippingAddress, cb) {",
+                  "  sendJson('POST', '/api/checkout', { total_amount: totalAmount, shipping_address: shippingAddress }, token, function (err, res) {",
+                  "    const data = res ? res.json() : {};",
+                  "    cb(data.orderId, res ? res.code : 0);",
+                  "  });",
+                  "}",
+                  "function updateOrderStatusSeq(adminToken, orderId, statuses, idx, done) {",
+                  "  if (idx >= statuses.length) return done();",
+                  "  sendJson('PUT', '/api/admin/orders/' + orderId + '/status', { status: statuses[idx] }, adminToken, function () {",
+                  "    updateOrderStatusSeq(adminToken, orderId, statuses, idx + 1, done);",
+                  "  });",
+                  "}",
+                  "registerAndLogin('fr08_tc01', 'Test1234!', function (email, token, user) {",
+                  "  pm.collectionVariables.set('fr08_tc01_token', token);",
+                  "  if (user && user.id) pm.collectionVariables.set('fr08_tc01_token_uid', user.id);",
+                  "  addCartItem(token, 100000, 2, function () {",
+                  "  });",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function safeJson() {",
+                  "  try { return pm.response.json(); } catch (e) { return null; }",
+                  "}",
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "function fetchJson(method, urlPath, token, cb) {",
+                  "  const headers = { 'X-Student-Id': studentId };",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  pm.sendRequest({ url: baseUrl + urlPath, method: method, header: headers }, cb);",
+                  "}",
+                  "const jsonData = safeJson();",
+                  "pm.test('FR08-TC01: Status code is 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('FR08-TC01: Returns Checkout successful message and positive integer orderId', function () {",
+                  "  pm.expect(jsonData).to.be.an('object');",
+                  "  pm.expect(jsonData.message).to.eql('Checkout successful');",
+                  "  pm.expect(jsonData.orderId).to.be.a('number').and.above(0);",
+                  "  pm.expect(Number.isInteger(jsonData.orderId)).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{fr08_tc01_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "Source: AI-Generated (VALID) | Category: Domain Partitions & Boundary Values",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 200000,\n  \"shipping_address\": \"123 Le Loi, TP.HCM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "FR08-TC12 - Valid UTF-8 Vietnamese address with diacritics and punctuation preserved intact",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "const runId = pm.collectionVariables.get('run_id') || String(Date.now());",
+                  "const userEmailDefault = pm.environment.get('userEmail') || 'test@eshop.com';",
+                  "const userPassDefault = pm.environment.get('userPassword') || 'Test1234!';",
+                  "const adminEmailDefault = pm.environment.get('adminEmail') || 'admin@eshop.com';",
+                  "const adminPassDefault = pm.environment.get('adminPassword') || 'Admin123!';",
+                  "function sendJson(method, urlPath, bodyObj, token, cb) {",
+                  "  const headers = { 'Content-Type': 'application/json', 'X-Student-Id': studentId };",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  const req = { url: baseUrl + urlPath, method: method, header: headers };",
+                  "  if (bodyObj !== null && bodyObj !== undefined) {",
+                  "    req.body = { mode: 'raw', raw: JSON.stringify(bodyObj) };",
+                  "  }",
+                  "  pm.sendRequest(req, cb);",
+                  "}",
+                  "function loginAccount(email, password, cb) {",
+                  "  sendJson('POST', '/api/login', { email: email, password: password }, null, function (err, res) {",
+                  "    const data = res ? res.json() : {};",
+                  "    cb(data.token || '', data.user || null, res ? res.code : 0);",
+                  "  });",
+                  "}",
+                  "function registerAndLogin(prefix, password, cb) {",
+                  "  const email = prefix + '_' + runId + '@eshop.com';",
+                  "  sendJson('POST', '/api/register', { name: 'User ' + prefix, email: email, password: password }, null, function () {",
+                  "    loginAccount(email, password, function (token, user) {",
+                  "      cb(email, token, user);",
+                  "    });",
+                  "  });",
+                  "}",
+                  "function addCartItem(token, price, quantity, cb) {",
+                  "  sendJson('POST', '/api/cart', { id: 1, name: 'Sản phẩm A', price: price, quantity: quantity }, token, cb);",
+                  "}",
+                  "function createOrder(token, totalAmount, shippingAddress, cb) {",
+                  "  sendJson('POST', '/api/checkout', { total_amount: totalAmount, shipping_address: shippingAddress }, token, function (err, res) {",
+                  "    const data = res ? res.json() : {};",
+                  "    cb(data.orderId, res ? res.code : 0);",
+                  "  });",
+                  "}",
+                  "function updateOrderStatusSeq(adminToken, orderId, statuses, idx, done) {",
+                  "  if (idx >= statuses.length) return done();",
+                  "  sendJson('PUT', '/api/admin/orders/' + orderId + '/status', { status: statuses[idx] }, adminToken, function () {",
+                  "    updateOrderStatusSeq(adminToken, orderId, statuses, idx + 1, done);",
+                  "  });",
+                  "}",
+                  "registerAndLogin('fr08_tc12', 'Test1234!', function (email, token, user) {",
+                  "  pm.collectionVariables.set('fr08_tc12_token', token);",
+                  "  if (user && user.id) pm.collectionVariables.set('fr08_tc12_token_uid', user.id);",
+                  "  addCartItem(token, 100000, 2, function () {",
+                  "  });",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function safeJson() {",
+                  "  try { return pm.response.json(); } catch (e) { return null; }",
+                  "}",
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "function fetchJson(method, urlPath, token, cb) {",
+                  "  const headers = { 'X-Student-Id': studentId };",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  pm.sendRequest({ url: baseUrl + urlPath, method: method, header: headers }, cb);",
+                  "}",
+                  "const jsonData = safeJson();",
+                  "pm.test('FR08-TC12: Status code is 200 OK with valid orderId', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(jsonData.orderId).to.be.a('number').and.above(0);",
+                  "});",
+                  "if (jsonData && jsonData.orderId) {",
+                  "  fetchJson('GET', '/api/orders/' + jsonData.orderId, pm.collectionVariables.get('fr08_tc12_token'), function (err, res) {",
+                  "    pm.test('FR08-TC12: Persisted Vietnamese shipping_address matches exactly without encoding corruption', function () {",
+                  "      pm.expect(err).to.be.null;",
+                  "      pm.expect(res.code).to.eql(200);",
+                  "      pm.expect(res.json().shipping_address).to.eql('123 Lê Lợi, P. Bến Nghé, Q.1, TP.HCM');",
+                  "    });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{fr08_tc12_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "Source: AI-Generated (VALID) | Verifies checkout and GET /api/orders/:id UTF-8 round-trip",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 200000,\n  \"shipping_address\": \"123 Lê Lợi, P. Bến Nghé, Q.1, TP.HCM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "FR08-TC16 - Extra sensitive fields (status: delivered, user_id: 1, discount_amount: 200000) ignored safely",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "const runId = pm.collectionVariables.get('run_id') || String(Date.now());",
+                  "const userEmailDefault = pm.environment.get('userEmail') || 'test@eshop.com';",
+                  "const userPassDefault = pm.environment.get('userPassword') || 'Test1234!';",
+                  "const adminEmailDefault = pm.environment.get('adminEmail') || 'admin@eshop.com';",
+                  "const adminPassDefault = pm.environment.get('adminPassword') || 'Admin123!';",
+                  "function sendJson(method, urlPath, bodyObj, token, cb) {",
+                  "  const headers = { 'Content-Type': 'application/json', 'X-Student-Id': studentId };",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  const req = { url: baseUrl + urlPath, method: method, header: headers };",
+                  "  if (bodyObj !== null && bodyObj !== undefined) {",
+                  "    req.body = { mode: 'raw', raw: JSON.stringify(bodyObj) };",
+                  "  }",
+                  "  pm.sendRequest(req, cb);",
+                  "}",
+                  "function loginAccount(email, password, cb) {",
+                  "  sendJson('POST', '/api/login', { email: email, password: password }, null, function (err, res) {",
+                  "    const data = res ? res.json() : {};",
+                  "    cb(data.token || '', data.user || null, res ? res.code : 0);",
+                  "  });",
+                  "}",
+                  "function registerAndLogin(prefix, password, cb) {",
+                  "  const email = prefix + '_' + runId + '@eshop.com';",
+                  "  sendJson('POST', '/api/register', { name: 'User ' + prefix, email: email, password: password }, null, function () {",
+                  "    loginAccount(email, password, function (token, user) {",
+                  "      cb(email, token, user);",
+                  "    });",
+                  "  });",
+                  "}",
+                  "function addCartItem(token, price, quantity, cb) {",
+                  "  sendJson('POST', '/api/cart', { id: 1, name: 'Sản phẩm A', price: price, quantity: quantity }, token, cb);",
+                  "}",
+                  "function createOrder(token, totalAmount, shippingAddress, cb) {",
+                  "  sendJson('POST', '/api/checkout', { total_amount: totalAmount, shipping_address: shippingAddress }, token, function (err, res) {",
+                  "    const data = res ? res.json() : {};",
+                  "    cb(data.orderId, res ? res.code : 0);",
+                  "  });",
+                  "}",
+                  "function updateOrderStatusSeq(adminToken, orderId, statuses, idx, done) {",
+                  "  if (idx >= statuses.length) return done();",
+                  "  sendJson('PUT', '/api/admin/orders/' + orderId + '/status', { status: statuses[idx] }, adminToken, function () {",
+                  "    updateOrderStatusSeq(adminToken, orderId, statuses, idx + 1, done);",
+                  "  });",
+                  "}",
+                  "registerAndLogin('fr08_tc16', 'Test1234!', function (email, token, user) {",
+                  "  pm.collectionVariables.set('fr08_tc16_token', token);",
+                  "  if (user && user.id) pm.collectionVariables.set('fr08_tc16_token_uid', user.id);",
+                  "  addCartItem(token, 100000, 2, function () {",
+                  "  });",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function safeJson() {",
+                  "  try { return pm.response.json(); } catch (e) { return null; }",
+                  "}",
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "function fetchJson(method, urlPath, token, cb) {",
+                  "  const headers = { 'X-Student-Id': studentId };",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  pm.sendRequest({ url: baseUrl + urlPath, method: method, header: headers }, cb);",
+                  "}",
+                  "const jsonData = safeJson();",
+                  "pm.test('FR08-TC16: Status code is 200 OK with orderId', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(jsonData.orderId).to.be.a('number').and.above(0);",
+                  "});",
+                  "if (jsonData && jsonData.orderId) {",
+                  "  fetchJson('GET', '/api/orders/' + jsonData.orderId, pm.collectionVariables.get('fr08_tc16_token'), function (err, res) {",
+                  "    pm.test('FR08-TC16: Order ignores extra fields (status=pending, user_id=caller not 1, total_amount=200000)', function () {",
+                  "      pm.expect(err).to.be.null;",
+                  "      pm.expect(res.code).to.eql(200);",
+                  "      const order = res.json();",
+                  "      pm.expect(order.status).to.eql('pending');",
+                  "      pm.expect(order.user_id).to.eql(Number(pm.collectionVariables.get('fr08_tc16_token_uid')));",
+                  "      pm.expect(order.user_id).to.not.eql(1);",
+                  "      pm.expect(order.total_amount).to.eql(200000);",
+                  "    });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{fr08_tc16_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "Source: AI-Generated (VALID) | Anti-Mass-Assignment check via GET /api/orders/:id",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 200000,\n  \"shipping_address\": \"123 Le Loi, TP.HCM\",\n  \"status\": \"delivered\",\n  \"user_id\": 1,\n  \"discount_amount\": 200000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "FR08-TC23 - State Transition: full valid lifecycle pending -> confirmed -> shipping -> delivered (FR-10)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "const runId = pm.collectionVariables.get('run_id') || String(Date.now());",
+                  "const userEmailDefault = pm.environment.get('userEmail') || 'test@eshop.com';",
+                  "const userPassDefault = pm.environment.get('userPassword') || 'Test1234!';",
+                  "const adminEmailDefault = pm.environment.get('adminEmail') || 'admin@eshop.com';",
+                  "const adminPassDefault = pm.environment.get('adminPassword') || 'Admin123!';",
+                  "function sendJson(method, urlPath, bodyObj, token, cb) {",
+                  "  const headers = { 'Content-Type': 'application/json', 'X-Student-Id': studentId };",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  const req = { url: baseUrl + urlPath, method: method, header: headers };",
+                  "  if (bodyObj !== null && bodyObj !== undefined) {",
+                  "    req.body = { mode: 'raw', raw: JSON.stringify(bodyObj) };",
+                  "  }",
+                  "  pm.sendRequest(req, cb);",
+                  "}",
+                  "function loginAccount(email, password, cb) {",
+                  "  sendJson('POST', '/api/login', { email: email, password: password }, null, function (err, res) {",
+                  "    const data = res ? res.json() : {};",
+                  "    cb(data.token || '', data.user || null, res ? res.code : 0);",
+                  "  });",
+                  "}",
+                  "function registerAndLogin(prefix, password, cb) {",
+                  "  const email = prefix + '_' + runId + '@eshop.com';",
+                  "  sendJson('POST', '/api/register', { name: 'User ' + prefix, email: email, password: password }, null, function () {",
+                  "    loginAccount(email, password, function (token, user) {",
+                  "      cb(email, token, user);",
+                  "    });",
+                  "  });",
+                  "}",
+                  "function addCartItem(token, price, quantity, cb) {",
+                  "  sendJson('POST', '/api/cart', { id: 1, name: 'Sản phẩm A', price: price, quantity: quantity }, token, cb);",
+                  "}",
+                  "function createOrder(token, totalAmount, shippingAddress, cb) {",
+                  "  sendJson('POST', '/api/checkout', { total_amount: totalAmount, shipping_address: shippingAddress }, token, function (err, res) {",
+                  "    const data = res ? res.json() : {};",
+                  "    cb(data.orderId, res ? res.code : 0);",
+                  "  });",
+                  "}",
+                  "function updateOrderStatusSeq(adminToken, orderId, statuses, idx, done) {",
+                  "  if (idx >= statuses.length) return done();",
+                  "  sendJson('PUT', '/api/admin/orders/' + orderId + '/status', { status: statuses[idx] }, adminToken, function () {",
+                  "    updateOrderStatusSeq(adminToken, orderId, statuses, idx + 1, done);",
+                  "  });",
+                  "}",
+                  "loginAccount(userEmailDefault, userPassDefault, function (uToken) {",
+                  "  createOrder(uToken, 200000, '123 Le Loi, TP.HCM', function (orderId) {",
+                  "    pm.collectionVariables.set('fr08_tc23_orderId', orderId);",
+                  "    loginAccount(adminEmailDefault, adminPassDefault, function (aToken) {",
+                  "      pm.collectionVariables.set('fr08_tc23_admin_token', aToken);",
+                  "      updateOrderStatusSeq(aToken, orderId, ['confirmed', 'shipping'], 0, function () {});",
+                  "    });",
+                  "  });",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function safeJson() {",
+                  "  try { return pm.response.json(); } catch (e) { return null; }",
+                  "}",
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "function fetchJson(method, urlPath, token, cb) {",
+                  "  const headers = { 'X-Student-Id': studentId };",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  pm.sendRequest({ url: baseUrl + urlPath, method: method, header: headers }, cb);",
+                  "}",
+                  "const jsonData = safeJson();",
+                  "pm.test('FR08-TC23: Final transition shipping -> delivered returns 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(jsonData.message).to.eql('Order status updated');",
+                  "});",
+                  "fetchJson('GET', '/api/orders/' + pm.collectionVariables.get('fr08_tc23_orderId'), pm.collectionVariables.get('fr08_tc23_admin_token'), function (err, res) {",
+                  "  pm.test('FR08-TC23: Persisted order status is delivered', function () {",
+                  "    pm.expect(err).to.be.null;",
+                  "    pm.expect(res.code).to.eql(200);",
+                  "    pm.expect(res.json().status).to.eql('delivered');",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{fr08_tc23_admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/orders/{{fr08_tc23_orderId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "orders",
+                "{{fr08_tc23_orderId}}",
+                "status"
+              ]
+            },
+            "description": "Source: AI-Generated (INCOMPLETE -> Fixed) | Category: State Transitions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"delivered\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "FR08-TC24 - State Transition: valid user cancellation from pending -> canceled (FR-10)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "const runId = pm.collectionVariables.get('run_id') || String(Date.now());",
+                  "const userEmailDefault = pm.environment.get('userEmail') || 'test@eshop.com';",
+                  "const userPassDefault = pm.environment.get('userPassword') || 'Test1234!';",
+                  "const adminEmailDefault = pm.environment.get('adminEmail') || 'admin@eshop.com';",
+                  "const adminPassDefault = pm.environment.get('adminPassword') || 'Admin123!';",
+                  "function sendJson(method, urlPath, bodyObj, token, cb) {",
+                  "  const headers = { 'Content-Type': 'application/json', 'X-Student-Id': studentId };",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  const req = { url: baseUrl + urlPath, method: method, header: headers };",
+                  "  if (bodyObj !== null && bodyObj !== undefined) {",
+                  "    req.body = { mode: 'raw', raw: JSON.stringify(bodyObj) };",
+                  "  }",
+                  "  pm.sendRequest(req, cb);",
+                  "}",
+                  "function loginAccount(email, password, cb) {",
+                  "  sendJson('POST', '/api/login', { email: email, password: password }, null, function (err, res) {",
+                  "    const data = res ? res.json() : {};",
+                  "    cb(data.token || '', data.user || null, res ? res.code : 0);",
+                  "  });",
+                  "}",
+                  "function registerAndLogin(prefix, password, cb) {",
+                  "  const email = prefix + '_' + runId + '@eshop.com';",
+                  "  sendJson('POST', '/api/register', { name: 'User ' + prefix, email: email, password: password }, null, function () {",
+                  "    loginAccount(email, password, function (token, user) {",
+                  "      cb(email, token, user);",
+                  "    });",
+                  "  });",
+                  "}",
+                  "function addCartItem(token, price, quantity, cb) {",
+                  "  sendJson('POST', '/api/cart', { id: 1, name: 'Sản phẩm A', price: price, quantity: quantity }, token, cb);",
+                  "}",
+                  "function createOrder(token, totalAmount, shippingAddress, cb) {",
+                  "  sendJson('POST', '/api/checkout', { total_amount: totalAmount, shipping_address: shippingAddress }, token, function (err, res) {",
+                  "    const data = res ? res.json() : {};",
+                  "    cb(data.orderId, res ? res.code : 0);",
+                  "  });",
+                  "}",
+                  "function updateOrderStatusSeq(adminToken, orderId, statuses, idx, done) {",
+                  "  if (idx >= statuses.length) return done();",
+                  "  sendJson('PUT', '/api/admin/orders/' + orderId + '/status', { status: statuses[idx] }, adminToken, function () {",
+                  "    updateOrderStatusSeq(adminToken, orderId, statuses, idx + 1, done);",
+                  "  });",
+                  "}",
+                  "registerAndLogin('fr08_tc24', 'Test1234!', function (email, token, user) {",
+                  "  pm.collectionVariables.set('fr08_tc24_token', token);",
+                  "  if (user && user.id) pm.collectionVariables.set('fr08_tc24_token_uid', user.id);",
+                  "  addCartItem(token, 100000, 2, function () {",
+                  "    createOrder(token, 200000, '123 Le Loi, TP.HCM', function (orderId) {",
+                  "      pm.collectionVariables.set('fr08_tc24_orderId', orderId);",
+                  "    });",
+                  "  });",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function safeJson() {",
+                  "  try { return pm.response.json(); } catch (e) { return null; }",
+                  "}",
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "function fetchJson(method, urlPath, token, cb) {",
+                  "  const headers = { 'X-Student-Id': studentId };",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  pm.sendRequest({ url: baseUrl + urlPath, method: method, header: headers }, cb);",
+                  "}",
+                  "const jsonData = safeJson();",
+                  "pm.test('FR08-TC24: User cancel on pending order returns 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(jsonData.message).to.eql('Order canceled successfully');",
+                  "});",
+                  "fetchJson('GET', '/api/orders/' + pm.collectionVariables.get('fr08_tc24_orderId'), pm.collectionVariables.get('fr08_tc24_token'), function (err, res) {",
+                  "  pm.test('FR08-TC24: Persisted order status is canceled', function () {",
+                  "    pm.expect(err).to.be.null;",
+                  "    pm.expect(res.json().status).to.eql('canceled');",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{fr08_tc24_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{fr08_tc24_orderId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{fr08_tc24_orderId}}",
+                "cancel"
+              ]
+            },
+            "description": "Source: AI-Generated (INCOMPLETE -> Fixed) | Category: State Transitions"
+          },
+          "response": []
+        },
+        {
+          "name": "FR08-TC31 - [SEC-02] Guest checkout without Authorization header rejected with 401 Unauthorized",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.remove('Authorization');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function safeJson() {",
+                  "  try { return pm.response.json(); } catch (e) { return null; }",
+                  "}",
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "function fetchJson(method, urlPath, token, cb) {",
+                  "  const headers = { 'X-Student-Id': studentId };",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  pm.sendRequest({ url: baseUrl + urlPath, method: method, header: headers }, cb);",
+                  "}",
+                  "const jsonData = safeJson();",
+                  "pm.test('FR08-TC31: [SEC-02] Missing Authorization returns 401 Unauthorized and no orderId', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "  pm.expect(jsonData.error).to.eql('Unauthorized');",
+                  "  pm.expect(jsonData).to.not.have.property('orderId');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "Source: AI-Generated (VALID) | Category: Security (SEC-02)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 200000,\n  \"shipping_address\": \"123 Le Loi, TP.HCM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - FR-15 Products (POST/PUT/DELETE /api/products)",
+      "description": "6 CI Regression Gate test cases extracted from 03 - FR-15 Products (POST/PUT/DELETE /api/products).",
+      "item": [
+        {
+          "name": "FR15-TC01 - Happy path POST /api/products: Admin creates valid UTF-8 product",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "const runId = pm.collectionVariables.get('run_id') || String(Date.now());",
+                  "const userEmailDefault = pm.environment.get('userEmail') || 'test@eshop.com';",
+                  "const userPassDefault = pm.environment.get('userPassword') || 'Test1234!';",
+                  "const adminEmailDefault = pm.environment.get('adminEmail') || 'admin@eshop.com';",
+                  "const adminPassDefault = pm.environment.get('adminPassword') || 'Admin123!';",
+                  "function sendJson(method, urlPath, bodyObj, token, cb) {",
+                  "  const headers = { 'X-Student-Id': studentId };",
+                  "  if (bodyObj !== null && bodyObj !== undefined) headers['Content-Type'] = 'application/json';",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  const req = { url: baseUrl + urlPath, method: method, header: headers };",
+                  "  if (bodyObj !== null && bodyObj !== undefined) {",
+                  "    req.body = { mode: 'raw', raw: JSON.stringify(bodyObj) };",
+                  "  }",
+                  "  pm.sendRequest(req, cb);",
+                  "}",
+                  "function loginAccount(email, password, cb) {",
+                  "  sendJson('POST', '/api/login', { email: email, password: password }, null, function (err, res) {",
+                  "    let data = {};",
+                  "    try { data = res ? res.json() : {}; } catch (e) { data = {}; }",
+                  "    cb(data.token || '', data.user || null, res ? res.code : 0);",
+                  "  });",
+                  "}",
+                  "function ensureAdminToken(cb) {",
+                  "  const cached = pm.collectionVariables.get('fr15_admin_token');",
+                  "  if (cached) return cb(cached);",
+                  "  loginAccount(adminEmailDefault, adminPassDefault, function (token) {",
+                  "    pm.collectionVariables.set('fr15_admin_token', token);",
+                  "    cb(token);",
+                  "  });",
+                  "}",
+                  "function ensureUserToken(cb) {",
+                  "  const cached = pm.collectionVariables.get('fr15_user_token');",
+                  "  if (cached) return cb(cached);",
+                  "  loginAccount(userEmailDefault, userPassDefault, function (token) {",
+                  "    pm.collectionVariables.set('fr15_user_token', token);",
+                  "    cb(token);",
+                  "  });",
+                  "}",
+                  "function createTempProduct(adminToken, payload, cb) {",
+                  "  sendJson('POST', '/api/products', payload, adminToken, function (err, res) {",
+                  "    let data = {};",
+                  "    try { data = res ? res.json() : {}; } catch (e) { data = {}; }",
+                  "    cb(data.id, res ? res.code : 0, data);",
+                  "  });",
+                  "}",
+                  "ensureAdminToken(function (adminToken) {",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function safeJson() {",
+                  "  try { return pm.response.json(); } catch (e) { return null; }",
+                  "}",
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "const adminToken = pm.collectionVariables.get('fr15_admin_token') || '';",
+                  "function fetchJson(method, urlPath, token, cb) {",
+                  "  const headers = { 'X-Student-Id': studentId };",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  pm.sendRequest({ url: baseUrl + urlPath, method: method, header: headers }, cb);",
+                  "}",
+                  "function cleanupProduct(id, cb) {",
+                  "  const numId = Number(id);",
+                  "  if (!Number.isInteger(numId) || numId <= 5) {",
+                  "    if (cb) cb();",
+                  "    return;",
+                  "  }",
+                  "  fetchJson('DELETE', '/api/products/' + numId, adminToken, function () {",
+                  "    if (cb) cb();",
+                  "  });",
+                  "}",
+                  "function cleanupProductList(ids, idx, cb) {",
+                  "  if (!Array.isArray(ids) || idx >= ids.length) {",
+                  "    if (cb) cb();",
+                  "    return;",
+                  "  }",
+                  "  cleanupProduct(ids[idx], function () {",
+                  "    cleanupProductList(ids, idx + 1, cb);",
+                  "  });",
+                  "}",
+                  "const jsonData = safeJson();",
+                  "pm.test('FR15-TC01: Status code is 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('FR15-TC01: Returns Product created message and positive integer id', function () {",
+                  "  pm.expect(jsonData).to.be.an('object');",
+                  "  pm.expect(jsonData.message).to.eql('Product created');",
+                  "  pm.expect(jsonData.id).to.be.a('number').and.above(0);",
+                  "  pm.expect(Number.isInteger(jsonData.id)).to.be.true;",
+                  "});",
+                  "if (jsonData && jsonData.id) {",
+                  "  const createdId = jsonData.id;",
+                  "  fetchJson('GET', '/api/products/' + createdId, adminToken, function (err, res) {",
+                  "    pm.test('FR15-TC01: GET /api/products/:id confirms UTF-8 name, price=25000000, category_id=1', function () {",
+                  "      pm.expect(err).to.be.null;",
+                  "      pm.expect(res.code).to.eql(200);",
+                  "      const p = res.json();",
+                  "      pm.expect(p.name).to.eql('Điện thoại iPhone 16 Pro — Chính hãng VN/A');",
+                  "      pm.expect(Number(p.price)).to.eql(25000000);",
+                  "      pm.expect(p.category_id).to.eql(1);",
+                  "    });",
+                  "    cleanupProduct(createdId);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{fr15_admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "Source: AI-Generated (INCOMPLETE -> Fixed) | Category: Domain Partitions & Boundary Values",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Điện thoại iPhone 16 Pro — Chính hãng VN/A\",\n  \"price\": 25000000,\n  \"description\": \"Màn hình OLED 120Hz, dung lượng 256GB\",\n  \"imageUrl\": \"https://placehold.co/300x300/png?text=iPhone16\",\n  \"category_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "FR15-TC02 - Happy path PUT /api/products/:id: Admin updates temp product fields",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "const runId = pm.collectionVariables.get('run_id') || String(Date.now());",
+                  "const userEmailDefault = pm.environment.get('userEmail') || 'test@eshop.com';",
+                  "const userPassDefault = pm.environment.get('userPassword') || 'Test1234!';",
+                  "const adminEmailDefault = pm.environment.get('adminEmail') || 'admin@eshop.com';",
+                  "const adminPassDefault = pm.environment.get('adminPassword') || 'Admin123!';",
+                  "function sendJson(method, urlPath, bodyObj, token, cb) {",
+                  "  const headers = { 'X-Student-Id': studentId };",
+                  "  if (bodyObj !== null && bodyObj !== undefined) headers['Content-Type'] = 'application/json';",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  const req = { url: baseUrl + urlPath, method: method, header: headers };",
+                  "  if (bodyObj !== null && bodyObj !== undefined) {",
+                  "    req.body = { mode: 'raw', raw: JSON.stringify(bodyObj) };",
+                  "  }",
+                  "  pm.sendRequest(req, cb);",
+                  "}",
+                  "function loginAccount(email, password, cb) {",
+                  "  sendJson('POST', '/api/login', { email: email, password: password }, null, function (err, res) {",
+                  "    let data = {};",
+                  "    try { data = res ? res.json() : {}; } catch (e) { data = {}; }",
+                  "    cb(data.token || '', data.user || null, res ? res.code : 0);",
+                  "  });",
+                  "}",
+                  "function ensureAdminToken(cb) {",
+                  "  const cached = pm.collectionVariables.get('fr15_admin_token');",
+                  "  if (cached) return cb(cached);",
+                  "  loginAccount(adminEmailDefault, adminPassDefault, function (token) {",
+                  "    pm.collectionVariables.set('fr15_admin_token', token);",
+                  "    cb(token);",
+                  "  });",
+                  "}",
+                  "function ensureUserToken(cb) {",
+                  "  const cached = pm.collectionVariables.get('fr15_user_token');",
+                  "  if (cached) return cb(cached);",
+                  "  loginAccount(userEmailDefault, userPassDefault, function (token) {",
+                  "    pm.collectionVariables.set('fr15_user_token', token);",
+                  "    cb(token);",
+                  "  });",
+                  "}",
+                  "function createTempProduct(adminToken, payload, cb) {",
+                  "  sendJson('POST', '/api/products', payload, adminToken, function (err, res) {",
+                  "    let data = {};",
+                  "    try { data = res ? res.json() : {}; } catch (e) { data = {}; }",
+                  "    cb(data.id, res ? res.code : 0, data);",
+                  "  });",
+                  "}",
+                  "ensureAdminToken(function (adminToken) {",
+                  "  createTempProduct(adminToken, { name: 'Temp TC02_' + runId, price: 25000000, description: 'Initial', imageUrl: 'https://placehold.co/300x300', category_id: 1 }, function (id) {",
+                  "    pm.collectionVariables.set('fr15_tc02_id', id);",
+                  "  });",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function safeJson() {",
+                  "  try { return pm.response.json(); } catch (e) { return null; }",
+                  "}",
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "const adminToken = pm.collectionVariables.get('fr15_admin_token') || '';",
+                  "function fetchJson(method, urlPath, token, cb) {",
+                  "  const headers = { 'X-Student-Id': studentId };",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  pm.sendRequest({ url: baseUrl + urlPath, method: method, header: headers }, cb);",
+                  "}",
+                  "function cleanupProduct(id, cb) {",
+                  "  const numId = Number(id);",
+                  "  if (!Number.isInteger(numId) || numId <= 5) {",
+                  "    if (cb) cb();",
+                  "    return;",
+                  "  }",
+                  "  fetchJson('DELETE', '/api/products/' + numId, adminToken, function () {",
+                  "    if (cb) cb();",
+                  "  });",
+                  "}",
+                  "function cleanupProductList(ids, idx, cb) {",
+                  "  if (!Array.isArray(ids) || idx >= ids.length) {",
+                  "    if (cb) cb();",
+                  "    return;",
+                  "  }",
+                  "  cleanupProduct(ids[idx], function () {",
+                  "    cleanupProductList(ids, idx + 1, cb);",
+                  "  });",
+                  "}",
+                  "const jsonData = safeJson();",
+                  "pm.test('FR15-TC02: Status code is 200 OK with Product updated message', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(jsonData.message).to.eql('Product updated');",
+                  "});",
+                  "const targetId = pm.collectionVariables.get('fr15_tc02_id');",
+                  "fetchJson('GET', '/api/products/' + targetId, adminToken, function (err, res) {",
+                  "  pm.test('FR15-TC02: GET confirms updated name, price=24500000, description', function () {",
+                  "    pm.expect(err).to.be.null;",
+                  "    pm.expect(res.code).to.eql(200);",
+                  "    const p = res.json();",
+                  "    pm.expect(p.name).to.eql('iPhone 16 Pro (Bản cập nhật)');",
+                  "    pm.expect(Number(p.price)).to.eql(24500000);",
+                  "    pm.expect(p.description).to.eql('Đã giảm giá tháng 12');",
+                  "  });",
+                  "  cleanupProduct(targetId);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{fr15_admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{fr15_tc02_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{fr15_tc02_id}}"
+              ]
+            },
+            "description": "Source: AI-Generated (INCOMPLETE -> Fixed) | Category: Domain Partitions & Boundary Values",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"iPhone 16 Pro (Bản cập nhật)\",\n  \"price\": 24500000,\n  \"description\": \"Đã giảm giá tháng 12\",\n  \"imageUrl\": \"https://placehold.co/300x300/png?text=iPhone16v2\",\n  \"category_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "FR15-TC18 - Schema validation: PUT & DELETE /api/products/:id success JSON contracts",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "const runId = pm.collectionVariables.get('run_id') || String(Date.now());",
+                  "const userEmailDefault = pm.environment.get('userEmail') || 'test@eshop.com';",
+                  "const userPassDefault = pm.environment.get('userPassword') || 'Test1234!';",
+                  "const adminEmailDefault = pm.environment.get('adminEmail') || 'admin@eshop.com';",
+                  "const adminPassDefault = pm.environment.get('adminPassword') || 'Admin123!';",
+                  "function sendJson(method, urlPath, bodyObj, token, cb) {",
+                  "  const headers = { 'X-Student-Id': studentId };",
+                  "  if (bodyObj !== null && bodyObj !== undefined) headers['Content-Type'] = 'application/json';",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  const req = { url: baseUrl + urlPath, method: method, header: headers };",
+                  "  if (bodyObj !== null && bodyObj !== undefined) {",
+                  "    req.body = { mode: 'raw', raw: JSON.stringify(bodyObj) };",
+                  "  }",
+                  "  pm.sendRequest(req, cb);",
+                  "}",
+                  "function loginAccount(email, password, cb) {",
+                  "  sendJson('POST', '/api/login', { email: email, password: password }, null, function (err, res) {",
+                  "    let data = {};",
+                  "    try { data = res ? res.json() : {}; } catch (e) { data = {}; }",
+                  "    cb(data.token || '', data.user || null, res ? res.code : 0);",
+                  "  });",
+                  "}",
+                  "function ensureAdminToken(cb) {",
+                  "  const cached = pm.collectionVariables.get('fr15_admin_token');",
+                  "  if (cached) return cb(cached);",
+                  "  loginAccount(adminEmailDefault, adminPassDefault, function (token) {",
+                  "    pm.collectionVariables.set('fr15_admin_token', token);",
+                  "    cb(token);",
+                  "  });",
+                  "}",
+                  "function ensureUserToken(cb) {",
+                  "  const cached = pm.collectionVariables.get('fr15_user_token');",
+                  "  if (cached) return cb(cached);",
+                  "  loginAccount(userEmailDefault, userPassDefault, function (token) {",
+                  "    pm.collectionVariables.set('fr15_user_token', token);",
+                  "    cb(token);",
+                  "  });",
+                  "}",
+                  "function createTempProduct(adminToken, payload, cb) {",
+                  "  sendJson('POST', '/api/products', payload, adminToken, function (err, res) {",
+                  "    let data = {};",
+                  "    try { data = res ? res.json() : {}; } catch (e) { data = {}; }",
+                  "    cb(data.id, res ? res.code : 0, data);",
+                  "  });",
+                  "}",
+                  "ensureAdminToken(function (adminToken) {",
+                  "  createTempProduct(adminToken, { name: 'Schema TC18_' + runId, price: 500000, description: 'Init', imageUrl: 'https://placehold.co/300x300', category_id: 1 }, function (id) {",
+                  "    pm.collectionVariables.set('fr15_tc18_id', id);",
+                  "    sendJson('PUT', '/api/products/' + id, { name: 'Schema Updated SP', price: 550000, description: 'Updated', imageUrl: 'https://placehold.co/300x300', category_id: 2 }, adminToken, function (e, r) {",
+                  "      pm.collectionVariables.set('fr15_tc18_put_code', r ? r.code : 0);",
+                  "      pm.collectionVariables.set('fr15_tc18_put_ct', r ? (r.headers.get('Content-Type') || '') : '');",
+                  "      let body = {}; try { body = r ? r.json() : {}; } catch (ex) {}",
+                  "      pm.collectionVariables.set('fr15_tc18_put_msg', body.message || '');",
+                  "    });",
+                  "  });",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function safeJson() {",
+                  "  try { return pm.response.json(); } catch (e) { return null; }",
+                  "}",
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "const adminToken = pm.collectionVariables.get('fr15_admin_token') || '';",
+                  "function fetchJson(method, urlPath, token, cb) {",
+                  "  const headers = { 'X-Student-Id': studentId };",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  pm.sendRequest({ url: baseUrl + urlPath, method: method, header: headers }, cb);",
+                  "}",
+                  "function cleanupProduct(id, cb) {",
+                  "  const numId = Number(id);",
+                  "  if (!Number.isInteger(numId) || numId <= 5) {",
+                  "    if (cb) cb();",
+                  "    return;",
+                  "  }",
+                  "  fetchJson('DELETE', '/api/products/' + numId, adminToken, function () {",
+                  "    if (cb) cb();",
+                  "  });",
+                  "}",
+                  "function cleanupProductList(ids, idx, cb) {",
+                  "  if (!Array.isArray(ids) || idx >= ids.length) {",
+                  "    if (cb) cb();",
+                  "    return;",
+                  "  }",
+                  "  cleanupProduct(ids[idx], function () {",
+                  "    cleanupProductList(ids, idx + 1, cb);",
+                  "  });",
+                  "}",
+                  "const jsonData = safeJson();",
+                  "pm.test('FR15-TC18: PUT returned 200 OK JSON with Product updated', function () {",
+                  "  pm.expect(Number(pm.collectionVariables.get('fr15_tc18_put_code'))).to.eql(200);",
+                  "  pm.expect(pm.collectionVariables.get('fr15_tc18_put_ct')).to.include('application/json');",
+                  "  pm.expect(pm.collectionVariables.get('fr15_tc18_put_msg')).to.eql('Product updated');",
+                  "});",
+                  "pm.test('FR15-TC18: DELETE returns 200 OK JSON with Product deleted and no SQL/stack leak', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "  pm.expect(jsonData.message).to.eql('Product deleted');",
+                  "  pm.expect(pm.response.text()).to.not.match(/SQLITE|stack|node_modules/i);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{fr15_admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{fr15_tc18_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{fr15_tc18_id}}"
+              ]
+            },
+            "description": "Source: AI-Generated (INCOMPLETE -> Fixed) | Category: Schema Validation"
+          },
+          "response": []
+        },
+        {
+          "name": "FR15-TC24 - Update isolation (FR-15): updating product A does not alter product B",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "const runId = pm.collectionVariables.get('run_id') || String(Date.now());",
+                  "const userEmailDefault = pm.environment.get('userEmail') || 'test@eshop.com';",
+                  "const userPassDefault = pm.environment.get('userPassword') || 'Test1234!';",
+                  "const adminEmailDefault = pm.environment.get('adminEmail') || 'admin@eshop.com';",
+                  "const adminPassDefault = pm.environment.get('adminPassword') || 'Admin123!';",
+                  "function sendJson(method, urlPath, bodyObj, token, cb) {",
+                  "  const headers = { 'X-Student-Id': studentId };",
+                  "  if (bodyObj !== null && bodyObj !== undefined) headers['Content-Type'] = 'application/json';",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  const req = { url: baseUrl + urlPath, method: method, header: headers };",
+                  "  if (bodyObj !== null && bodyObj !== undefined) {",
+                  "    req.body = { mode: 'raw', raw: JSON.stringify(bodyObj) };",
+                  "  }",
+                  "  pm.sendRequest(req, cb);",
+                  "}",
+                  "function loginAccount(email, password, cb) {",
+                  "  sendJson('POST', '/api/login', { email: email, password: password }, null, function (err, res) {",
+                  "    let data = {};",
+                  "    try { data = res ? res.json() : {}; } catch (e) { data = {}; }",
+                  "    cb(data.token || '', data.user || null, res ? res.code : 0);",
+                  "  });",
+                  "}",
+                  "function ensureAdminToken(cb) {",
+                  "  const cached = pm.collectionVariables.get('fr15_admin_token');",
+                  "  if (cached) return cb(cached);",
+                  "  loginAccount(adminEmailDefault, adminPassDefault, function (token) {",
+                  "    pm.collectionVariables.set('fr15_admin_token', token);",
+                  "    cb(token);",
+                  "  });",
+                  "}",
+                  "function ensureUserToken(cb) {",
+                  "  const cached = pm.collectionVariables.get('fr15_user_token');",
+                  "  if (cached) return cb(cached);",
+                  "  loginAccount(userEmailDefault, userPassDefault, function (token) {",
+                  "    pm.collectionVariables.set('fr15_user_token', token);",
+                  "    cb(token);",
+                  "  });",
+                  "}",
+                  "function createTempProduct(adminToken, payload, cb) {",
+                  "  sendJson('POST', '/api/products', payload, adminToken, function (err, res) {",
+                  "    let data = {};",
+                  "    try { data = res ? res.json() : {}; } catch (e) { data = {}; }",
+                  "    cb(data.id, res ? res.code : 0, data);",
+                  "  });",
+                  "}",
+                  "ensureAdminToken(function (adminToken) {",
+                  "  createTempProduct(adminToken, { name: 'SanPham_A_' + runId, price: 100000, description: 'A', imageUrl: '', category_id: 1 }, function (idA) {",
+                  "    pm.collectionVariables.set('fr15_tc24_idA', idA);",
+                  "    createTempProduct(adminToken, { name: 'SanPham_B', price: 200000, description: 'B', imageUrl: '', category_id: 1 }, function (idB) {",
+                  "      pm.collectionVariables.set('fr15_tc24_idB', idB);",
+                  "    });",
+                  "  });",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function safeJson() {",
+                  "  try { return pm.response.json(); } catch (e) { return null; }",
+                  "}",
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "const adminToken = pm.collectionVariables.get('fr15_admin_token') || '';",
+                  "function fetchJson(method, urlPath, token, cb) {",
+                  "  const headers = { 'X-Student-Id': studentId };",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  pm.sendRequest({ url: baseUrl + urlPath, method: method, header: headers }, cb);",
+                  "}",
+                  "function cleanupProduct(id, cb) {",
+                  "  const numId = Number(id);",
+                  "  if (!Number.isInteger(numId) || numId <= 5) {",
+                  "    if (cb) cb();",
+                  "    return;",
+                  "  }",
+                  "  fetchJson('DELETE', '/api/products/' + numId, adminToken, function () {",
+                  "    if (cb) cb();",
+                  "  });",
+                  "}",
+                  "function cleanupProductList(ids, idx, cb) {",
+                  "  if (!Array.isArray(ids) || idx >= ids.length) {",
+                  "    if (cb) cb();",
+                  "    return;",
+                  "  }",
+                  "  cleanupProduct(ids[idx], function () {",
+                  "    cleanupProductList(ids, idx + 1, cb);",
+                  "  });",
+                  "}",
+                  "const jsonData = safeJson();",
+                  "pm.test('FR15-TC24: PUT on product A returns 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(jsonData.message).to.eql('Product updated');",
+                  "});",
+                  "const idA = pm.collectionVariables.get('fr15_tc24_idA');",
+                  "const idB = pm.collectionVariables.get('fr15_tc24_idB');",
+                  "fetchJson('GET', '/api/products/' + idB, adminToken, function (err, res) {",
+                  "  pm.test('FR15-TC24: Product B remains completely unchanged (name=SanPham_B, price=200000)', function () {",
+                  "    pm.expect(err).to.be.null;",
+                  "    pm.expect(res.code).to.eql(200);",
+                  "    const pB = res.json();",
+                  "    pm.expect(pB.name).to.eql('SanPham_B');",
+                  "    pm.expect(Number(pB.price)).to.eql(200000);",
+                  "  });",
+                  "  cleanupProductList([idA, idB], 0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{fr15_admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{fr15_tc24_idA}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{fr15_tc24_idA}}"
+              ]
+            },
+            "description": "Source: AI-Generated (INCOMPLETE -> Fixed) | Category: State Transitions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"SanPham_A_Edited\",\n  \"price\": 999000,\n  \"description\": \"Edited A\",\n  \"imageUrl\": \"https://placehold.co/300x300\",\n  \"category_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "FR15-TC25 - Delete isolation: deleting product A does not affect product B",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "const runId = pm.collectionVariables.get('run_id') || String(Date.now());",
+                  "const userEmailDefault = pm.environment.get('userEmail') || 'test@eshop.com';",
+                  "const userPassDefault = pm.environment.get('userPassword') || 'Test1234!';",
+                  "const adminEmailDefault = pm.environment.get('adminEmail') || 'admin@eshop.com';",
+                  "const adminPassDefault = pm.environment.get('adminPassword') || 'Admin123!';",
+                  "function sendJson(method, urlPath, bodyObj, token, cb) {",
+                  "  const headers = { 'X-Student-Id': studentId };",
+                  "  if (bodyObj !== null && bodyObj !== undefined) headers['Content-Type'] = 'application/json';",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  const req = { url: baseUrl + urlPath, method: method, header: headers };",
+                  "  if (bodyObj !== null && bodyObj !== undefined) {",
+                  "    req.body = { mode: 'raw', raw: JSON.stringify(bodyObj) };",
+                  "  }",
+                  "  pm.sendRequest(req, cb);",
+                  "}",
+                  "function loginAccount(email, password, cb) {",
+                  "  sendJson('POST', '/api/login', { email: email, password: password }, null, function (err, res) {",
+                  "    let data = {};",
+                  "    try { data = res ? res.json() : {}; } catch (e) { data = {}; }",
+                  "    cb(data.token || '', data.user || null, res ? res.code : 0);",
+                  "  });",
+                  "}",
+                  "function ensureAdminToken(cb) {",
+                  "  const cached = pm.collectionVariables.get('fr15_admin_token');",
+                  "  if (cached) return cb(cached);",
+                  "  loginAccount(adminEmailDefault, adminPassDefault, function (token) {",
+                  "    pm.collectionVariables.set('fr15_admin_token', token);",
+                  "    cb(token);",
+                  "  });",
+                  "}",
+                  "function ensureUserToken(cb) {",
+                  "  const cached = pm.collectionVariables.get('fr15_user_token');",
+                  "  if (cached) return cb(cached);",
+                  "  loginAccount(userEmailDefault, userPassDefault, function (token) {",
+                  "    pm.collectionVariables.set('fr15_user_token', token);",
+                  "    cb(token);",
+                  "  });",
+                  "}",
+                  "function createTempProduct(adminToken, payload, cb) {",
+                  "  sendJson('POST', '/api/products', payload, adminToken, function (err, res) {",
+                  "    let data = {};",
+                  "    try { data = res ? res.json() : {}; } catch (e) { data = {}; }",
+                  "    cb(data.id, res ? res.code : 0, data);",
+                  "  });",
+                  "}",
+                  "ensureAdminToken(function (adminToken) {",
+                  "  createTempProduct(adminToken, { name: 'Del_A_' + runId, price: 100000, description: 'A', imageUrl: '', category_id: 1 }, function (idA) {",
+                  "    pm.collectionVariables.set('fr15_tc25_idA', idA);",
+                  "    createTempProduct(adminToken, { name: 'Keep_B', price: 350000, description: 'B', imageUrl: '', category_id: 1 }, function (idB) {",
+                  "      pm.collectionVariables.set('fr15_tc25_idB', idB);",
+                  "    });",
+                  "  });",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function safeJson() {",
+                  "  try { return pm.response.json(); } catch (e) { return null; }",
+                  "}",
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "const adminToken = pm.collectionVariables.get('fr15_admin_token') || '';",
+                  "function fetchJson(method, urlPath, token, cb) {",
+                  "  const headers = { 'X-Student-Id': studentId };",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  pm.sendRequest({ url: baseUrl + urlPath, method: method, header: headers }, cb);",
+                  "}",
+                  "function cleanupProduct(id, cb) {",
+                  "  const numId = Number(id);",
+                  "  if (!Number.isInteger(numId) || numId <= 5) {",
+                  "    if (cb) cb();",
+                  "    return;",
+                  "  }",
+                  "  fetchJson('DELETE', '/api/products/' + numId, adminToken, function () {",
+                  "    if (cb) cb();",
+                  "  });",
+                  "}",
+                  "function cleanupProductList(ids, idx, cb) {",
+                  "  if (!Array.isArray(ids) || idx >= ids.length) {",
+                  "    if (cb) cb();",
+                  "    return;",
+                  "  }",
+                  "  cleanupProduct(ids[idx], function () {",
+                  "    cleanupProductList(ids, idx + 1, cb);",
+                  "  });",
+                  "}",
+                  "const jsonData = safeJson();",
+                  "pm.test('FR15-TC25: DELETE product A returns 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(jsonData.message).to.eql('Product deleted');",
+                  "});",
+                  "const idB = pm.collectionVariables.get('fr15_tc25_idB');",
+                  "fetchJson('GET', '/api/products/' + idB, adminToken, function (err, res) {",
+                  "  pm.test('FR15-TC25: Product B remains intact (name=Keep_B, price=350000)', function () {",
+                  "    pm.expect(err).to.be.null;",
+                  "    pm.expect(res.code).to.eql(200);",
+                  "    const pB = res.json();",
+                  "    pm.expect(pB.name).to.eql('Keep_B');",
+                  "    pm.expect(Number(pB.price)).to.eql(350000);",
+                  "  });",
+                  "  cleanupProduct(idB);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{fr15_admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{fr15_tc25_idA}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{fr15_tc25_idA}}"
+              ]
+            },
+            "description": "Source: AI-Generated (INCOMPLETE -> Fixed) | Category: State Transitions"
+          },
+          "response": []
+        },
+        {
+          "name": "FR15-TC39 - [SEC-02] Mass Assignment attempt passing \"id\": 1 in POST /api/products",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "const runId = pm.collectionVariables.get('run_id') || String(Date.now());",
+                  "const userEmailDefault = pm.environment.get('userEmail') || 'test@eshop.com';",
+                  "const userPassDefault = pm.environment.get('userPassword') || 'Test1234!';",
+                  "const adminEmailDefault = pm.environment.get('adminEmail') || 'admin@eshop.com';",
+                  "const adminPassDefault = pm.environment.get('adminPassword') || 'Admin123!';",
+                  "function sendJson(method, urlPath, bodyObj, token, cb) {",
+                  "  const headers = { 'X-Student-Id': studentId };",
+                  "  if (bodyObj !== null && bodyObj !== undefined) headers['Content-Type'] = 'application/json';",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  const req = { url: baseUrl + urlPath, method: method, header: headers };",
+                  "  if (bodyObj !== null && bodyObj !== undefined) {",
+                  "    req.body = { mode: 'raw', raw: JSON.stringify(bodyObj) };",
+                  "  }",
+                  "  pm.sendRequest(req, cb);",
+                  "}",
+                  "function loginAccount(email, password, cb) {",
+                  "  sendJson('POST', '/api/login', { email: email, password: password }, null, function (err, res) {",
+                  "    let data = {};",
+                  "    try { data = res ? res.json() : {}; } catch (e) { data = {}; }",
+                  "    cb(data.token || '', data.user || null, res ? res.code : 0);",
+                  "  });",
+                  "}",
+                  "function ensureAdminToken(cb) {",
+                  "  const cached = pm.collectionVariables.get('fr15_admin_token');",
+                  "  if (cached) return cb(cached);",
+                  "  loginAccount(adminEmailDefault, adminPassDefault, function (token) {",
+                  "    pm.collectionVariables.set('fr15_admin_token', token);",
+                  "    cb(token);",
+                  "  });",
+                  "}",
+                  "function ensureUserToken(cb) {",
+                  "  const cached = pm.collectionVariables.get('fr15_user_token');",
+                  "  if (cached) return cb(cached);",
+                  "  loginAccount(userEmailDefault, userPassDefault, function (token) {",
+                  "    pm.collectionVariables.set('fr15_user_token', token);",
+                  "    cb(token);",
+                  "  });",
+                  "}",
+                  "function createTempProduct(adminToken, payload, cb) {",
+                  "  sendJson('POST', '/api/products', payload, adminToken, function (err, res) {",
+                  "    let data = {};",
+                  "    try { data = res ? res.json() : {}; } catch (e) { data = {}; }",
+                  "    cb(data.id, res ? res.code : 0, data);",
+                  "  });",
+                  "}",
+                  "ensureAdminToken(function (adminToken) {",
+                  "  sendJson('GET', '/api/products/1', null, adminToken, function (e, r) {",
+                  "    const p1 = r ? r.json() : {};",
+                  "    pm.collectionVariables.set('fr15_tc39_orig_name', p1.name || '');",
+                  "    pm.collectionVariables.set('fr15_tc39_orig_price', String(p1.price || ''));",
+                  "  });",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function safeJson() {",
+                  "  try { return pm.response.json(); } catch (e) { return null; }",
+                  "}",
+                  "const baseUrl = pm.environment.get('baseUrl') || pm.collectionVariables.get('baseUrl') || 'http://localhost:3000';",
+                  "const studentId = pm.environment.get('StudentID') || pm.collectionVariables.get('StudentID') || '23120273';",
+                  "const adminToken = pm.collectionVariables.get('fr15_admin_token') || '';",
+                  "function fetchJson(method, urlPath, token, cb) {",
+                  "  const headers = { 'X-Student-Id': studentId };",
+                  "  if (token) headers['Authorization'] = 'Bearer ' + token;",
+                  "  pm.sendRequest({ url: baseUrl + urlPath, method: method, header: headers }, cb);",
+                  "}",
+                  "function cleanupProduct(id, cb) {",
+                  "  const numId = Number(id);",
+                  "  if (!Number.isInteger(numId) || numId <= 5) {",
+                  "    if (cb) cb();",
+                  "    return;",
+                  "  }",
+                  "  fetchJson('DELETE', '/api/products/' + numId, adminToken, function () {",
+                  "    if (cb) cb();",
+                  "  });",
+                  "}",
+                  "function cleanupProductList(ids, idx, cb) {",
+                  "  if (!Array.isArray(ids) || idx >= ids.length) {",
+                  "    if (cb) cb();",
+                  "    return;",
+                  "  }",
+                  "  cleanupProduct(ids[idx], function () {",
+                  "    cleanupProductList(ids, idx + 1, cb);",
+                  "  });",
+                  "}",
+                  "const jsonData = safeJson();",
+                  "pm.test('FR15-TC39: Server ignores client id=1 and auto-generates id > 1', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(jsonData.id).to.be.a('number').and.above(1);",
+                  "});",
+                  "const createdId = jsonData && jsonData.id;",
+                  "fetchJson('GET', '/api/products/1', adminToken, function (err, res) {",
+                  "  pm.test('FR15-TC39: Seed product id=1 keeps original name and price intact', function () {",
+                  "    pm.expect(err).to.be.null;",
+                  "    const p1 = res.json();",
+                  "    pm.expect(p1.name).to.eql(pm.collectionVariables.get('fr15_tc39_orig_name'));",
+                  "    pm.expect(String(p1.price)).to.eql(pm.collectionVariables.get('fr15_tc39_orig_price'));",
+                  "  });",
+                  "  cleanupProduct(createdId);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{fr15_admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "Source: AI-Generated (INCOMPLETE -> Fixed) | Category: Security (SEC-02)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1,\n  \"name\": \"Overwrite Attempt\",\n  \"price\": 1000,\n  \"description\": \"Mass Assignment\",\n  \"imageUrl\": \"\",\n  \"category_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

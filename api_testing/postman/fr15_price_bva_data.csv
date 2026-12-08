@@ -1,0 +1,9 @@
+case_id,name,price,category_id,expected_status,note
+BVA-01,SP Bien Duong Min,1,1,200,Valid lower positive boundary (price = 1 > 0)
+BVA-02,SP Gia Chuan 100k,100000,1,200,Valid typical price in VND
+BVA-03,SP Gia Lon Hop Le,999999999999999,2,200,Valid upper safe integer boundary
+BVA-04,SP Bien Zero,0,1,400,Invalid boundary: price = 0 violates FR-15 (price > 0)
+BVA-05,SP Gia Am -1,-1,1,400,Invalid lower boundary: negative price (-1)
+BVA-06,SP Gia Chuoi abc,"""abc""",1,400,Invalid data type: non-numeric string abc
+BVA-07,SP Gia Null,null,1,400,Invalid null price (also triggers crash on even ID!)
+BVA-08,SP Danh Muc Ao,100000,99999,400,Invalid foreign key: category_id = 99999 does not exist

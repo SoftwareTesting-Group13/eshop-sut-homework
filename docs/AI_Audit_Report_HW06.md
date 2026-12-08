@@ -813,3 +813,89 @@ I use AI tools for the following tasks,
      - `03 - FR-15 Products`: `10 PASS / 36 FAIL` (`21.7%` Pass)
      - **Tổng cộng:** **`50 PASS` (`36.2%`) / `88 FAIL` (`63.8%`) trên `138` test cases**.
    - Dọn xóa bản ghi `NullPriceCrash_*` còn sót sau cú crash `FR15-TC42`, xác nhận bảng `products` còn nguyên vẹn chính xác 5 sản phẩm seed (`id = 1..5`).
+
+
+---
+
+## Interaction 018 — Thực hiện Bước 5B: Tổng hợp Báo cáo Lỗi (`docs/Bug_Report_HW06.md`) & Bộ dữ liệu Data-Driven CSV cho Postman Runner
+
+- **AI Tool:** Antigravity IDE (Gemini 4 Neon)
+- **Date & Time:** 2026-12-08 19:16:03
+
+### User Prompt
+
+> Thực hiện **Bước 5B — Tổng hợp Báo cáo Lỗi (`docs/Bug_Report_HW06.md`) & Bộ dữ liệu Data-Driven CSV cho Postman Runner**.
+>
+> 1. Tạo tệp `docs/Bug_Report_HW06.md` tổng hợp toàn bộ **88 ca FAIL thực tế** từ 3 tệp `FR02_newman_result.json`, `FR08_newman_result.json`, `FR15_newman_result.json` thành danh sách **các Bug gốc cô đọng, không trùng lặp** (nhóm các ca thiếu input validation giống nhau vào chung 1 bug tổng cho mỗi API, còn các bug bảo mật/state machine/crash tách thành từng Bug riêng rõ ràng — dự kiến khoảng 14–16 Bug thực chất, phủ đủ 3 API `FR-02`, `FR-08`, `FR-15`):
+>    - Mỗi Bug trình bày đủ các mục chuẩn để copy trực tiếp lên GitHub Issues:
+>      * `Bug ID` (`BUG-01`, `BUG-02`...), `Title`, `API / Endpoint`, `Severity` (`Critical` / `High` / `Medium` / `Low`), `Related SRS / SEC Rule`, `Detected By` (**ghi rõ `AI-Generated` hay `Human-Extended (AI Missed)`**), `Failed Test Case IDs`, `Steps to Reproduce` (kèm lệnh `curl` hoặc request JSON cụ thể có header `X-Student-Id: 23120273`), `Expected Result`, `Actual Result` (trích đúng HTTP status & response từ Newman JSON), `Root Cause` (trích chính xác số dòng trong `backend/server.js` / `backend/database.js`), `Suggested Fix`, và chỗ trống `GitHub Issue Link` + `Evidence Screenshot` để sinh viên gắn sau khi mở Issue.
+>    - Bắt buộc làm nổi bật nhóm **Bug nghiêm trọng mà AI bỏ sót (`Human-Extended`)**:
+>      * `FR15-TC42` (Critical Crash/DoS: `null.toString()` làm chết hẳn tiến trình `node server.js`, `ECONNRESET`),
+>      * `FR15-TC41` (Hidden Type Bug: `price` bị ép sang `string` trên ID chẵn `id % 2 === 0`),
+>      * `FR15-TC44` (Critical SQL Injection thật tại `GET /api/products?search=` lộ `5/5` sản phẩm),
+>      * `FR08-TC41` (State Machine Backdoor `canceled → delivered`),
+>      * `FR08-TC42` & `FR08-TC43` (Truy cập ẩn danh `GET /api/orders/:id` & leo thang quyền `GET /api/admin/orders`),
+>      * `FR08-TC45` (Duplicate Checkout Race Condition tạo 2 đơn trùng `[200, 200]`),
+>      * `FR02-TC43`, `FR02-TC44`, `FR02-TC45` (Reset password không gỡ khóa, TOCTOU Race Condition `5/5` request trả `401`, JWT cũ không bị thu hồi khi tài khoản khóa).
+>    - Ở đầu file, thêm **Bảng Tổng hợp Bug** theo API, mức độ Severity và nguồn phát hiện (`AI-Generated` vs `Human-Extended`).
+>
+> 2. Tạo thêm 1 bộ **Data-Driven CSV** gọn nhẹ tại `api_testing/postman/fr15_price_bva_data.csv` (khoảng 6–8 dòng giá trị biên `name,price,category_id,expected_status` gồm giá trị hợp lệ và không hợp lệ `0`, `-1`, `1`, `100000`, `"abc"`, `null`) + 1 folder phụ hoặc hướng dẫn ngắn để chạy **Postman Collection Runner (Data-Driven Testing)** nhằm tăng độ phủ tính năng Postman theo yêu cầu đề bài.
+
+### AI Output
+
+1. **Tạo Báo cáo Lỗi chuẩn GitHub Issues tại `docs/Bug_Report_HW06.md`:**
+   - Đã đối chiếu trực tiếp toàn bộ 88 ca FAIL từ `FR02_newman_result.json` (`25`), `FR08_newman_result.json` (`27`), `FR15_newman_result.json` (`36`) và mã nguồn `backend/server.js` / `backend/database.js` để tổng hợp thành **17 Bug gốc (`BUG-01` – `BUG-17`)** phủ **100% `88/88` ca FAIL** (đã kiểm tra tự động bằng script: `Mapped: 88, Dups: [], Missing: [], Extra: []`).
+   - **Phân bổ Severity:** **7 Critical** (`BUG-01`, `BUG-07`, `BUG-08`, `BUG-09`, `BUG-12`, `BUG-13`, `BUG-14`), **8 High** (`BUG-02`–`BUG-05`, `BUG-10`, `BUG-15`, `BUG-16`, `BUG-17`), **2 Medium** (`BUG-06`, `BUG-11`).
+   - **Nổi bật nhóm `Human-Extended (AI Missed)`:** `BUG-03` (`FR02-TC43` reset password không gỡ khóa), `BUG-04` (`FR02-TC44` TOCTOU Race Condition `5/5` trả `401`), `BUG-05` (`FR02-TC45` JWT cũ không thu hồi khi khóa), `BUG-07` (`FR08-TC45` Duplicate Checkout Race Condition `[200, 200]`), `BUG-08` (`FR08-TC42` khách ẩn danh đọc `GET /api/orders/:id`), `BUG-09` (`FR08-TC43` user thường đọc `GET /api/admin/orders`), `BUG-10` (`FR08-TC41` cửa hậu `canceled → delivered`), `BUG-12` (`FR15-TC42` Remote Unauthenticated DoS/Crash `null.toString()` làm chết `node server.js`), `BUG-13` (`FR15-TC44` SQLi thật tại `GET /api/products?search=` lộ `5/5` sản phẩm), và `BUG-15` (`FR15-TC41` ép `price` sang `string` trên ID chẵn).
+   - Mỗi Bug có đủ 12 trường chuẩn (`Bug ID`, `API / Endpoint`, `Severity`, `Related SRS / SEC Rule`, `Detected By`, `Failed Test Case IDs`, `Steps to Reproduce` kèm `curl` + `X-Student-Id: 23120273`, `Expected Result`, `Actual Result`, `Root Cause` kèm đúng số dòng `server.js`/`database.js`, `Suggested Fix`, `GitHub Issue Link` & `Evidence Screenshot`).
+2. **Tạo Bộ Data-Driven CSV & Collection Runner bổ trợ:**
+   - `api_testing/postman/fr15_price_bva_data.csv` (8 dòng BVA chuẩn RFC 4180: `1`, `100000`, `999999999999999`, `0`, `-1`, `"abc"`, `null`, và `category_id = 99999`; đã kiểm thử parse JSON hợp lệ cả 8/8 dòng).
+   - `api_testing/postman/FR15_Price_BVA_DataDriven.postman_collection.json`: Collection Data-Driven độc lập (giữ nguyên mốc 138 requests ở Collection chính), tự chèn `X-Student-Id: 23120273`, đăng nhập Admin, assert `expected_status` theo từng dòng CSV và tự động `DELETE` dọn sản phẩm tạm (`id > 5`).
+   - `api_testing/postman/DATA_DRIVEN_README.md`: Hướng dẫn ngắn chạy cả qua Postman GUI Collection Runner lẫn Newman CLI (`-d`).
+3. **Cập nhật nhật ký AI:** Đã ghi nối tiếp `Interaction 018` vào `docs/AI_Audit_Report_HW06.md`.
+
+
+---
+
+## Interaction 019 — Thực hiện Bước 5C: Sửa lỗi đếm nhỏ trong `Bug_Report_HW06.md` & Thiết lập CI/CD GitHub Actions (Newman Pipeline)
+
+- **AI Tool:** Antigravity IDE (Gemini 4 Neon)
+- **Date & Time:** 2026-12-08 19:24:35
+
+### User Prompt
+
+> Thực hiện **Bước 5C — Sửa lỗi đếm nhỏ trong `Bug_Report_HW06.md` & Thiết lập CI/CD GitHub Actions (Newman Pipeline)**.
+>
+> 1. **Sửa lỗi đếm nhỏ trong `docs/Bug_Report_HW06.md`:**
+>    - Ở Bảng 1.1 (dòng Tổng) và Bảng 1.2, sửa số lượng *"Có đóng góp mở rộng `Human-Extended`"* từ **`6`** thành **`7`** (khớp chính xác 7 Bug đã liệt kê: `BUG-06`, `BUG-07`, `BUG-08`, `BUG-09`, `BUG-10`, `BUG-11`, `BUG-16`, cộng với `6` Bug độc quyền Human và `4` Bug chỉ AI = đúng `17` Bug).
+>
+> 2. **Tạo bộ CI Regression Gate Collection phục vụ 2 sample commits theo yêu cầu Mục 6 & Mục 14 đề HW06:**
+>    - Tạo script `api_testing/postman/build_ci_gate_collection.js` trích trực tiếp từ `EShop_HW06_23120273.postman_collection.json` ra file `api_testing/postman/EShop_HW06_CI_Gate_23120273.postman_collection.json` (vẫn giữ nguyên Collection Pre-request Script tự động gắn `X-Student-Id: 23120273` và chia đủ 3 thư mục `FR-02`, `FR-08`, `FR-15`).
+>    - Hỗ trợ flag `--with-regression-fail` (mặc định `false`):
+>      * **Chế độ mặc định (Sample Commit 1 — All-Passing ✅):** Gồm 18 test cases baseline đang PASS phủ đều cả 3 API (6 cases từ `FR-02`: `TC01, TC03, TC09, TC17, TC28, TC29`; 6 cases từ `FR-08`: `TC01, TC12, TC16, TC23, TC24, TC31`; 6 cases từ `FR-15`: `TC01, TC02, TC18, TC24, TC25, TC39`).
+>      * **Chế độ `--with-regression-fail` (Sample Commit 2 — Exactly 1 Failing Test Case ❌):** Bật thêm đúng **1 test case bảo mật `FR02-TC37`** (`[SEC-03]` User thường gọi `GET /api/admin/users` kỳ vọng `403`, bắt lỗi thật của SUT trả `200 OK`) vào cuối thư mục `FR-02` (tổng 19 test cases -> 18 Pass, **đúng 1 Fail**).
+>
+> 3. **Tạo GitHub Actions workflow `.github/workflows/api-tests.yml`:**
+>    - Trigger trên `push` và `pull_request` tới nhánh `main`/`master` và `workflow_dispatch`.
+>    - Các bước trong job `api-regression-gate` (chạy trên `ubuntu-latest`, Node.js 20):
+>      1. Checkout code.
+>      2. Cài dependencies cho `backend/` (`npm ci` hoặc `npm install`) và `api_testing/` (`npm ci` hoặc `npm install`).
+>      3. Khởi động backend `node server.js &` trong `backend/` và chờ server sẵn sàng tại `http://localhost:3000/api/products` (dùng vòng lặp `curl` healthcheck tối đa 30s).
+>      4. Chạy Newman trên `api_testing/postman/EShop_HW06_CI_Gate_23120273.postman_collection.json` với `EShop_Local.postman_environment.json`, xuất báo cáo HTML (`htmlextra`) vào `api_testing/reports/ci_newman_report.html`.
+>      5. Upload artifact `ci_newman_report.html` (`if: always()`).
+>    - Chạy thử local chế độ mặc định (18 TCs) bằng Newman vào `http://localhost:3000` để xác nhận **18/18 PASS (exit code 0)** trước khi đẩy lên GitHub.
+>
+> 4. Tạo sẵn khung file `docs/CICD_Report_HW06.md` mô tả kiến trúc pipeline, cấu hình YAML, giải thích chiến lược 2 sample commits và chừa sẵn chỗ điền 2 đường link commit + 2 link GitHub Actions runs + 2 ảnh chụp màn hình sau khi đẩy lên GitHub.
+
+### AI Output
+
+1. **Sửa lỗi đếm trong `docs/Bug_Report_HW06.md`:** Cập nhật Bảng 1.1 (dòng Tổng) và Bảng 1.2 khớp tuyệt đối **`4` Bug chỉ AI (`BUG-01, 02, 14, 17`) + `6` Bug độc quyền `Human-Extended` (`BUG-03, 04, 05, 12, 13, 15`) + `7` Bug kết hợp/mở rộng (`BUG-06, 07, 08, 09, 10, 11, 16`) = đúng `17` Bug gốc**.
+2. **Tạo bộ CI Regression Gate Collection:**
+   - Script `api_testing/postman/build_ci_gate_collection.js` trích chọn sạch từ `EShop_HW06_23120273.postman_collection.json` ra `api_testing/postman/EShop_HW06_CI_Gate_23120273.postman_collection.json`, giữ nguyên Collection-level Pre-request Script (`X-Student-Id: 23120273`) và chia đủ 3 thư mục `FR-02`, `FR-08`, `FR-15`.
+   - Chế độ mặc định xuất đúng **18 TCs All-Passing** (6/API); cờ `--with-regression-fail` chèn thêm duy nhất `FR02-TC37` (`[SEC-03]` RBAC) vào cuối thư mục `FR-02` (19 TCs → 18 Pass / 1 Fail).
+3. **Tạo GitHub Actions workflow `.github/workflows/api-tests.yml`:**
+   - Chạy trên `ubuntu-latest` + Node.js `20`, trigger trên `push`/`pull_request` (`main`, `master`) và `workflow_dispatch`; cài đặt `npm ci` cho cả `backend/` và `api_testing/` (đã xác minh cả 2 thư mục đều có `package-lock.json`); khởi động `node server.js &` kèm vòng lặp `curl -sf` healthcheck tối đa 30s; chạy Newman xuất `api_testing/reports/ci_newman_report.html` và tải lên artifact `ci-newman-report-23120273` với `if: always()`.
+4. **Chạy xác minh thực tế local chế độ mặc định (18 TCs) bằng Newman:**
+   - Kết quả: **`18/18` Test Cases PASS**, `62` HTTP requests (`0` failed), `32` Pre-request & `18` Test scripts (`0` failed), **`35/35` Assertions PASSED**, tổng thời gian **`2.8s`**, **`exit code 0` ✅**, đã xuất `api_testing/reports/ci_newman_report.html`.
+5. **Tạo báo cáo khung `docs/CICD_Report_HW06.md`:** Gồm sơ đồ Mermaid kiến trúc pipeline, bảng giải thích 7 bước YAML, chiến lược & câu lệnh git cho 2 sample commits, bảng kết quả xác minh local `18/18 PASS`, và các mục chừa sẵn link commit, link GitHub Actions run và ảnh chụp minh chứng.
+6. **Cập nhật nhật ký AI:** Đã ghi nối tiếp `Interaction 019` vào `docs/AI_Audit_Report_HW06.md`.
