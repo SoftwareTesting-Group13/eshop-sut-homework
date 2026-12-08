@@ -590,6 +590,51 @@
 
 ---
 
+## AI-HW06-035 — 08/12/2026
+
+**Prompt (nguyên văn):**
+> Làm cái report cuối luôn đi m, check @homework/hw06/docs/2026.HW06.API Testing_En.md yêu cầu rồi viết report nhé, có thể tham khảo các report tuần trước để biết cách viết
+> (kèm nội dung file `2026.HW06.API Testing_En.md` — 17 mục của đề HW06)
+
+**Output (tóm tắt):**
+- Đối chiếu §6/§14/§15 đề với hiện trạng `homework/hw06/ncuong/` (130 AI + 15 extend, Newman 250/250, Issues #149–#152, thiếu CI/Skill/Excel/critique/PDF/zip).
+- Tham khảo cấu trúc `homework/hw04/ncuong/reports/main-report.md` (§1–10).
+- Tạo `homework/hw06/ncuong/reports/main-report.md` (~158 dòng, 12 mục + appendix): phạm vi 3 API, môi trường, quy trình AI-first, kết quả từng Pool, execute, 24 bugs B1–B24 + 4 Issues, mục chưa làm (CI/Skill), summary + tự chấm 80, tham khảo + appendix.
+
+**Human review:** chưa chốt — người dùng yêu cầu viết gọn lại ở lượt sau, khoan commit.
+
+---
+
+## AI-HW06-036 — 08/12/2026
+
+**Prompt (nguyên văn):**
+> cái báo cáo viết lại cho gọn đi, đừng có đưa mấy cái thừa thãi vào, format lại cho đẹp dàng hoàng
+
+**Output (tóm tắt):**
+- Viết lại `reports/main-report.md` từ ~158 dòng xuống ~100 dòng, 8 mục: gộp P1–P4 thành 1 bảng, audit/extend 1 dòng/API, giữ bảng 24 bugs + 4 Issues, dồn phần thiếu (CI/Skill/Excel/critique/PDF/zip) vào 1 mục Hạn chế, giữ số liệu thật và tự chấm 80.
+
+**Human review:** chờ người dùng đọc lướt và quyết định commit; chưa sửa nội dung số liệu.
+
+---
+
+## AI-HW06-037 — 08/12/2026
+
+**Prompt (nguyên văn):**
+> 3. Excel (30 phút, bắt buộc nộp) Đề bắt .xlsx, m mới có CSV. Xuất 3 file + 1 summary (gộp RawAI/Audit/Extended). Không có là 0 điểm mục đó.
+>
+> 4. CI xanh + đỏ (1 giờ, bắt buộc) Chưa có .github/workflows/ gì cả. Cần: 1 file api-tests.yml chạy Newman → 1 run pass + 1 run fail cố ý (sửa 200→201 rồi revert) + cicd-report.md + 2 ảnh + 2 link.
+>
+> Triển cái này dùm t đi, AI Audit log lại nhé, khoan commit cái
+
+**Output (tóm tắt):**
+- Excel: cài `openpyxl` (`--user --break-system-packages`), xuất `testcases/api-poolA.xlsx`, `api-poolB.xlsx`, `api-poolC.xlsx` (mỗi file 6 sheets P1/P2/P3/P4/Audit/Extended, header bold + filter + freeze) + `testcases/summary.xlsx` (sheets Summary + Bugs B1–B24); verify mở được bằng openpyxl.
+- CI: tạo `.github/workflows/hw06-api-tests.yml` (checkout → Node 20 → cài backend deps → start `node backend/server.js` nền + poll `curl /api/categories` → `npx newman ... -d register-data.csv -r cli,htmlextra` → upload artifact) + `reports/cicd-report.md` dự thảo (mô tả pipeline + TODO link/ảnh 2 runs + lệnh push xanh/đỏ/revert). Chưa push nên chưa có run URLs + `cicd-pass/fail.png`.
+- Ghi audit lượt này, không commit theo yêu cầu.
+
+**Human review:** chờ người dùng kiểm tra 4 xlsx + workflow rồi quyết định commit/push để lấy 2 Actions runs.
+
+---
+
 ## Ghi chú bổ sung (cần làm trước khi nộp)
 
 - [ ] Điền **giờ chính xác** (HH:MM) cho từng lượt nếu có thể lấy từ lịch sử chat.

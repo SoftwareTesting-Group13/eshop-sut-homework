@@ -1,0 +1,47 @@
+name: hw06-api-tests
+
+on:
+  push:
+    paths:
+      - 'homework/hw06/**'
+      - '.github/workflows/hw06-api-tests.yml'
+  workflow_dispatch:
+
+jobs:
+  newman:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install backend deps
+        run: npm --prefix backend install --no-audit --no-fund
+
+      - name: Start backend
+        run: |
+          node backend/server.js > /tmp/hw06-backend.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:3000/api/categories > /dev/null && exit 0
+            sleep 2
+          done
+          echo "backend did not start"; cat /tmp/hw06-backend.log; exit 1
+
+      - name: Run Newman (HW06 collection + data)
+        run: |
+          npx --yes --package newman --package newman-reporter-htmlextra \
+            newman run homework/hw06/ncuong/postman/collection.json \
+            -e homework/hw06/ncuong/postman/environment.local.json \
+            -d homework/hw06/ncuong/postman/register-data.csv \
+            -r cli,htmlextra \
+            --reporter-htmlextra-export homework/hw06/ncuong/postman/newman-report.html
+
+      - name: Upload Newman HTML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hw06-newman-report
+          path: homework/hw06/ncuong/postman/newman-report.html
