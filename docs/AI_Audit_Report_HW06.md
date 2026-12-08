@@ -762,3 +762,54 @@ I use AI tools for the following tasks,
        - SQL Injection thực tế `SEC-05` (`TC44` rò rỉ `5/5` sản phẩm qua `GET /api/products?search=`).
        - Lỗi ẩn ID chẵn (`TC41`: `price` bị ép thành chuỗi `'150000'` trên ID `42`; `TC42`: `null.toString()` làm sập tiến trình `node server.js` với `read ECONNRESET` / exit code `1`).
 4. **Xác minh tính toàn vẹn dữ liệu seed:** Kiểm tra bảng `products` trong `backend/database.sqlite` sau khi chạy xác nhận còn nguyên vẹn đúng **5 sản phẩm seed (`id = 1..5`)**, không còn rác sản phẩm tạm.
+
+
+---
+
+## Interaction 017 — Thực hiện Bước 5A: Xuất file Excel Test Cases chuẩn mẫu bộ môn (138 TCs) & Chạy Newman tổng hợp cả 3 thư mục
+
+- **AI Tool:** Antigravity IDE (Gemini 4 Neon)
+- **Date & Time:** 2026-12-08 10:52:12
+
+### User Prompt
+
+> Thực hiện **Bước 5A — Xuất file Excel Test Cases chuẩn mẫu bộ môn & Tạo Báo cáo Newman tổng hợp (138 TCs)**.
+>
+> 1. **Tạo file Excel hoàn chỉnh `api_testing/23120273_HW06_Test_Cases.xlsx`** bằng script Python (`openpyxl`) đọc trực tiếp bản gốc `Test cases_Template_En.xlsx` (KHÔNG sửa đè file template gốc), kết hợp dữ liệu từ 3 tệp `FR02_login_final.md`, `FR08_checkout_final.md`, `FR15_products_final.md` và kết quả thực thi thật trong 3 tệp `FR02_newman_result.json`, `FR08_newman_result.json`, `FR15_newman_result.json`:
+>    - **Sheet 1 (`Function list`):** Giữ nguyên header mẫu (`ID | Function Name | Function detail | Remark`) và điền đủ 3 dòng:
+>      * `01` | `FR-02: Login & Account Lockout` | `POST /api/login (46 test cases: 40 AI-Generated audited + 6 Human-Extended)`
+>      * `02` | `FR-08: Checkout & Order Lifecycle` | `POST /api/checkout & Order State Machine (46 test cases: 40 AI-Generated audited + 6 Human-Extended)`
+>      * `03` | `FR-15: Product Management CRUD` | `POST/PUT/DELETE /api/products (46 test cases: 40 AI-Generated audited + 6 Human-Extended)`
+>    - **Sheet 2 (`Test cases`):**
+>      * Giữ nguyên 10 cột gốc (`A–J`: `ID`, `Test case name`, `Precondition`, `Test step`, `Expected Result`, `Actual Result`, `Status`, `Tester`, `Tested Date`, `Remark`) và mở rộng 4 cột `K–N` (`Category`, `Source`, `AI Audit Label`, `Audit / Extension Reasoning`).
+>      * Đặt 3 dòng phân cách chuẩn theo mẫu (`Function 01: FR-02 Login`, `Function 02: FR-08 Checkout`, `Function 03: FR-15 Product Management CRUD`), đánh mã `01 - 001`..`01 - 046`, `02 - 001`..`02 - 046`, `03 - 001`..`03 - 046` (ghi kèm mã `FR02-TC01`... trong `Test case name` để dễ đối chiếu).
+>      * Điền `Tester` = `23120273`, `Tested Date` = `2026-12-08`, `Actual Result` lấy **đúng mã HTTP thực tế và thông báo assertion lỗi/thành công từ file `*_newman_result.json`** (không điền chung chung), `Status` = `Pass` hoặc `Fail` (khớp chính xác tổng 50 Pass / 88 Fail).
+>      * Căn chỉnh độ rộng cột, `wrap_text=True`, tô màu xanh/đỏ nhẹ cho cột `Status` (`Pass`/`Fail`) cho gọn đẹp.
+>    - **Sheet 3 (đổi tên `Sheet3` thành `Test Summary`):**
+>      * Dùng công thức Excel động (`COUNTIF`/`COUNTIFS`/`SUM`) tổng hợp cho từng API và dòng Tổng cộng: `AI Generated`, `VALID`, `INVALID (Fixed)`, `INCOMPLETE (Fixed)`, `Human-Extended`, `Total Executed`, `Pass`, `Fail`, `Pass Rate (%)`.
+>      * Chạy kiểm tra đối chiếu bằng script xác nhận tổng số dòng đúng **138**, Pass = **50**, Fail = **88**, không ô nào bị lỗi công thức `#REF!`/`#VALUE!`.
+>
+> 2. **Chạy 1 lượt Newman tổng hợp cả 3 thư mục (138 TCs)** trên `http://localhost:3000` (nhớ dùng `--timeout-script 60000`, và vì `FR15-TC42` nằm cuối cùng của thư mục `03` nên cả 137 case trước đó chạy trọn vẹn):
+>    - Xuất báo cáo tổng hợp:
+>      * `api_testing/reports/HW06_Full_138TCs_newman_report.html`
+>      * `api_testing/reports/HW06_Full_138TCs_newman_result.json`
+>    - Xác nhận tổng kết quả chạy full khớp đúng `50 PASS` / `88 FAIL` trên `138` test cases (0 lỗi JS runtime).
+
+### AI Output
+
+1. **Tạo script Python `api_testing/generate_excel_report.py` (`openpyxl 3.1.5`) và xuất file `api_testing/23120273_HW06_Test_Cases.xlsx` (52.9 KB) giữ nguyên file mẫu gốc `Test cases_Template_En.xlsx`:**
+   - **Sheet 1 (`Function list`):** Giữ nguyên header 4 cột (`ID | Function Name | Function detail | Remark`), cập nhật `Table3.ref = A1:D4` và điền đầy đủ 3 API (`01` FR-02, `02` FR-08, `03` FR-15).
+   - **Sheet 2 (`Test cases`):** Gồm 14 cột (`A–J` chuẩn template + `K–N` gồm `Category`, `Source`, `AI Audit Label`, `Audit / Extension Reasoning`), 3 dòng phân cách chuẩn mẫu (`Row 2`, `Row 49`, `Row 96`), đánh mã `01 - 001`..`03 - 046` kèm `[FRxx-TCyy]` trong `Test case name`, `Tester = 23120273`, `Tested Date = 2026-12-08`, `Actual Result` trích chính xác mã HTTP thực tế (hoặc `read ECONNRESET` ở `FR15-TC42`) kèm chi tiết assertion Pass/Fail từ `FR02_newman_result.json`, `FR08_newman_result.json`, `FR15_newman_result.json`; căn lề, `wrap_text=True`, freeze header, AutoFilter `A1:N142`, tô màu xanh (`#E2EFDA`) / đỏ (`#FCE4D6`) cho cột `Status`.
+   - **Sheet 3 (`Test Summary`, đổi tên từ `Sheet3`):** Dùng hoàn toàn công thức Excel động (`COUNTIF`, `COUNTIFS`, `SUM`, `IF`) tổng hợp 2 bảng: (1) theo 3 APIs & Tổng cộng (`B5:J8`), và (2) theo `Source` (`AI-Generated` vs. `Human-Extended`, `A11:F14`).
+   - **Kiểm tra đối chiếu tự động bằng script XML/Python:** Xác nhận đúng **138 dòng test cases** (`120` `AI-Generated` gồm `28 VALID`, `14 INVALID (Fixed)`, `78 INCOMPLETE (Fixed)`; `18` `Human-Extended`), **`50 Pass` / `88 Fail`**, **`0` lỗi công thức (`#REF!`/`#VALUE!`/`#NAME?`/`#DIV/0!`)**.
+2. **Chạy 1 lượt Newman tổng hợp cả 3 thư mục (138 TCs) trên `http://localhost:3000` (`--timeout-script 60000`):**
+   - Xuất đồng thời 2 báo cáo tổng hợp:
+     - `api_testing/reports/HW06_Full_138TCs_newman_report.html` (3.07 MB)
+     - `api_testing/reports/HW06_Full_138TCs_newman_result.json` (53.99 MB)
+   - **Thống kê Newman CLI thực tế:** `1` Iteration (`0` failed), `138` Items, `454` HTTP Requests (`453` hoàn tất + `1` `read ECONNRESET` tại item cuối cùng `FR15-TC42` làm sập server), `253` Pre-request Scripts (`0` failed), `138` Test Scripts (`0` failed), **`0` lỗi JS runtime**, **`256` Assertions (`123 Passed` / `133 Failed`)**, tổng thời gian **`59.68s`**.
+   - **Khớp tuyệt đối kết quả từng API và tổng hợp:**
+     - `01 - FR-02 Login`: `21 PASS / 25 FAIL` (`45.7%` Pass)
+     - `02 - FR-08 Checkout`: `19 PASS / 27 FAIL` (`41.3%` Pass)
+     - `03 - FR-15 Products`: `10 PASS / 36 FAIL` (`21.7%` Pass)
+     - **Tổng cộng:** **`50 PASS` (`36.2%`) / `88 FAIL` (`63.8%`) trên `138` test cases**.
+   - Dọn xóa bản ghi `NullPriceCrash_*` còn sót sau cú crash `FR15-TC42`, xác nhận bảng `products` còn nguyên vẹn chính xác 5 sản phẩm seed (`id = 1..5`).
