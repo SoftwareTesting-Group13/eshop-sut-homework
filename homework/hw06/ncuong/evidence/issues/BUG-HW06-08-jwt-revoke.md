@@ -1,6 +1,6 @@
 # BUG-HW06-08 — JWT không revoke: user bị xóa vẫn dùng token cũ (B15/B24, FR-10 + FR-14)
 
-> GitHub Issue: _(điền sau khi tạo)_ · SUT: `http://localhost:3000` · SV: 23120223
+> GitHub Issue: [#156](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/156) · SUT: `http://localhost:3000` · SV: 23120223
 
 ## Tóm tắt
 

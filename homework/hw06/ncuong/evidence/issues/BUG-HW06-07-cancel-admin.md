@@ -1,6 +1,6 @@
 # BUG-HW06-07 — FR-10 state machine admin + message/format (B12/B13/B14/B16)
 
-> GitHub Issue: _(điền sau khi tạo)_ · SUT: `http://localhost:3000` · SV: 23120223
+> GitHub Issue: [#155](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/155) · SUT: `http://localhost:3000` · SV: 23120223
 
 ## Tóm tắt
 

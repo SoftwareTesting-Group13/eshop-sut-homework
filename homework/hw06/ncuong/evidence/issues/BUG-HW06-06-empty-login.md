@@ -1,6 +1,6 @@
 # BUG-HW06-06 — FR-01 Critical: password rỗng đăng nhập được + lỗi validate kiểu/format (B8/B4/B5)
 
-> GitHub Issue: _(điền sau khi tạo)_ · SUT: `http://localhost:3000` · SV: 23120223
+> GitHub Issue: [#154](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/154) · SUT: `http://localhost:3000` · SV: 23120223
 
 ## Tóm tắt
 

@@ -1,6 +1,6 @@
 # BUG-HW06-09 — FR-14 category validation bundle (B17/B19/B20/B21 + B22/B23)
 
-> GitHub Issue: _(điền sau khi tạo)_ · SUT: `http://localhost:3000` · SV: 23120223
+> GitHub Issue: [#157](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/157) · SUT: `http://localhost:3000` · SV: 23120223
 
 ## Tóm tắt
 

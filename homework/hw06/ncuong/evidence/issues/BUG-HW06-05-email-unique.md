@@ -1,6 +1,6 @@
 # BUG-HW06-05 — FR-01 email không UNIQUE, không normalize (B2/B6/B7/B9)
 
-> GitHub Issue: _(điền sau khi tạo)_ · SUT: `http://localhost:3000` · SV: 23120223
+> GitHub Issue: [#153](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/153) · SUT: `http://localhost:3000` · SV: 23120223
 
 ## Tóm tắt
 
