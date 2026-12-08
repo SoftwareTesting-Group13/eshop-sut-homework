@@ -10,19 +10,20 @@
 - Newman: `npx newman + newman-reporter-htmlextra`, reporters `cli,htmlextra`, export cùng path local.
 - Artifact: `hw06-newman-report` (file `newman-report.html`).
 
-## Run xanh (TODO — cần push)
+## Run xanh (pass)
 
-- Commit: `docs(hw06): ...` (collection hiện tại, 250/250 pass local).
-- Kỳ vọng: job `newman` ✅, assertions failed 0.
-- Link: _(dán Actions run URL sau khi push)_
-- Screenshot: `evidence/cicd-pass.png` (chưa chụp)
+- Commit: `7089ec9` docs(hw06): add excel test cases, ci workflow and final report (collection gốc, 250/250 pass local).
+- Kết quả: job `newman` ✅ success, assertions failed 0.
+- Link: https://github.com/SoftwareTesting-Group13/eshop-sut-homework/actions/runs/48092292817
+- Screenshot: `evidence/cicd-pass.png`
 
-## Run đỏ demo (TODO — cần push rồi revert)
+## Run đỏ demo (fail cố ý, đã revert)
 
-- Đổi cố ý 1 assertion (ví dụ B8 test `200` → `201`) trong `postman/collection.json`, commit `ci(hw06): red demo (intentional fail)` → job ❌ 1 failed.
-- Link: _(dán Actions run URL sau khi push)_
-- Screenshot: `evidence/cicd-fail.png` (chưa chụp)
-- Revert ngay sau khi có link + ảnh.
+- Commit: `2bf93b3` ci(hw06): red demo with one failing assertion (sửa `C1-list` `status(200)` → `status(201)`).
+- Kết quả: job `newman` ❌ failure, 1 assertion failed đúng như dự kiến.
+- Link: https://github.com/SoftwareTesting-Group13/eshop-sut-homework/actions/runs/48092462339
+- Screenshot: `evidence/cicd-fail.png`
+- Revert: `5ec961b` Revert "ci(hw06): red demo ..." → run xanh lại https://github.com/SoftwareTesting-Group13/eshop-sut-homework/actions/runs/48092606060 ✅
 
 ## Cách tạo 2 runs (copy-paste)
 
