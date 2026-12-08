@@ -7,9 +7,9 @@
 
 | TC-ID | Kỹ thuật | Expected (chuẩn) | Actual | Kết luận |
 |---|---|---|---|---|
-| FR10-E1 | Race condition (2 request song song) | 1 request 200, 1 request 400/409 | 200/400 — {"message":"Order canceled successfully"} | {"error":"Cannot cancel this order."} | PASS — SQLite serialize, chỉ 1 lần hủy thành công. |
-| FR10-E2 | Type coercion của path id | 404 vì id không khớp chuỗi | 200 — {"message":"Order canceled successfully"} | BUG — SQLite ép '037' → 37, hủy đúng đơn; path id không được validate số nguyên. |
-| FR10-E3 | Vòng đời token (revoke) | 401/403 — token phải bị vô hiệu | 200 — {"message":"Order canceled successfully"} | BUG — JWT stateless, không revoke; user bị xóa vẫn thao tác được. |
+| FR10-E1 | Race condition (2 request song song) | 1 request 200, 1 request 400/409 | 200/400 — {"message":"Order canceled successfully"} / {"error":"Cannot cancel this order."} | PASS — SQLite serialize, chỉ 1 lần hủy thành công. |
+| FR10-E2 | Type coercion của path id | 404 vì id không khớp chuỗi | 200 — {"message":"Order canceled successfully"} / hủy đúng đơn | BUG — SQLite ép '037' → 37; path id không được validate số nguyên. |
+| FR10-E3 | Vòng đời token (revoke) | 401/403 — token phải bị vô hiệu | 200 — {"message":"Order canceled successfully"} / vẫn thao tác được | BUG — JWT stateless, không revoke; user bị xóa vẫn thao tác được. |
 | FR10-E4 | Hồi sinh trạng thái qua admin | 400 — canceled là trạng thái cuối | 400 — {"error":"Invalid state transition from canceled to confirmed"} | PASS — chặn đúng. |
 | FR10-E5 | Sai HTTP method | 404/405 JSON | 404 — <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <title>Error</title> </head> <body> < | BUG — Express trả 404 HTML, không phải JSON nhất quán. |
 
@@ -19,7 +19,7 @@
 
 - **Input:** `2 request PUT cancel đồng thời trên cùng 1 đơn pending`
 - **Expected (chuẩn):** 1 request 200, 1 request 400/409
-- **Actual:** 200/400 — {"message":"Order canceled successfully"} | {"error":"Cannot cancel this order."}
+- **Actual:** 200/400 — {"message":"Order canceled successfully"} / {"error":"Cannot cancel this order."}
 - **Vì sao AI miss:** AI chỉ test hủy 2 lần tuần tự (P2-06), không nghĩ tới gửi đồng thời.
 - **Kết luận:** PASS — SQLite serialize, chỉ 1 lần hủy thành công.
 
@@ -63,4 +63,4 @@
 | B15 | Medium | JWT không revoke — user bị xóa vẫn hủy được đơn | E3 |
 | B16 | Low | Sai method trả 404 HTML thay vì JSON | E5 |
 
-E1 (race) và E4 (canceled→confirmed) **PASS**. Ghi chú thêm khi test E3: `DELETE /api/admin/users/:id` chỉ có `authenticateToken`, **không kiểm tra role admin** → user thường xóa được user khác (thuộc phạm vi Pool C FR-14/admin, cần xác nhận lại khi làm Pool C).
+E1 (race) và E4 (canceled→confirmed) **PASS**.

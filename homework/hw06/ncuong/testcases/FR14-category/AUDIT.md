@@ -25,9 +25,6 @@
 | B19 | Medium | Tên category không UNIQUE: tạo trùng tên 2 lần đều `200`, rename sang tên đã có vẫn `200` | P2-06/07 |
 | B20 | Medium | Không bảo vệ FK `products.category_id`: xóa category đang được product tham chiếu vẫn `200`, product thành mồ côi | P2-08 |
 | B21 | Low | Sai route (`PUT /api/categories` thiếu id) trả `404` HTML của Express thay vì JSON | P1-21 |
-| B22 | Medium | Race 2 `POST` trùng tên song song đều `200`, tạo 2 dòng (cùng gốc B19, bằng chứng concurrency) | E1 |
-| B23 | Low | Path id nhận tiền tố 0 (`'06'` ép thành `6`, sửa đúng dòng) do SQLite ép kiểu, không validate số nguyên | E2 |
-| B24 | Medium | JWT không revoke — user đã bị admin xóa vẫn `POST` được category bằng token cũ | E3 |
 
 Điểm tốt (VALID): `GET` public đúng; thiếu/sai token chặn `401/403` nhất quán (P1-12, P3-01→04, P4-06); chống SQL injection tốt (parameterized `?` — `'; DROP TABLE--` chỉ thành 1 dòng literal, bảng còn nguyên, P3-06); mass assignment `id/role` bị bỏ qua, id do server sinh (P3-08); XSS lưu literal không execute ở API (P3-09); tiếng Việt lưu đúng (P1-03); shape POST thành công `{message, id}` và PUT/DELETE `{message}` đúng (P4-03/07/09).
 

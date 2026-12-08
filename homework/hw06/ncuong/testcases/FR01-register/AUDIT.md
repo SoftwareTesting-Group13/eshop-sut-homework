@@ -57,7 +57,7 @@
 | FR01-P2-01 | 200 | 200, id=19 | **VALID** | Đăng ký lần 1 tạo user, đúng expected. | — |
 | FR01-P2-02 | 409 | 200, id=20 (user trùng email) | **INVALID** | Đăng ký lần 2 cùng email tạo thêm user thay vì 409. | Expected SUT = 200 (tạo trùng) → bug B2 (email không UNIQUE). |
 | FR01-P2-03 | 409 | 200, id=21 (user thứ 3 cùng email) | **INVALID** | Đổi name/password vẫn tạo user mới cùng email, không chặn. | Expected SUT = 200; bug B2 (nguy cơ chiếm email). |
-| FR01-P2-04 | 200 lần 1 / 409 lần 2 | 200 (id=22) / 200 (id=23) | **INVALID** | Gửi lặp 2 request y hệt: cả 2 đều tạo user. | Tách thành 2 case; lần 2 expected SUT = 200 → bug B2. |
+| FR01-P2-04 | Step 1: 200, Step 2: 409 (gửi lặp 2 lần) | Step 1: 200 (id=22), Step 2: 200 (id=23) | **INVALID** | Chuỗi 2 requests y hệt trên cùng email: cả 2 đều tạo user thay vì chặn trùng ở lần 2. | Expected SUT lần 2 = 200 → bug B2 (email không UNIQUE). |
 | FR01-P2-05 | 200 | 200, id=25 sau khi DELETE id=24 = 200 | **INCOMPLETE** | Hành vi đúng (email được giải phóng sau xoá) nhưng case thiếu precondition thao tác admin. | Bổ sung: login admin lấy token → register lấy id → DELETE /api/admin/users/{id} → register lại. |
 
 ### P3-security (10 case)

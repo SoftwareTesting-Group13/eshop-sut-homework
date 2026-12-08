@@ -37,7 +37,7 @@
 - **Expected (chuẩn):** 401/403 — token phải bị vô hiệu
 - **Actual:** 200 — `{"message":"Category created","id":7}`
 - **Vì sao AI miss:** AI chỉ test token thiếu/sai/hết hạn (P3-01→04), không test token của user đã bị xóa.
-- **Kết luận:** BUG — JWT stateless, `authenticateToken` chỉ verify chữ ký, không查 user còn tồn tại. Log **B24** (cùng họ FR10-B15).
+- **Kết luận:** BUG — JWT stateless, `authenticateToken` chỉ verify chữ ký, không kiểm tra user còn tồn tại. Log **B24** (cùng họ FR10-B15).
 
 ### FR14-E4 — FK orphan read-back
 

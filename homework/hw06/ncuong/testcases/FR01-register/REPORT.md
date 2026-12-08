@@ -12,12 +12,12 @@
 | P1 | Partition/boundary: `name`, `email`, `password` (rỗng, space, sai format, thiếu key, sai kiểu, biên 255) | 15 | `P1-partition.csv` |
 | P2 | State: email chưa/mới tồn tại, đăng ký lặp, xóa rồi đăng ký lại | 5 | `P2-state.csv` |
 | P3 | Security: SQLi, XSS, mass assignment `role`, trùng email người khác | 10 | `P3-security.csv` |
-| P4 | Schema: status + Content-Type + shape `{message,id}` / `{error}` | 8 (+6 dòng trong file? thực chạy 8) | `P4-schema.csv` |
+| P4 | Schema: status + Content-Type + shape `{message,id}` / `{error}` | 8 | `P4-schema.csv` |
 | Extend | Case-insensitivity, race, chuỗi register→login, prototype pollution, whitespace | 5 | `EXTENDED.csv` |
 
 Ma trận partition chính: `name` (hợp lệ/rỗng/space/thiếu/số/null-byte), `email` (hợp lệ/sai format/thiếu/mảng/object/dài 255), `password` (hợp lệ/rỗng/1 ký tự/space/thiếu). State: `chưa tồn tại → tồn tại → trùng → xóa → tái tạo`.
 
-## 2. Review chi tiết (tự review như người làm)
+## 2. Review chi tiết
 
 **Điểm AI làm tốt:** đủ 3 field × partition cơ bản; có SQLi/XSS/mass assignment ở P3; có schema ở P4; expected ghi "theo chuẩn thông thường" để audit phân biệt AI-sai vs SUT-sai.
 
@@ -33,25 +33,25 @@ Ma trận partition chính: `name` (hợp lệ/rỗng/space/thiếu/số/null-by
 | G6 | P2-05 thiếu precondition thao tác admin (phải xóa user qua `DELETE /api/admin/users/:id` cần token admin) | Chấm INCOMPLETE, ghi bổ sung |
 | G7 | P4-04 thiếu precondition token admin để đối chiếu `GET /api/admin/users` | Chấm INCOMPLETE, ghi bổ sung |
 
-**Giả định/mơ hồ đã đánh dấu trước audit:** email phải đúng format và UNIQUE, password phải có policy tối thiểu, `406/409` cho trùng — spec không ghi số, dùng chuẩn thông thường; nếu SUT khác thì đó là bug chứ không sửa expected.
+**Giả định/mơ hồ đã đánh dấu trước audit:** email phải đúng format và UNIQUE, password phải có policy tối thiểu, `400/409` cho trùng — spec không ghi số, dùng chuẩn thông thường; nếu SUT khác thì đó là bug chứ không sửa expected.
 
-**Dự đoán từ code (đã đúng):** `server.js` INSERT trực tiếp `req.body` không validate → P1 rỗng/sai kiểu vẫn 200; bảng `users` không UNIQUE email → P2 trùng vẫn 200; `authenticateToken` không liên quan (register public).
+**Nguyên nhân từ code:** `server.js` INSERT trực tiếp `req.body` không validate → P1 rỗng/sai kiểu vẫn 200; bảng `users` không UNIQUE email → P2 trùng vẫn 200; `authenticateToken` không liên quan (register public).
 
 ## 3. Kết quả audit (38 case: 10 VALID / 26 INVALID / 2 INCOMPLETE)
 
 Chi tiết từng case: `AUDIT.md` + `AUDIT.csv` (nguồn `_actual.json`).
 
-| ID | Mức | Bug |
-|---|---|---|
-| B1 | High | Không validate name/email/password: rỗng, toàn space, sai format, thiếu key, dài 256 đều tạo user |
-| B2 | High | Email không UNIQUE: trùng tạo nhiều account, nguy cơ chiếm email |
-| B3 | High | Không có password policy: rỗng, `"1"`, toàn space đều nhận |
-| B4 | Medium | Nhận sai kiểu: `email=[]`, `email={...}`, `name=123`, null byte |
-| B5 | Low | JSON malformed → 400 nhưng body HTML, không JSON |
-| B6 | High | So trùng phân biệt hoa/thường → account trùng (E1) |
-| B7 | High | Race: 2 request song song cùng email đều tạo user (E2) |
-| B8 | Critical | Password rỗng đăng nhập được, bypass xác thực (E3) |
-| B9 | Medium | Không trim email → tài khoản 'vô hình' (E5) |
+| ID | Mức | Bug | Nguồn |
+|---|---|---|---|
+| B1 | High | Không validate name/email/password: rỗng, toàn space, sai format, thiếu key, dài 256 đều tạo user | Audit |
+| B2 | High | Email không UNIQUE: trùng tạo nhiều account, nguy cơ chiếm email | Audit |
+| B3 | High | Không có password policy: rỗng, `"1"`, toàn space đều nhận | Audit |
+| B4 | Medium | Nhận sai kiểu: `email=[]`, `email={...}`, `name=123`, null byte | Audit |
+| B5 | Low | JSON malformed → 400 nhưng body HTML, không JSON | Audit |
+| B6 | High | So trùng phân biệt hoa/thường → account trùng (E1) | Extend |
+| B7 | High | Race: 2 request song song cùng email đều tạo user (E2) | Extend |
+| B8 | Critical | Password rỗng đăng nhập được, bypass xác thực (E3) | Extend |
+| B9 | Medium | Không trim email → tài khoản 'vô hình' (E5) | Extend |
 
 Điểm tốt: mass assignment `role`/`is_admin` bị bỏ qua; SQLi/XSS lưu literal không thực thi (query tham số hóa); schema success đúng `{message,id}`.
 

@@ -20,7 +20,7 @@ Seed 5 trạng thái + đơn của user B: `pending` (checkout mặc định), `
 | P4 | Schema: 200/400/401/403/404 + `{message}` vs `{error}` + Content-Type | 8 | `P4-schema.csv` |
 | Extend | Race song song, coercion `037`, token user bị xóa, hồi sinh qua admin, sai method | 5 | `EXTENDED.csv` |
 
-## 3. Review chi tiết (tự review như người làm)
+## 3. Review chi tiết
 
 **Điểm AI làm tốt:** partition đủ trục path/header/body; state phủ 5 trạng thái + hủy lặp; P3 dám kiểm tra gián tiếp `GET /:id` (bắt được B11); P4 phân biệt body theo status.
 
@@ -42,15 +42,15 @@ Seed 5 trạng thái + đơn của user B: `pending` (checkout mặc định), `
 
 Chi tiết: `AUDIT.md` + `AUDIT.csv` (nguồn `_actual.json`).
 
-| ID | Mức | Bug |
-|---|---|---|
-| B10 | High | Hủy được đơn `shipping` (200) dù comment code ghi chỉ pending/confirmed |
-| B11 | High | `GET /api/orders/:id` không cần token → lộ `user_id`, `total_amount`, `shipping_address` (IDOR đọc) |
-| B12 | Medium | Admin cho `canceled → delivered` (đơn đã hủy vẫn giao được) |
-| B13 | Low | Hủy lần 2 trả `400` message chung thay vì `409`/thông báo rõ trạng thái |
-| B14 | Low | Path id `'037'` ép thành `37` (SQLite affinity), không validate số nguyên (E2) |
-| B15 | Medium | JWT không revoke: user bị xóa vẫn hủy đơn bằng token cũ (E3) |
-| B16 | Low | Sai method trả 404 HTML thay vì JSON (E5) |
+| ID | Mức | Bug | Nguồn |
+|---|---|---|---|
+| B10 | High | Hủy được đơn `shipping` (200) dù comment code ghi chỉ pending/confirmed | Audit |
+| B11 | High | `GET /api/orders/:id` không cần token → lộ `user_id`, `total_amount`, `shipping_address` (IDOR đọc) | Audit |
+| B12 | Medium | Admin cho `canceled → delivered` (đơn đã hủy vẫn giao được) | Audit |
+| B13 | Low | Hủy lần 2 trả `400` message chung thay vì `409`/thông báo rõ trạng thái | Audit |
+| B14 | Low | Path id `'037'` ép thành `37` (SQLite affinity), không validate số nguyên (E2) | Extend |
+| B15 | Medium | JWT không revoke: user bị xóa vẫn hủy đơn bằng token cũ (E3) | Extend |
+| B16 | Low | Sai method trả 404 HTML thay vì JSON (E5) | Extend |
 
 Điểm tốt: phân quyền 401/403 đúng; 404 dùng chung không leak tồn tại; mass assignment `user_id` vô tác dụng; hủy 2 lần tuần tự chặn đúng; race song song chỉ 1 thành công (E1 PASS); hồi sinh `canceled→confirmed` bị chặn (E4 PASS).
 
