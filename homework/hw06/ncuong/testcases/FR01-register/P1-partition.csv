@@ -1,0 +1,16 @@
+TC-ID,Field,Partition,Input JSON,Expected status,Expected body,Lý do
+FR01-P1-01,name,hợp lệ,"{""name"": ""Nguyen Van A"", ""email"": ""hw06_p1_01@eshop.test"", ""password"": ""Test1234!""}",200,"{""message"":""User registered successfully"",""id"":<number>}",Bộ dữ liệu hợp lệ đủ 3 field.
+FR01-P1-02,name,rỗng,"{""name"": """", ""email"": ""hw06_p1_02@eshop.test"", ""password"": ""Test1234!""}",400,"{""error"": ""Name is required""}",Name rỗng không được chấp nhận.
+FR01-P1-03,name,chỉ khoảng trắng,"{""name"": ""   "", ""email"": ""hw06_p1_03@eshop.test"", ""password"": ""Test1234!""}",400,"{""error"": ""Name is required""}",Trim xong thành rỗng.
+FR01-P1-04,name,biên 256 ký tự,"{""name"": ""aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"", ""email"": ""hw06_p1_04@eshop.test"", ""password"": ""Test1234!""}",400,"{""error"": ""Name too long""}",Vượt ngưỡng 255.
+FR01-P1-05,email,thiếu @,"{""name"": ""A"", ""email"": ""plainaddress"", ""password"": ""Test1234!""}",400,"{""error"": ""Invalid email""}",Không có @.
+FR01-P1-06,email,thiếu domain,"{""name"": ""A"", ""email"": ""a@"", ""password"": ""Test1234!""}",400,"{""error"": ""Invalid email""}",Sau @ không có domain.
+FR01-P1-07,email,chứa khoảng trắng,"{""name"": ""A"", ""email"": ""a b@x.com"", ""password"": ""Test1234!""}",400,"{""error"": ""Invalid email""}",Local part chứa space.
+FR01-P1-08,email,biên 255 ký tự hợp lệ,"{""name"": ""A"", ""email"": ""aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@x.com"", ""password"": ""Test1234!""}",200,"{""message"":""User registered successfully"",""id"":<number>}","255 ký tự vẫn đúng định dạng, chấp nhận."
+FR01-P1-09,password,rỗng,"{""name"": ""A"", ""email"": ""hw06_p1_09@eshop.test"", ""password"": """"}",400,"{""error"": ""Password is required""}",Password rỗng.
+FR01-P1-10,password,độ dài 1,"{""name"": ""A"", ""email"": ""hw06_p1_10@eshop.test"", ""password"": ""1""}",400,"{""error"": ""Password too weak""}",Dưới ngưỡng tối thiểu thông thường.
+FR01-P1-11,password,chỉ khoảng trắng,"{""name"": ""A"", ""email"": ""hw06_p1_11@eshop.test"", ""password"": ""   ""}",400,"{""error"": ""Password is required""}",Không tính là mật khẩu.
+FR01-P1-12,password,thiếu field,"{""name"": ""A"", ""email"": ""hw06_p1_12@eshop.test""}",400,"{""error"": ""Password is required""}",Body không có key password.
+FR01-P1-13,name,thiếu field,"{""email"": ""hw06_p1_13@eshop.test"", ""password"": ""Test1234!""}",400,"{""error"": ""Name is required""}",Body không có key name.
+FR01-P1-14,email,sai kiểu (mảng),"{""name"": ""A"", ""email"": [], ""password"": ""Test1234!""}",400,"{""error"": ""Invalid email""}",Email phải là chuỗi.
+FR01-P1-15,name,sai kiểu (số),"{""name"": 123, ""email"": ""hw06_p1_15@eshop.test"", ""password"": ""Test1234!""}",400,"{""error"": ""Invalid name""}",Name phải là chuỗi.

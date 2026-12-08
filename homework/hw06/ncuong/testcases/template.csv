@@ -1,0 +1,5 @@
+TC-ID,Nhom,Precondition,Input,AI-Expected,Verdict,Ly-do-va-cach-verify,Ban-sua
+FR01-001,partition,khong,{"name":"A","email":"t@t.co","password":"Test1234!"},200,,,,
+FR01-002,partition,khong,{"name":"","email":"t@t.co","password":"Test1234!"},4xx,,,,
+FR10-001,state,"login + checkout co order pending","PUT /api/orders/{id}/cancel",200,,,,
+FR14-001,partition,"login lay token","POST /api/categories {name}",200,,,,

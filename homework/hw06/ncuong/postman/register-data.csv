@@ -1,0 +1,11 @@
+caseId,name,email,password,expectedStatus
+R-001,HW06 User,hw06_01@eshop.test,Test1234!,200
+R-002,,hw06_02@eshop.test,Test1234!,500
+R-003,HW06 User,,Test1234!,500
+R-004,HW06 User,hw06_01@eshop.test,Test1234!,500
+R-005,HW06 User,not-an-email,Test1234!,200
+R-006,HW06 User,hw06_06@eshop.test,,500
+R-007,HW06 User,hw06_07@eshop.test,123,200
+R-008,A,B,hw06_08@eshop.test,Test1234!,200
+R-009,HW06 User,' OR '1'='1,Test1234!,200
+R-010,HW06 User,hw06_10@eshop.test,Test1234!,200

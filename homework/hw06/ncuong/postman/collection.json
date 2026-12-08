@@ -1,0 +1,147 @@
+{
+  "info": {
+    "name": "EShop-HW06-23120223 (01-10-14)",
+    "description": "HW06 API Testing — FR-01 register / FR-10 cancel (user) / FR-14 category CRUD. Mọi request tự gắn X-Student-Id qua pre-request script cấp collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "pm.request.headers.add({key: 'X-Student-Id', value: '23120223'});",
+          "console.log('X-Student-Id: 23120223 | ' + pm.request.method + ' ' + pm.request.url);"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "00-setup",
+      "item": [
+        {
+          "name": "register-user",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"HW06 User\", \"email\": \"hw06@eshop.test\", \"password\": \"Test1234!\"}"
+            }
+          }
+        },
+        {
+          "name": "login-user",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"hw06@eshop.test\", \"password\": \"Test1234!\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var j = pm.response.json();",
+                  "pm.test('login 200 + token', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(j.token).to.be.a('string');",
+                  "});",
+                  "pm.environment.set('userToken', j.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "login-admin",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"admin@eshop.com\", \"password\": \"Admin123!\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var j = pm.response.json();",
+                  "pm.test('admin login 200 + token', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(j.token).to.be.a('string');",
+                  "});",
+                  "pm.environment.set('adminToken', j.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "checkout-create-order",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/checkout",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{userToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"total_amount\": 200000, \"shipping_address\": \"123 Le Loi, TP.HCM\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var j = pm.response.json();",
+                  "pm.test('checkout 200 + orderId', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(j.orderId).to.exist;",
+                  "});",
+                  "pm.environment.set('orderId', j.orderId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "list-categories",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/categories",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var j = pm.response.json();",
+                  "pm.test('categories array', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(j).to.be.an('array');",
+                  "});",
+                  "if (j && j.length) { pm.environment.set('categoryId', j[0].id); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    { "name": "PoolA-FR01-register (data-driven: register-data.csv)", "item": [] },
+    { "name": "PoolB-FR10-cancel", "item": [] },
+    { "name": "PoolC-FR14-category", "item": [] }
+  ]
+}

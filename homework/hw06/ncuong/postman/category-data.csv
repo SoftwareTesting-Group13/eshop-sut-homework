@@ -1,0 +1,5 @@
+caseId,name,expectedStatus
+C-001,Quan Ao,200
+C-002,,500
+C-003,Do Gia Dung,200
+C-004,' OR '1'='1,200
