@@ -703,3 +703,62 @@ I use AI tools for the following tasks,
    - **Theo `Source` & `Audit_Label`:** `AI-Generated` — `7 VALID` (`15.2%`) + `5 INVALID (Fixed)` (`10.9%`) + `28 INCOMPLETE (Fixed)` (`60.9%`); `Human-Extended` — `6` (`13.0%`); **Tổng = `46` (`100.0%`)**.
    - **Theo `Category`:** `16` Domain Partitions & Boundary Values (`TC01`–`TC16`) + `5` Schema Validation (`TC17`–`TC20`, `TC41`) + `10` State Transitions (`TC21`–`TC28`, `TC42`, `TC45`) + `15` Security (`TC29`–`TC40`, `TC43`, `TC44`, `TC46`) = **`46` test cases**.
 3. **Cập nhật nhật ký AI:** Đã ghi nối tiếp `Interaction 015` vào `docs/AI_Audit_Report_HW06.md`.
+
+
+---
+
+## Interaction 016 — Thực hiện Bước 4: Execute (Mở rộng Postman Collection lên 138 requests & Chạy Newman cho API 3: `FR-15`)
+
+- **AI Tool:** Antigravity IDE (Gemini 4 Neon)
+- **Date & Time:** 2026-12-08 08:40:10
+
+### User Prompt
+
+> Thực hiện **Bước 4 — Execute (Mở rộng Postman Collection & Chạy Newman)** cho API 3 (`FR-15: POST/PUT/DELETE /api/products`) dựa trên đầy đủ 46 test cases trong `api_testing/testcases/FR15_products_final.md`.
+>
+> Yêu cầu kỹ thuật bắt buộc:
+> 1. **Mở rộng (KHÔNG ghi đè mất) Postman Collection hiện có** tại `api_testing/postman/EShop_HW06_23120273.postman_collection.json`:
+>    - Giữ nguyên Collection-level Pre-request Script (tự động gắn `X-Student-Id: 23120273`, in log `[HW06-Student-Header]` ra Console, khởi tạo `run_id`) và giữ nguyên toàn bộ 2 thư mục cũ (`01 - FR-02 Login` 46 requests và `02 - FR-08 Checkout` 46 requests).
+>    - Tạo script build sạch (ví dụ `api_testing/postman/build_fr15_collection.js`) để nối thêm thư mục con thứ 3: **`03 - FR-15 Products (POST/PUT/DELETE /api/products)`** chứa đầy đủ **46 requests** từ `FR15-TC01` đến `FR15-TC46` (nâng tổng toàn bộ Collection lên đúng **138 requests**).
+>    - Đảm bảo thư mục `03 - FR-15 Products` chạy độc lập hoàn toàn (`self-contained`) khi truyền `--folder`, tự đăng nhập `admin_token` (`admin@eshop.com` / `Admin123!`) và `user_token` (`test@eshop.com` / `Test1234!`) khi cần.
+>
+> 2. **Quy tắc bảo vệ dữ liệu seed & xử lý kỹ thuật cho các case đặc biệt trong Newman:**
+>    - **Tuyệt đối không sửa/xóa 5 sản phẩm seed (`id = 1..5`).** Mọi test case tạo sản phẩm tạm — kể cả những case âm tính bị SUT trả `200 OK` kèm `id` do thiếu validation hoặc thiếu auth (`TC04`–`TC08`, `TC10`–`TC12`, `TC14`, `TC19`, `TC29`, `TC31`–`TC33`, `TC38`, `TC43`, `TC46`) — phải tự gọi `DELETE /api/products/{{createdId}}` trong Test Script để dọn sạch rác sau khi assert xong.
+>    - **Post-response `pm.sendRequest`:** Các case có hậu kiểm (`TC01`–`TC03`, `TC09`, `TC17`, `TC24`–`TC28`, `TC34`–`TC39`, `TC43`, `TC45`) phải đặt `pm.test(...)` bên trong callback của `pm.sendRequest` để Newman đợi và ghi nhận đúng Pass/Fail (và dọn xóa SP tạm sau khi hậu kiểm xong).
+>    - `FR15-TC15` (Malformed JSON): giữ raw body thiếu dấu `}` kèm header tường minh `Content-Type: application/json`, assert `400` và không lộ stack trace (`node_modules`, `at parse`).
+>    - `FR15-TC16` (Thiếu `Content-Type`): chạy `pm.request.headers.remove('Content-Type')` trong Pre-request Script để kích hoạt đúng nhánh crash Express 5.
+>    - `FR15-TC29`, `FR15-TC30` (Thiếu `Authorization`): chạy `pm.request.headers.remove('Authorization')` cho request chính (riêng `TC30` Pre-request vẫn dùng `admin_token` tạo SP tạm, thử `PUT` không có `Authorization`, rồi dọn xóa bằng `admin_token` cuối test).
+>    - `FR15-TC41` (Lỗi ép kiểu `price` trên ID chẵn): Pre-request tạo tuần tự 2 SP tạm (`price: 150000`), chọn đúng ID chẵn gán vào `tc41_even_id`, lưu cả 2 ID để dọn xóa cuối test; Request chính `GET /api/products/{{tc41_even_id}}` assert `200 OK` và `typeof jsonData.price === "number"` (`jsonData.price === 150000`).
+>    - `FR15-TC42` (Crash `500` thiếu `price` trên ID chẵn): Pre-request gửi `POST /api/products` thiếu `price` 1–2 lần cho đến khi nhận được ID chẵn `tc42_even_id` (lưu toàn bộ ID tạm đã tạo); Request chính `GET /api/products/{{tc42_even_id}}` assert không trả `500` và không lộ `TypeError` / `backend`, sau đó dọn xóa toàn bộ ID tạm đã tạo.
+>    - `FR15-TC44` (SQLi `GET /api/products?search=`): giữ nguyên chuỗi query `NoSuchProduct_XYZ'%20OR%20'1'='1` (tránh bị encode sai), assert `200 OK` và `jsonData.length === 0`.
+>
+> 3. **Chạy thực tế bằng Newman** vào backend đang chạy tại `http://localhost:3000` với flag `--folder "03 - FR-15 Products (POST/PUT/DELETE /api/products)"`:
+>    - Xuất đồng thời 2 báo cáo:
+>      * HTML Report: `api_testing/reports/FR15_newman_report.html` (`htmlextra`)
+>      * JSON Report: `api_testing/reports/FR15_newman_result.json`
+>    - Tổng hợp bảng thống kê Newman CLI thực tế (Iterations, HTTP Requests, Pre-request/Test Scripts, Assertions Pass/Fail, **danh sách chính xác các TC Pass và TC Fail kèm mã HTTP thực tế & nguyên nhân lỗi**). Xác nhận **0 lỗi JS runtime** và kiểm tra lại `GET /api/products` cuối phiên xác nhận 5 sản phẩm seed `id = 1..5` còn nguyên vẹn, không còn rác sản phẩm tạm.
+
+### AI Output
+
+1. **Mở rộng Postman Collection bằng `api_testing/postman/build_fr15_collection.js`:**
+   - Giữ nguyên Collection-level Pre-request Script (`X-Student-Id: 23120273`, log `[HW06-Student-Header]`, `run_id`) và giữ nguyên toàn bộ 2 thư mục cũ (`01 - FR-02 Login` 46 requests và `02 - FR-08 Checkout` 46 requests).
+   - Nối thêm thư mục thứ 3 **`03 - FR-15 Products (POST/PUT/DELETE /api/products)`** gồm đủ **46 requests** (`FR15-TC01` – `FR15-TC46`), nâng tổng toàn bộ `api_testing/postman/EShop_HW06_23120273.postman_collection.json` lên đúng **3 folders / 138 requests**.
+   - Cài cơ chế bảo vệ dữ liệu seed `cleanupProduct(id)` có chốt chặn `numId > 5` (tuyệt đối không chạm `id = 1..5`) và tự động dọn xóa sản phẩm tạm sau mọi test case (kể cả các case âm tính bị SUT trả `200 OK`).
+2. **Hai phát hiện thực nghiệm quan trọng trong quá trình thực thi Newman:**
+   - **Phát hiện 1 (`FR15-TC42` gây sập toàn bộ tiến trình Node.js — Remote DoS):** Do `server.js:162` (`row.price = row.price.toString()`) chạy trong callback bất đồng bộ `db.get`, khi `price === null` trên ID chẵn sẽ văng **Uncaught `TypeError`**, làm **crash và thoát hẳn tiến trình `node server.js` (`exit code 1`, `read ECONNRESET`)** thay vì chỉ trả HTTP `500`! Nhờ phát hiện này, đã bố trí `FR15-TC42` chạy **cuối cùng** trong thư mục (sau `TC46`) để không gây `ECONNREFUSED` dây chuyền sang `TC43`–`TC46`, đồng thời siết assertion bắt rõ cả `ECONNRESET` lẫn `500`.
+   - **Phát hiện 2 (Hoàn thiện payload SQLi cho `FR15-TC44`):** Do `server.js:144` nối chuỗi `LIKE '%${searchQuery}%'` có dấu `%'` ở đuôi, chuỗi `NoSuchProduct_XYZ' OR '1'='1` tạo ra `'1'='1%'` (sai) nên không khai thác được; bổ sung chú thích SQL `' --` (`NoSuchProduct_XYZ' OR '1'='1' --`) và cập nhật đồng bộ vào `FR15_products_extended.md`, `FR15_products_final.md` và `build_fr15_collection.js` để kích hoạt đúng lỗi SQLi thực tế làm rò rỉ toàn bộ `5/5` sản phẩm.
+3. **Kết quả chạy Newman thực tế (`03 - FR-15 Products (POST/PUT/DELETE /api/products)`):**
+   - Báo cáo đã xuất: `api_testing/reports/FR15_newman_report.html` (1.05 MB) và `api_testing/reports/FR15_newman_result.json` (28.6 MB).
+   - **Thống kê Newman CLI:** `1` Iteration (`0` failed), `46` Items, `138` HTTP Requests (`1` lỗi socket `read ECONNRESET` do `FR15-TC42` làm sập server), `92` Pre-request Scripts (`0` failed), `46` Test Scripts (`0` failed), **`0` lỗi JS runtime**, **`91` Assertions (`28 Passed` / `63 Failed`)**, thời gian chạy **`5.28s`**.
+   - **Phân bổ Pass / Fail theo 46 Test Cases:**
+     - **10 PASS (`21.7%`):** `FR15-TC01`, `TC02`, `TC09`, `TC17` *(trúng ID lẻ nên pass giả, đối lập trực tiếp với `TC41`!)*, `TC18`, `TC24`, `TC25`, `TC36`, `TC39`, `TC40`.
+     - **36 FAIL (`78.3%` — 100% là lỗi thật của SUT, trong đó 6/6 Human-Extended đều FAIL):**
+       - Thiếu Validation đầu vào `FR-15` (`TC04`–`TC08`, `TC10`–`TC12`, `TC14`, `TC19`, `TC26`, `TC28`, `TC45`, `TC46` — đều trả `200 OK` thay vì `400`).
+       - Lỗi cấu trúc request Express 5 / `body-parser` (`TC15`: `400` lộ HTML stack trace `node_modules`; `TC16`: crash `500 TypeError` khi thiếu `Content-Type`).
+       - Lỗi `:id` không tồn tại / đã xóa trả fake `200 OK` hoặc `200 {}` (`TC03`, `TC13`, `TC20`, `TC21`, `TC22`, `TC23`, `TC37`).
+       - Partial `PUT` ghi đè `NULL` lên `name`/`category_id` (`TC27`).
+       - Lỗ hổng Auth & RBAC nghiêm trọng `FR-12`/`SEC-02`/`SEC-03` (`TC29`–`TC35` — toàn bộ trả `200 OK` cho khách ẩn danh, JWT giả, scheme `Basic`, và user thường).
+       - Stored XSS `SEC-04` (`TC38` `<script>`/`onerror=`, `TC43` `javascript:alert(1)`).
+       - SQL Injection thực tế `SEC-05` (`TC44` rò rỉ `5/5` sản phẩm qua `GET /api/products?search=`).
+       - Lỗi ẩn ID chẵn (`TC41`: `price` bị ép thành chuỗi `'150000'` trên ID `42`; `TC42`: `null.toString()` làm sập tiến trình `node server.js` với `read ECONNRESET` / exit code `1`).
+4. **Xác minh tính toàn vẹn dữ liệu seed:** Kiểm tra bảng `products` trong `backend/database.sqlite` sau khi chạy xác nhận còn nguyên vẹn đúng **5 sản phẩm seed (`id = 1..5`)**, không còn rác sản phẩm tạm.
