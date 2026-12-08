@@ -24,7 +24,12 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/api/register",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"name\": \"HW06 User\", \"email\": \"hw06@eshop.test\", \"password\": \"Test1234!\"}"
@@ -36,7 +41,12 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/api/login",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"email\": \"hw06@eshop.test\", \"password\": \"Test1234!\"}"
@@ -63,7 +73,12 @@
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/api/login",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"email\": \"admin@eshop.com\", \"password\": \"Admin123!\"}"
@@ -91,8 +106,14 @@
             "method": "POST",
             "url": "{{baseUrl}}/api/checkout",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{userToken}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -120,7 +141,12 @@
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/api/categories",
-            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }]
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
           },
           "event": [
             {
@@ -140,8 +166,631 @@
         }
       ]
     },
-    { "name": "PoolA-FR01-register (data-driven: register-data.csv)", "item": [] },
-    { "name": "PoolB-FR10-cancel", "item": [] },
-    { "name": "PoolC-FR14-category", "item": [] }
+    {
+      "name": "PoolA-FR01-register (data-driven: register-data.csv)",
+      "item": [
+        {
+          "name": "register-data-driven",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"{{name}}\", \"email\": \"{{email}}\", \"password\": \"{{password}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var exp = parseInt(pm.iterationData.get(\"expectedStatus\"));",
+                  "if (!exp) { exp = 200; }",
+                  "pm.test(\"status = \" + exp + \" [\" + pm.iterationData.get(\"caseId\") + \"]\", function () {",
+                  "  pm.response.to.have.status(exp);",
+                  "});",
+                  "var j = pm.response.json();",
+                  "pm.test('body co message hoac error', function () {",
+                  "  pm.expect(j.message || j.error).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PoolB-FR10-cancel",
+      "item": [
+        {
+          "name": "B1-login-user",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"hw06@eshop.test\", \"password\": \"Test1234!\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var j = pm.response.json();",
+                  "pm.test('login 200 + token', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(j.token).to.be.a('string');",
+                  "});",
+                  "pm.environment.set('userToken', j.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B2-login-admin",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"admin@eshop.com\", \"password\": \"Admin123!\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var j = pm.response.json();",
+                  "pm.test('admin login 200 + token', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(j.token).to.be.a('string');",
+                  "});",
+                  "pm.environment.set('adminToken', j.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B3-checkout-pending",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/checkout",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"total_amount\": 200000, \"shipping_address\": \"123 Le Loi, TP.HCM\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var j = pm.response.json();",
+                  "pm.test('checkout 200 + orderId', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(j.orderId).to.exist;",
+                  "});",
+                  "pm.environment.set('orderPending', j.orderId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B4-cancel-pending-200",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/orders/{{orderPending}}/cancel",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('cancel 200 + message', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().message).to.eql('Order canceled successfully');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B5-checkout-2nd",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/checkout",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"total_amount\": 200000, \"shipping_address\": \"123 Le Loi, TP.HCM\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var j = pm.response.json();",
+                  "pm.test('checkout 200 + orderId', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(j.orderId).to.exist;",
+                  "});",
+                  "pm.environment.set('orderId', j.orderId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B6-admin-confirm",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/admin/orders/{{orderId}}/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\": \"confirmed\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('set confirmed 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B7-cancel-confirmed-200",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/orders/{{orderId}}/cancel",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('cancel 200 + message', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().message).to.eql('Order canceled successfully');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B8-cancel-again-400",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/orders/{{orderId}}/cancel",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('huy lan 2 -> 400 (chuan tranh cai 409, bug B13)', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().error).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B9-cancel-notfound-404",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/orders/999999/cancel",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('id khong ton tai -> 404', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "  pm.expect(pm.response.json().error).to.eql('Order not found');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B10-checkout-ship",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/checkout",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"total_amount\": 200000, \"shipping_address\": \"123 Le Loi, TP.HCM\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var j = pm.response.json();",
+                  "pm.test('checkout 200 + orderId', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(j.orderId).to.exist;",
+                  "});",
+                  "pm.environment.set('orderShip', j.orderId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B11-ship-to-confirmed",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/admin/orders/{{orderShip}}/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\": \"confirmed\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('set confirmed 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B12-ship-to-shipping",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/admin/orders/{{orderShip}}/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\": \"shipping\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('set shipping 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B13-cancel-shipping-200-BUG",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/orders/{{orderShip}}/cancel",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('BUG B10: shipping van huy duoc 200 (chuan phai 400)', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PoolC-FR14-category",
+      "item": [
+        {
+          "name": "C0-login-user",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"hw06@eshop.test\", \"password\": \"Test1234!\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var j = pm.response.json();",
+                  "pm.test('login 200 + token', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(j.token).to.be.a('string');",
+                  "});",
+                  "pm.environment.set('userToken', j.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C1-list",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/categories",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var j = pm.response.json();",
+                  "pm.test('GET 200 + array', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(j).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C2-create",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/categories",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"HW06 Cat\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var j = pm.response.json();",
+                  "pm.test('POST 200 + message + id', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(j.message).to.exist;",
+                  "  pm.expect(j.id).to.be.a('number');",
+                  "});",
+                  "pm.environment.set('categoryId', j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C3-update",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/categories/{{categoryId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"HW06 Cat Renamed\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('PUT 200 + message', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().message).to.eql('Category updated');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C4-delete",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/categories/{{categoryId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('DELETE 200 + message', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().message).to.eql('Category deleted');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C5-delete-again-BUG",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/categories/{{categoryId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('BUG B18: xoa lan 2 van 200 (chuan phai 404)', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
   ]
 }
