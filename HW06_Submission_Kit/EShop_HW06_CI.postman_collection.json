@@ -1,0 +1,296 @@
+{
+  "info": {
+    "_postman_id": "8a4e20d0-b099-4279-b53b-78ad8ac68dd2",
+    "name": "HW06 EShop CI Demonstration",
+    "description": "CI-only smoke suites. CI Passing Smoke should pass against the seeded backend; CI Known Failure exercises the observed FR05-014 filter bypass and is expected to fail until fixed.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000"
+    },
+    {
+      "key": "studentId",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const id=pm.environment.get('studentId')||pm.collectionVariables.get('studentId');",
+          "if(!id) throw new Error('Set studentId for X-Student-Id.');",
+          "pm.request.headers.upsert({key:'X-Student-Id',value:id});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "CI Passing Smoke",
+      "description": "Positive smoke checks against the backend started in the GitHub Actions job. Uses the repository-seeded test/admin accounts; the database.js initialization recreates seed data on startup.",
+      "item": [
+        {
+          "name": "CI-FR05-001 | Product list responds with array",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Products endpoint returns 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Products response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('Product list is non-empty',()=>pm.expect(pm.response.json().length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CI-Auth-User | Login seeded test user",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"test@eshop.com\",\"password\":\"Test1234!\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Seeded shopper login succeeds',()=>pm.response.to.have.status(200));",
+                  "pm.test('Shopper login returns a token',()=>pm.expect(pm.response.json().token).to.be.a('string').and.not.empty);",
+                  "pm.environment.set('ciUserToken',pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CI-FR11-001 | Current user order history is array",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ciUserToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Authenticated orders endpoint returns 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Orders response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CI-Auth-Admin | Login seeded admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"admin@eshop.com\",\"password\":\"Admin123!\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Seeded admin login succeeds',()=>pm.response.to.have.status(200));",
+                  "pm.test('Admin login returns a token',()=>pm.expect(pm.response.json().token).to.be.a('string').and.not.empty);",
+                  "pm.environment.set('ciAdminToken',pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CI-FR19-001 | Admin users list hides passwords",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ciAdminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admin users endpoint returns 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('User list is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('No user record exposes password',()=>pm.expect(pm.response.json().every(u=>!Object.keys(u).some(k=>/password/i.test(k)))).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CI Known Failure - FR05 SQL-like search",
+      "description": "Real regression check for the observed FR05 search filter bypass. This run is expected to fail while the backend returns the full catalog for the SQL-like search string.",
+      "item": [
+        {
+          "name": "CI-FR05-014 | SQL-like search must stay filtered",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=%27%20OR%201%3D1--",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "' OR 1=1--"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Search endpoint responds with 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Search response is a JSON array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('SQL-like search must not return every product',()=>pm.expect(pm.response.json().length).to.be.below(5));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

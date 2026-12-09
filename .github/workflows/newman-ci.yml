@@ -1,0 +1,88 @@
+name: HW06 API CI Evidence
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_type:
+        description: Choose a real passing smoke run or the known FR05 failure probe
+        required: true
+        type: choice
+        options:
+          - passing
+          - known-failure
+
+permissions:
+  contents: read
+
+jobs:
+  newman:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install backend dependencies
+        run: npm ci --prefix backend
+
+      - name: Install Newman and HTML reporter
+        run: npm install --global newman newman-reporter-htmlextra
+
+      - name: Start the seeded EShop backend
+        run: |
+          mkdir -p reports
+          nohup node backend/server.js > reports/backend-startup.log 2>&1 &
+          for i in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:3000/api/products > /dev/null; then
+              echo "Backend is ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat reports/backend-startup.log
+          echo "Backend did not become ready"
+          exit 1
+
+      - name: Run passing smoke suite
+        if: inputs.run_type == 'passing'
+        env:
+          STUDENT_ID: ${{ secrets.STUDENT_ID }}
+        run: |
+          test -n "$STUDENT_ID"
+          newman run HW06_Submission_Kit/EShop_HW06_CI.postman_collection.json \
+            --folder "CI Passing Smoke" \
+            --env-var "baseUrl=http://127.0.0.1:3000" \
+            --env-var "studentId=$STUDENT_ID" \
+            --reporters=cli,htmlextra \
+            --reporter-htmlextra-export reports/newman-passing.html \
+            --reporter-htmlextra-omitHeaders \
+            --reporter-htmlextra-omitRequestBodies \
+            --reporter-htmlextra-omitResponseBodies
+
+      - name: Run known failure probe
+        if: inputs.run_type == 'known-failure'
+        env:
+          STUDENT_ID: ${{ secrets.STUDENT_ID }}
+        run: |
+          test -n "$STUDENT_ID"
+          newman run HW06_Submission_Kit/EShop_HW06_CI.postman_collection.json \
+            --folder "CI Known Failure - FR05 SQL-like search" \
+            --env-var "baseUrl=http://127.0.0.1:3000" \
+            --env-var "studentId=$STUDENT_ID" \
+            --reporters=cli,htmlextra \
+            --reporter-htmlextra-export reports/newman-known-failure.html \
+            --reporter-htmlextra-omitHeaders \
+            --reporter-htmlextra-omitRequestBodies \
+            --reporter-htmlextra-omitResponseBodies
+
+      - name: Upload Newman report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-${{ inputs.run_type }}-${{ github.run_number }}
+          path: reports/*.html
+          if-no-files-found: warn

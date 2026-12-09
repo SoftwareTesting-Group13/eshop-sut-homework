@@ -1,0 +1,14 @@
+HW06 Git Commit Log
+Student ID: 23120102
+Repository: https://github.com/SoftwareTesting-Group13/eshop-sut-homework
+Branch: ci/newman-evidence
+
+Actual related commits (newest first; this log-file commit is necessarily not self-listed):
+83997f4 Add HW06 execution evidence
+4a03bb8 Document HW06 testing results and audit
+77e08ef Add HW06 API test assets
+0eff74a Run HW06 CI on evidence branch
+3b31d4f Add HW06 CI evidence workflows
+18c716d Add Newman CI workflow
+
+The first three commits above split the HW06 folder into test assets, documentation, and execution evidence. The two CI run commits are included as supporting history. No unrelated repository changes are included in this HW06 sequence.
