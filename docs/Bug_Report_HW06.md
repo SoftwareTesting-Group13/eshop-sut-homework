@@ -48,6 +48,16 @@
 | **Độc quyền `Human-Extended (AI Missed)`** | **6** | `BUG-03` (`FR02-TC43`), `BUG-04` (`FR02-TC44`), `BUG-05` (`FR02-TC45`), `BUG-12` (`FR15-TC42`), `BUG-13` (`FR15-TC44`), `BUG-15` (`FR15-TC41`) |
 | **Có đóng góp mở rộng `Human-Extended`** | **7** | `BUG-06` (`TC46`), `BUG-07` (`TC45`), `BUG-08` (`TC42`), `BUG-09` (`TC43`), `BUG-10` (`TC41`), `BUG-11` (`TC46`), `BUG-16` (`TC43`, `TC45`, `TC46`) |
 
+### 1.3. Bằng chứng Trang GitHub Issues (`#158` – `#174`)
+
+Toàn bộ **17 Bug gốc** đã được mở công khai trên repository [SoftwareTesting-Group13/eshop-sut-homework/issues](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues?q=is%3Aissue+23120273) (mã `#158` – `#174`, gắn nhãn `bug`):
+
+![Danh sách 17 GitHub Issues HW06 của MSSV 23120273](hw06_screenshots/github_issues_hw06.png)
+
+*Chi tiết Issue nghiêm trọng nhất — `BUG-12` (`#169`): Remote Unauthenticated DoS/Crash (`FR15-TC42`):*
+
+![Chi tiết GitHub Issue #169 — BUG-12 Critical DoS Crash](hw06_screenshots/github_issue_169_dos.png)
+
 ---
 
 ## 2. Chi tiết 17 Bug Gốc (Định dạng sẵn sàng mở GitHub Issues)
@@ -75,8 +85,8 @@
   - `backend/server.js:35, 52` truy vấn `SELECT * FROM users` rồi trả thẳng nguyên object `user` ra HTTP response.
   - `backend/server.js:51` gọi `jwt.sign({ id: user.id, role: user.role }, SECRET_KEY)` thiếu tùy chọn `{ expiresIn: "1h" }`.
 - **Suggested Fix:** Băm mật khẩu bằng `bcrypt`, chỉ chọn cột an toàn `SELECT id, name, email, role, password FROM users` và loại bỏ `password` trước khi gọi `res.json(...)`; thêm `{ expiresIn: "1h" }` vào `jwt.sign(...)`.
-- **GitHub Issue Link:** `TODO: [Chèn link GitHub Issue sau khi mở]`
-- **Evidence Screenshot:** `TODO: [Chèn ảnh chụp Newman FR02-TC18 / FR02-TC35]`
+- **GitHub Issue Link:** [#158](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/158)
+- **Evidence Screenshot:** `docs/hw06_screenshots/github_issues_hw06.png` & `docs/hw06_screenshots/newman_run_output.png`
 
 ---
 
@@ -99,8 +109,8 @@
   - `FR02-TC27`: Sau 31 giây vẫn trả **`HTTP 403 Forbidden`** do thời hạn khóa bị đặt tới 180 giây.
 - **Root Cause:** `backend/server.js:54–58` viết `const newAttempts = user.login_attempts + 2;` (tăng +2 thay vì +1) và `lockedUntil = new Date(Date.now() + 180000).toISOString();` (180.000 ms = 3 phút thay vì 30.000 ms).
 - **Suggested Fix:** Sửa `backend/server.js:54` thành `const newAttempts = user.login_attempts + 1;` và dòng `57` thành `Date.now() + 30000` (cấu hình qua biến môi trường).
-- **GitHub Issue Link:** `TODO: [Chèn link GitHub Issue sau khi mở]`
-- **Evidence Screenshot:** `TODO: [Chèn ảnh chụp Newman FR02-TC22 / FR02-TC27]`
+- **GitHub Issue Link:** [#159](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/159)
+- **Evidence Screenshot:** `docs/hw06_screenshots/github_issues_hw06.png` & `docs/hw06_screenshots/newman_run_output.png`
 
 ---
 
@@ -119,8 +129,8 @@
 - **Actual Result:** `FR02-TC43` trả **`HTTP 403 Forbidden`** (`"Tài khoản đã bị khóa. Vui lòng thử lại sau."`) dù vừa đặt lại mật khẩu thành công.
 - **Root Cause:** `backend/server.js:89–91` chỉ chạy `UPDATE users SET password = ?, reset_token = NULL WHERE email = ? AND reset_token = ?`, quên xóa `login_attempts = 0, locked_until = NULL`.
 - **Suggested Fix:** Cập nhật câu lệnh SQL tại `backend/server.js:90` thành `UPDATE users SET password = ?, reset_token = NULL, login_attempts = 0, locked_until = NULL WHERE email = ? AND reset_token = ?`.
-- **GitHub Issue Link:** `TODO: [Chèn link GitHub Issue sau khi mở]`
-- **Evidence Screenshot:** `TODO: [Chèn ảnh chụp Newman FR02-TC43]`
+- **GitHub Issue Link:** [#160](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/160)
+- **Evidence Screenshot:** `docs/hw06_screenshots/github_issues_hw06.png` & `docs/hw06_screenshots/newman_run_output.png`
 
 ---
 
@@ -137,8 +147,8 @@
 - **Actual Result:** `FR02-TC44` ghi nhận **cả `5/5` request song song đều trả `401 Unauthorized`** (`statuses=[401,401,401,401,401]`, `expected 5 to be at most 3`).
 - **Root Cause:** `backend/server.js:35–62` tách rời `db.get(...)` và `db.run("UPDATE users SET login_attempts = ? ...")` bất đồng bộ không có giao dịch nguyên tử hay cập nhật tăng trực tiếp trong SQLite (`login_attempts = login_attempts + 1`), dẫn đến cửa sổ tranh chấp TOCTOU (Time-of-Check to Time-of-Use) cho phép brute-force song song.
 - **Suggested Fix:** Dùng transaction SQLite (`BEGIN IMMEDIATE`) hoặc thực hiện tăng đếm nguyên tử (`UPDATE users SET login_attempts = login_attempts + 1 ...`) kết hợp rate-limiter (`express-rate-limit`) theo IP/email.
-- **GitHub Issue Link:** `TODO: [Chèn link GitHub Issue sau khi mở]`
-- **Evidence Screenshot:** `TODO: [Chèn ảnh chụp Newman FR02-TC44]`
+- **GitHub Issue Link:** [#161](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/161)
+- **Evidence Screenshot:** `docs/hw06_screenshots/github_issues_hw06.png` & `docs/hw06_screenshots/newman_run_output.png`
 
 ---
 
@@ -156,8 +166,8 @@
 - **Actual Result:** `FR02-TC45` trả **`HTTP 200 OK`** và tiếp tục trả toàn bộ hồ sơ người dùng (kèm mật khẩu plaintext).
 - **Root Cause:** Middleware `authenticateToken` (`backend/server.js:100–110`) chỉ verify chữ ký JWT stateless bằng `jwt.verify(...)` mà không kiểm tra trạng thái `locked_until` hoặc `token_version` trong bảng `users`.
 - **Suggested Fix:** Kiểm tra `locked_until` (hoặc `token_version` tăng mỗi khi khóa/đổi mật khẩu) trong `authenticateToken` và trả `403 Forbidden` nếu tài khoản đang bị khóa.
-- **GitHub Issue Link:** `TODO: [Chèn link GitHub Issue sau khi mở]`
-- **Evidence Screenshot:** `TODO: [Chèn ảnh chụp Newman FR02-TC45]`
+- **GitHub Issue Link:** [#162](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/162)
+- **Evidence Screenshot:** `docs/hw06_screenshots/github_issues_hw06.png` & `docs/hw06_screenshots/newman_run_output.png`
 
 ---
 
@@ -179,8 +189,8 @@
 - **Actual Result:** Toàn bộ 15 test cases đều lọt xuống truy vấn SQLite và trả **`HTTP 401 Unauthorized`** (`expected response to have status code 400 but got 401`).
 - **Root Cause:** `backend/server.js:32–35` destructure thẳng `const { email, password } = req.body;` và chạy ngay `db.get(...)` mà không kiểm tra kiểu `string`, rỗng, độ dài tối đa 254 (RFC 5321), regex email hay ký tự điều khiển `\u0000`.
 - **Suggested Fix:** Bổ sung validator schema (`zod`/`joi` hoặc kiểm tra `typeof === "string"`, `.trim()`, regex email chuẩn, loại bỏ `\u0000`, `email.length <= 254`) ngay đầu route `/api/login` và trả `400 Bad Request` khi vi phạm.
-- **GitHub Issue Link:** `TODO: [Chèn link GitHub Issue sau khi mở]`
-- **Evidence Screenshot:** `TODO: [Chèn ảnh chụp Newman FR02-TC02 / FR02-TC33 / FR02-TC46]`
+- **GitHub Issue Link:** [#163](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/163)
+- **Evidence Screenshot:** `docs/hw06_screenshots/github_issues_hw06.png` & `docs/hw06_screenshots/newman_run_output.png`
 
 ---
 
@@ -211,8 +221,8 @@
   - `FR08-TC45`: Bắn 2 checkout song song trả **`statuses=[200,200]`** và tạo **2 đơn hàng trùng lặp** (`orders.length === 2`).
 - **Root Cause:** `backend/server.js:297–309` hoàn toàn không đọc `userCarts[userId]`, tin tưởng tuyệt đối `req.body.total_amount`, không xóa `userCarts[userId] = []`, và không có cơ chế khóa giao dịch/idempotency.
 - **Suggested Fix:** Đọc & khóa `userCarts[userId]`; từ chối `400` nếu rỗng; tự tính `total_amount` từ giá sản phẩm trong bảng `products` (SQLite); xóa giỏ nguyên tử trước khi/trong cùng giao dịch `INSERT INTO orders`.
-- **GitHub Issue Link:** `TODO: [Chèn link GitHub Issue sau khi mở]`
-- **Evidence Screenshot:** `TODO: [Chèn ảnh chụp Newman FR08-TC30 / FR08-TC45]`
+- **GitHub Issue Link:** [#164](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/164)
+- **Evidence Screenshot:** `docs/hw06_screenshots/github_issues_hw06.png` & `docs/hw06_screenshots/newman_run_output.png`
 
 ---
 
@@ -240,8 +250,8 @@
   - `backend/server.js:344–349` không gắn `authenticateToken` và không lọc `AND user_id = ?` (trừ `admin`).
   - `backend/server.js:102` chỉ viết `authHeader && authHeader.split(" ")[1]` mà không kiểm tra `authHeader.startsWith("Bearer ")`.
 - **Suggested Fix:** Gắn `authenticateToken` cho `GET /api/orders/:id`, kiểm tra `order.user_id === req.user.id || req.user.role === 'admin'`; tại `server.js:102` kiểm tra chặt `if (!authHeader || !authHeader.startsWith("Bearer ")) return res.status(401)...`.
-- **GitHub Issue Link:** `TODO: [Chèn link GitHub Issue sau khi mở]`
-- **Evidence Screenshot:** `TODO: [Chèn ảnh chụp Newman FR08-TC34 / FR08-TC42]`
+- **GitHub Issue Link:** [#165](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/165)
+- **Evidence Screenshot:** `docs/hw06_screenshots/github_issues_hw06.png` & `docs/hw06_screenshots/newman_run_output.png`
 
 ---
 
@@ -263,8 +273,8 @@
 - **Actual Result:** Cả 3 ca đều trả **`HTTP 200 OK`**: User thường đọc toàn bộ danh sách người dùng (`FR02-TC37`), toàn bộ đơn hàng toàn hệ thống kèm địa chỉ giao hàng (`FR08-TC43`), và tự ý xác nhận trạng thái đơn hàng (`FR08-TC36`).
 - **Root Cause:** `backend/server.js:494, 510, 525` chỉ gắn `authenticateToken` (kiểm tra JWT hợp lệ) mà hoàn toàn **thiếu middleware `requireAdmin`** kiểm tra `req.user.role === 'admin'`.
 - **Suggested Fix:** Tạo middleware `const requireAdmin = (req, res, next) => req.user?.role === 'admin' ? next() : res.status(403).json({ error: "Admin access required" });` và gắn cho toàn bộ route `/api/admin/*`.
-- **GitHub Issue Link:** `TODO: [Chèn link GitHub Issue sau khi mở]`
-- **Evidence Screenshot:** `TODO: [Chèn ảnh chụp Newman FR02-TC37 / FR08-TC36 / FR08-TC43]`
+- **GitHub Issue Link:** [#166](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/166)
+- **Evidence Screenshot:** `docs/hw06_screenshots/github_issues_hw06.png` & `docs/hw06_screenshots/newman_run_output.png`
 
 ---
 
@@ -290,8 +300,8 @@
   - `backend/server.js:550–551` cố tình mở cửa hậu: `if (currentStatus === "canceled" && status === "delivered") isValidTransition = true;`.
   - `backend/server.js:329` chỉ chặn `delivered || canceled` thay vì `if (order.status !== "pending" && order.status !== "confirmed")`.
 - **Suggested Fix:** Xóa hoàn toàn dòng `550–551` và sửa điều kiện dòng `329` thành `if (order.status !== "pending" && order.status !== "confirmed") return res.status(400).json({ error: "Cannot cancel this order." });`.
-- **GitHub Issue Link:** `TODO: [Chèn link GitHub Issue sau khi mở]`
-- **Evidence Screenshot:** `TODO: [Chèn ảnh chụp Newman FR08-TC25 / FR08-TC41]`
+- **GitHub Issue Link:** [#167](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/167)
+- **Evidence Screenshot:** `docs/hw06_screenshots/github_issues_hw06.png` & `docs/hw06_screenshots/newman_run_output.png`
 
 ---
 
@@ -314,8 +324,8 @@
 - **Actual Result:** Toàn bộ 13 test cases trả **`HTTP 200 OK`** và ghi thẳng giá trị âm/rỗng/`null`/Object/Array/`<script>alert('xss')</script>` vào bảng `orders`.
 - **Root Cause:** `backend/server.js:299–303` truyền trực tiếp `total_amount` và `shipping_address` từ `req.body` vào `INSERT INTO orders` mà không kiểm tra kiểu dữ liệu, độ dài, giá trị dương hay sanitize XSS.
 - **Suggested Fix:** Validate nghiêm ngặt `typeof shipping_address === "string"`, `trim().length` trong `[5, 500]`, sanitize HTML (`validator.escape` / DOMPurify), và loại bỏ việc tin tưởng `total_amount` từ client.
-- **GitHub Issue Link:** `TODO: [Chèn link GitHub Issue sau khi mở]`
-- **Evidence Screenshot:** `TODO: [Chèn ảnh chụp Newman FR08-TC03 / FR08-TC39 / FR08-TC46]`
+- **GitHub Issue Link:** [#168](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/168)
+- **Evidence Screenshot:** `docs/hw06_screenshots/github_issues_hw06.png` & `docs/hw06_screenshots/newman_run_output.png`
 
 ---
 
@@ -338,8 +348,8 @@
 - **Actual Result:** **`read ECONNRESET`** — vì `row.price.toString()` chạy bên trong callback bất đồng bộ `db.get(...)`, `null.toString()` văng **Uncaught `TypeError: Cannot read properties of null (reading 'toString')`**, làm **thoát hẳn tiến trình `node server.js` (`exit code 1`)** và làm toàn bộ hệ thống ngừng hoạt động (mọi request sau đó nhận `connect ECONNREFUSED 127.0.0.1:3000`). Kết hợp với `BUG-14` (không cần Auth trên `POST /api/products`), bất kỳ kẻ tấn công ẩn danh nào cũng đánh sập được toàn bộ server chỉ bằng 2 HTTP requests!
 - **Root Cause:** `backend/server.js:162`: `if (row.id % 2 === 0) row.price = row.price.toString();` gọi `.toString()` không kiểm tra `null` bên trong callback `db.get`, kết hợp `server.js:168` không validate `price`.
 - **Suggested Fix:** Xóa hoàn toàn dòng `162` (`if (row.id % 2 === 0) ...`), bổ sung validation bắt buộc `price > 0` trên `POST/PUT /api/products`, và thêm `NOT NULL` trên cột `price` trong schema SQLite.
-- **GitHub Issue Link:** `TODO: [Chèn link GitHub Issue sau khi mở]`
-- **Evidence Screenshot:** `TODO: [Chèn ảnh chụp Newman FR15-TC42 + terminal crash exit code 1]`
+- **GitHub Issue Link:** [#169](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/169)
+- **Evidence Screenshot:** `docs/hw06_screenshots/github_issue_169_dos.png`, `docs/hw06_screenshots/github_issues_hw06.png` & `docs/hw06_screenshots/newman_run_output.png`
 
 ---
 
@@ -365,8 +375,8 @@
   ```js
   db.all("SELECT * FROM products WHERE name LIKE ?", [`%${searchQuery}%`], (err, rows) => { ... });
   ```
-- **GitHub Issue Link:** `TODO: [Chèn link GitHub Issue sau khi mở]`
-- **Evidence Screenshot:** `TODO: [Chèn ảnh chụp Newman FR15-TC44]`
+- **GitHub Issue Link:** [#170](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/170)
+- **Evidence Screenshot:** `docs/hw06_screenshots/github_issues_hw06.png` & `docs/hw06_screenshots/newman_run_output.png`
 
 ---
 
@@ -389,8 +399,8 @@
 - **Actual Result:** Toàn bộ **7/7 test cases đều trả `HTTP 200 OK`**: khách vãng lai & user thường thêm sản phẩm giả (`TC29`, `TC33`), hạ giá sản phẩm từ `500000` xuống `1` VND (`TC34`), và xóa vĩnh viễn sản phẩm (`TC30`, `TC35`).
 - **Root Cause:** `backend/server.js:167, 179, 191` khai báo thẳng `app.post/put/delete("/api/products...", (req, res) => ...)` mà **hoàn toàn bỏ quên cả `authenticateToken` lẫn kiểm tra `role === 'admin'`**.
 - **Suggested Fix:** Gắn cặp middleware `(authenticateToken, requireAdmin)` cho cả 3 endpoints `POST /api/products`, `PUT /api/products/:id`, `DELETE /api/products/:id`.
-- **GitHub Issue Link:** `TODO: [Chèn link GitHub Issue sau khi mở]`
-- **Evidence Screenshot:** `TODO: [Chèn ảnh chụp Newman FR15-TC29 / FR15-TC34 / FR15-TC35]`
+- **GitHub Issue Link:** [#171](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/171)
+- **Evidence Screenshot:** `docs/hw06_screenshots/github_issues_hw06.png` & `docs/hw06_screenshots/newman_run_output.png`
 
 ---
 
@@ -410,8 +420,8 @@
 - **Actual Result:** `FR15-TC41` trả `200 OK` nhưng `"price": "150000"` kiểu **`string`** (`server.js:162 cast price to string on even id=42: expected '150000' to be a number`), gây sai lệch phép cộng/so sánh giá phía Frontend (vd `"150000" + 50000 === "15000050000"`).
 - **Root Cause:** `backend/server.js:162`: `if (row.id % 2 === 0) row.price = row.price.toString();`.
 - **Suggested Fix:** Xóa dòng `backend/server.js:162` để giữ nguyên kiểu `number` nhất quán cho mọi ID sản phẩm.
-- **GitHub Issue Link:** `TODO: [Chèn link GitHub Issue sau khi mở]`
-- **Evidence Screenshot:** `TODO: [Chèn ảnh chụp Newman FR15-TC41 vs FR15-TC17]`
+- **GitHub Issue Link:** [#172](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/172)
+- **Evidence Screenshot:** `docs/hw06_screenshots/github_issues_hw06.png` & `docs/hw06_screenshots/newman_run_output.png`
 
 ---
 
@@ -446,8 +456,8 @@
   - `backend/server.js:181, 192`: không kiểm tra `if (this.changes === 0) return res.status(404)...`.
   - `backend/server.js:168–188`: thiếu toàn bộ input validation, foreign-key check `categories`, sanitize XSS và giữ giá trị cũ khi Partial `PUT`.
 - **Suggested Fix:** Trả `404` khi `!row` hoặc `this.changes === 0`; thêm lớp validation đầu vào nghiêm ngặt (chỉ chấp nhận `imageUrl` bắt đầu bằng `http://`/`https://` hoặc `""`, `typeof price === "number" && price > 0`, `1 <= name.trim().length <= 255`, tồn tại `category_id`, sanitize HTML); bật `PRAGMA foreign_keys = ON`.
-- **GitHub Issue Link:** `TODO: [Chèn link GitHub Issue sau khi mở]`
-- **Evidence Screenshot:** `TODO: [Chèn ảnh chụp Newman FR15-TC27 / FR15-TC38 / FR15-TC43 / FR15-TC45]`
+- **GitHub Issue Link:** [#173](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/173)
+- **Evidence Screenshot:** `docs/hw06_screenshots/github_issues_hw06.png` & `docs/hw06_screenshots/newman_run_output.png`
 
 ---
 
@@ -476,5 +486,5 @@
   - Malformed JSON: Trả `HTTP 400 Bad Request` nhưng dưới dạng HTML lộ toàn bộ stack trace `node_modules\body-parser\lib\types\json.js`.
 - **Root Cause:** Trên Express 5 (`express@^5.2.1`) + `body-parser@^2.2.2` (`server.js:12`), khi thiếu `Content-Type: application/json`, `req.body` là `undefined` (khác với `{}` trên Express 4); đồng thời ứng dụng không đăng ký global error-handling middleware `(err, req, res, next)` nên Express mặc định in toàn bộ stack trace ra HTML.
 - **Suggested Fix:** Thêm global JSON error handler `(err, req, res, next)` sau `app.use(bodyParser.json())` để bắt `SyntaxError` (trả `400` JSON sạch) và chuẩn hóa `req.body = req.body || {}` (hoặc trả `400`/`415` nếu thiếu `Content-Type: application/json`).
-- **GitHub Issue Link:** `TODO: [Chèn link GitHub Issue sau khi mở]`
-- **Evidence Screenshot:** `TODO: [Chèn ảnh chụp Newman FR02-TC15 / FR15-TC16]`
+- **GitHub Issue Link:** [#174](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/174)
+- **Evidence Screenshot:** `docs/hw06_screenshots/github_issues_hw06.png` & `docs/hw06_screenshots/newman_run_output.png`
