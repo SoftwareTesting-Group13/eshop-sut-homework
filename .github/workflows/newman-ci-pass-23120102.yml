@@ -1,0 +1,59 @@
+name: HW06 CI Pass - 23120102
+
+on:
+  push:
+    branches:
+      - hw04/23120102
+
+permissions:
+  contents: read
+
+jobs:
+  newman-pass:
+    name: Newman passing smoke suite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install backend dependencies
+        run: npm ci --prefix backend
+      - name: Install Newman and HTML reporter
+        run: npm install --global newman newman-reporter-htmlextra
+      - name: Start the seeded backend
+        run: |
+          mkdir -p reports
+          nohup node backend/server.js > reports/backend-startup.log 2>&1 &
+          for i in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:3000/api/products > /dev/null; then
+              echo "Backend is ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat reports/backend-startup.log
+          exit 1
+      - name: Run passing smoke suite
+        env:
+          STUDENT_ID: ${{ secrets.STUDENT_ID }}
+        run: |
+          test -n "$STUDENT_ID"
+          newman run HW06_Submission_Kit/EShop_HW06_CI.postman_collection.json \
+            --folder "CI Passing Smoke" \
+            --env-var "baseUrl=http://127.0.0.1:3000" \
+            --env-var "studentId=$STUDENT_ID" \
+            --reporters=cli,htmlextra \
+            --reporter-htmlextra-export reports/newman-passing.html \
+            --reporter-htmlextra-omitHeaders \
+            --reporter-htmlextra-omitRequestBodies \
+            --reporter-htmlextra-omitResponseBodies
+      - name: Upload Newman report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-passing-23120102-${{ github.run_number }}
+          path: reports/*.html
+          if-no-files-found: warn
