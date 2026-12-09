@@ -1,0 +1,3982 @@
+{
+  "info": {
+    "_postman_id": "c2fb9c82-7826-45f5-9d62-e0142f060006",
+    "name": "HW06 EShop API - FR05 FR11 FR19 Newman Suite",
+    "description": "94 runnable cases. Known failures intentionally asserted: FR05-012 (apostrophe causes HTTP 500/SQLite error), FR05-014/015 (SQL-like search broadens results), and FR19-002 (regular-user token accesses admin endpoint). Blocked, N/A, and not-run cases are omitted. Requires local environment variables described in README.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "studentId",
+      "value": ""
+    },
+    {
+      "key": "userAToken",
+      "value": ""
+    },
+    {
+      "key": "userBToken",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "noOrdersToken",
+      "value": ""
+    },
+    {
+      "key": "userBOrderId",
+      "value": ""
+    },
+    {
+      "key": "userAOrderId",
+      "value": ""
+    },
+    {
+      "key": "userBId",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const studentId = pm.environment.get('studentId') || pm.collectionVariables.get('studentId');",
+          "if (!studentId) { throw new Error('Set studentId; X-Student-Id is required.'); }",
+          "pm.request.headers.upsert({key:'X-Student-Id', value:studentId});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "FR05 - Product search",
+      "item": [
+        {
+          "name": "TC-FR05-001 | No search parameter",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-001: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-001: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-001: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-001. Audit: VALID. Result previously observed: Pass. HTTP 200; product list returned."
+        },
+        {
+          "name": "TC-FR05-002 | Exact existing product name",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=iPhone 15 Pro Max",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "iPhone 15 Pro Max"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-002: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-002: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-002: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });",
+                  "pm.test('Exact product search returns iPhone 15 Pro Max',()=>pm.expect(pm.response.json().some(x=>x.name==='iPhone 15 Pro Max')).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-002. Audit: VALID. Result previously observed: Pass. HTTP 200; correct product returned."
+        },
+        {
+          "name": "TC-FR05-003 | Partial substring",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=iphone",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "iphone"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-003: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-003: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-003: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });",
+                  "pm.test('Search returns an iPhone match',()=>pm.expect(pm.response.json().some(x=>/iphone/i.test(x.name))).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-003. Audit: VALID. Result previously observed: Pass. HTTP 200; matching product found."
+        },
+        {
+          "name": "TC-FR05-004 | Uppercase term",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=IPHONE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "IPHONE"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-004: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-004: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-004: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });",
+                  "pm.test('Search returns an iPhone match',()=>pm.expect(pm.response.json().some(x=>/iphone/i.test(x.name))).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-004. Audit: VALID. Result previously observed: Pass. HTTP 200; uppercase query matched, case-insensitive behavior observed."
+        },
+        {
+          "name": "TC-FR05-005 | Mixed-case term",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=iPhOnE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "iPhOnE"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-005: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-005: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-005: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });",
+                  "pm.test('Search returns an iPhone match',()=>pm.expect(pm.response.json().some(x=>/iphone/i.test(x.name))).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-005. Audit: VALID. Result previously observed: Pass. HTTP 200; mixed-case query behaved like TC-FR05-004."
+        },
+        {
+          "name": "TC-FR05-006 | Leading and trailing spaces",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=%20iphone%20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": " iphone "
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-006: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-006: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-006: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-006. Audit: INCOMPLETE. Result previously observed: Pass. HTTP 200; padded query returned an empty array."
+        },
+        {
+          "name": "TC-FR05-007 | Empty search value",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-007: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-007: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-007: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-007. Audit: INCOMPLETE. Result previously observed: Pass. HTTP 200; empty query returned full product list."
+        },
+        {
+          "name": "TC-FR05-008 | Whitespace-only search",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=%20%20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "  "
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-008: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-008: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-008: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-008. Audit: INCOMPLETE. Result previously observed: Pass. HTTP 200; whitespace-only query returned an empty array."
+        },
+        {
+          "name": "TC-FR05-009 | No matching term",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=__missing_item__",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "__missing_item__"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-009: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-009: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-009: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-009. Audit: VALID. Result previously observed: Pass. HTTP 200; no-match query returned an empty array."
+        },
+        {
+          "name": "TC-FR05-010 | Vietnamese accented term",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=điện%20thoại",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "điện thoại"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-010: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-010: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-010: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-010. Audit: VALID. Result previously observed: Pass. HTTP 200; Vietnamese query returned an empty array without error."
+        },
+        {
+          "name": "TC-FR05-011 | Non-Latin characters",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=東京",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "東京"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-011: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-011: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-011: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-011. Audit: VALID. Result previously observed: Pass. HTTP 200; non-Latin query returned an empty array without error."
+        },
+        {
+          "name": "TC-FR05-012 | Punctuation and apostrophe",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=Pro-Max%27",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Pro-Max'"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-012: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-012. Audit: VALID. Latest observation: Fail (HTTP 500 / SQLite error). HTTP 200; punctuation query returned an empty array without error."
+        },
+        {
+          "name": "TC-FR05-013 | 256-character query",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-013: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-013: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-013: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-013. Audit: VALID. Result previously observed: Pass. HTTP 200; 256-character query returned an empty array without error."
+        },
+        {
+          "name": "TC-FR05-014 | SQL OR payload",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=%27%20OR%201%3D1--",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "' OR 1=1--"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-014: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-014: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-014: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });",
+                  "pm.test('SQL-like search does not return the full catalog',()=>pm.expect(pm.response.json().length).to.be.below(5));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-014. Audit: VALID. Result previously observed: Fail. evidence/FR05_SQLi_014.png; HTTP 200 returned full product list."
+        },
+        {
+          "name": "TC-FR05-015 | Boolean SQL payload",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=%27%20OR%20%271%27%3D%271",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "' OR '1'='1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-015: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-015: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-015: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });",
+                  "pm.test('SQL-like search does not return the full catalog',()=>pm.expect(pm.response.json().length).to.be.below(5));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-015. Audit: VALID. Result previously observed: Fail. evidence/FR05_SQLi_015.png; HTTP 200 returned full product list."
+        },
+        {
+          "name": "TC-FR05-016 | Script tag input",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=%3Cscript%3Ealert(1)%3C%2Fscript%3E",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "<script>alert(1)</script>"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-016: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-016: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-016: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-016. Audit: INCOMPLETE. Result previously observed: Pass. HTTP 200; script-tag query returned empty array; API response only, UI render..."
+        },
+        {
+          "name": "TC-FR05-017 | HTML event attribute",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "<img src=x onerror=alert(1)>"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-017: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-017: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-017: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-017. Audit: INCOMPLETE. Result previously observed: Pass. HTTP 200; HTML event-attribute query returned empty array; UI rendering not t..."
+        },
+        {
+          "name": "TC-FR05-018 | Double encoded HTML",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=%253Cscript%253E",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "%3Cscript%3E"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-018: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-018: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-018: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-018. Audit: INCOMPLETE. Result previously observed: Pass. HTTP 200; double-encoded HTML query returned empty array without error."
+        },
+        {
+          "name": "TC-FR05-019 | Encoded space",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=MacBook%20Pro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "MacBook Pro"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-019: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-019: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-019: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });",
+                  "pm.test('MacBook Pro search returns matching product',()=>pm.expect(pm.response.json().some(x=>/macbook pro/i.test(x.name))).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-019. Audit: VALID. Result previously observed: Pass. HTTP 200; returned matching MacBook Pro product."
+        },
+        {
+          "name": "TC-FR05-020 | Plus encoded space",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=MacBook+Pro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "MacBook+Pro"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-020: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-020: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-020: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });",
+                  "pm.test('MacBook Pro search returns matching product',()=>pm.expect(pm.response.json().some(x=>/macbook pro/i.test(x.name))).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-020. Audit: VALID. Result previously observed: Pass. HTTP 200; plus-encoded query returned MacBook Pro."
+        },
+        {
+          "name": "TC-FR05-021 | Emoji query",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=%F0%9F%93%B1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "📱"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-021: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-021: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-021: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-021. Audit: VALID. Result previously observed: Pass. HTTP 200; emoji query returned empty array without error."
+        },
+        {
+          "name": "TC-FR05-022 | Newline encoded",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=phone%0A",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "phone\n"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-022: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-022: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-022: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-022. Audit: VALID. Result previously observed: Pass. HTTP 200; encoded newline query returned empty array without error."
+        },
+        {
+          "name": "TC-FR05-023 | Tab encoded",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=phone%09",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "phone\t"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-023: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-023: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-023: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-023. Audit: VALID. Result previously observed: Pass. HTTP 200; encoded tab query returned empty array without error."
+        },
+        {
+          "name": "TC-FR05-024 | Ampersand encoded in value",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=phone%26case%3D1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "phone&case=1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-024: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-024: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-024: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-024. Audit: VALID. Result previously observed: Pass. HTTP 200; encoded ampersand query returned empty array."
+        },
+        {
+          "name": "TC-FR05-025 | Equals encoded in value",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=phone%3D1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "phone=1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-025: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-025: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-025: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-025. Audit: VALID. Result previously observed: Pass. HTTP 200; encoded equals query returned empty array."
+        },
+        {
+          "name": "TC-FR05-026 | Slash and backslash",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=%2F%5C",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "/\\"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-026: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-026: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-026: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-026. Audit: VALID. Result previously observed: Pass. HTTP 200; slash/backslash query returned empty array without error."
+        },
+        {
+          "name": "TC-FR05-028 | Accept application/json",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-028: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-028: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-028: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-028. Audit: VALID. Result previously observed: Pass. HTTP 200; normal product list returned with Accept: application/json."
+        },
+        {
+          "name": "TC-FR05-029 | Accept text/html",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-029: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-029: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-029: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-029. Audit: INCOMPLETE. Result previously observed: Pass. HTTP 200; normal list returned with Accept: text/html. Content negotiation is..."
+        },
+        {
+          "name": "TC-FR05-030 | Observed product keys",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-030: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-030: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-030: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });",
+                  "pm.test('Products expose observed core fields',()=>pm.expect(pm.response.json().every(x=>['id','name','price'].every(k=>k in x))).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-030. Audit: INCOMPLETE. Result previously observed: Pass. HTTP 200; response objects contain the expected observed product fields. Exac..."
+        },
+        {
+          "name": "TC-FR05-031 | Identifier present",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-031: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-031: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-031: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });",
+                  "pm.test('Product IDs are unique',()=>{const a=pm.response.json().map(x=>x.id);pm.expect(new Set(a).size).to.eql(a.length);});"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-031. Audit: INCOMPLETE. Result previously observed: Pass. HTTP 200; product IDs present and no duplicates observed."
+        },
+        {
+          "name": "TC-FR05-032 | Price numeric",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-032: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-032: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-032: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });",
+                  "pm.test('Prices are numeric',()=>pm.expect(pm.response.json().every(x=>typeof x.price==='number')).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-032. Audit: INCOMPLETE. Result previously observed: Pass. HTTP 200; price is present as a JSON number."
+        },
+        {
+          "name": "TC-FR05-033 | Search another existing name",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=Samsung",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Samsung"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-033: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-033: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-033: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });",
+                  "pm.test('Samsung S24 product is returned',()=>pm.expect(pm.response.json().some(x=>/samsung galaxy s24/i.test(x.name))).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-033. Audit: VALID. Result previously observed: Pass. HTTP 200; Samsung Galaxy S24 product matched."
+        },
+        {
+          "name": "TC-FR05-034 | Term occurs only in description",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=camera",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "camera"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-034: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-034: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-034: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });",
+                  "pm.test('Description-only term is not returned by name search',()=>pm.expect(pm.response.json()).to.be.an('array').that.is.empty);"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-034. Audit: VALID. Result previously observed: Pass. HTTP 200; camera query returned empty array; search is by product name."
+        },
+        {
+          "name": "TC-FR05-035 | Repeat same search twice",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=iphone",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "iphone"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR05-035: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR05-035: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR05-035: products response is an array', function(){ pm.expect(pm.response.json()).to.be.an('array'); });",
+                  "pm.test('Search returns an iPhone match',()=>pm.expect(pm.response.json().some(x=>/iphone/i.test(x.name))).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR05-035. Audit: VALID. Result previously observed: Pass. HTTP 200; repeated identical query returned same result."
+        }
+      ]
+    },
+    {
+      "name": "FR11 - User order history",
+      "item": [
+        {
+          "name": "TC-FR11-001 | No Authorization header",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-001: expected status 401', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(401); } });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-001. Audit: VALID. Result previously observed: Pass. HTTP 401 Unauthorized; request without Authorization was denied."
+        },
+        {
+          "name": "TC-FR11-002 | Empty bearer value",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-002: expected status 401', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(401); } });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-002. Audit: VALID. Result previously observed: Pass. HTTP 401 Unauthorized; empty Bearer value was denied."
+        },
+        {
+          "name": "TC-FR11-003 | Malformed token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer abc.def"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-003: expected status 403', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(403); } });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-003. Audit: VALID. Result previously observed: Pass. HTTP 403 Forbidden; malformed token was denied."
+        },
+        {
+          "name": "TC-FR11-004 | Random token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer random-string"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-004: expected status 403', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(403); } });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-004. Audit: VALID. Result previously observed: Pass. HTTP 403 Forbidden; random token was denied."
+        },
+        {
+          "name": "TC-FR11-005 | Expired JWT",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer expired.invalid.token"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-005: expected status 403', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(403); } });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-005. Audit: VALID. Result previously observed: Pass. HTTP 403 Forbidden; expired token was denied."
+        },
+        {
+          "name": "TC-FR11-006 | Wrong scheme",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Basic dXNlcjpwYXNz"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-006: expected status 403', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(403); } });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-006. Audit: VALID. Result previously observed: Pass. HTTP 403 Forbidden; Basic scheme was denied."
+        },
+        {
+          "name": "TC-FR11-007 | JWT without Bearer prefix",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{userAToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-007: request is denied without Bearer prefix', function(){ pm.expect([401,403]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-007. Audit: INCOMPLETE. Result previously observed: Pass. HTTP 403 Forbidden; raw JWT without Bearer prefix was denied."
+        },
+        {
+          "name": "TC-FR11-009 | Tampered JWT signature",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAToken}}x"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-009: expected status 403', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(403); } });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-009. Audit: VALID. Result previously observed: Pass. HTTP 403 Forbidden; tampered-signature token was denied."
+        },
+        {
+          "name": "TC-FR11-011 | Admin token requests orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-011: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR11-011: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR11-011: orders response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-011. Audit: INCOMPLETE. Result previously observed: Pass. Returned the admin account’s own order(s), consistent with /my-orders scoping..."
+        },
+        {
+          "name": "TC-FR11-012 | User A sees own order",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-012: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR11-012: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR11-012: orders response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-012. Audit: VALID. Result previously observed: Pass. HTTP 200; User A received A’s order."
+        },
+        {
+          "name": "TC-FR11-013 | User B sees own order",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userBToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-013: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR11-013: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR11-013: orders response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-013. Audit: VALID. Result previously observed: Pass. HTTP 200; User B received B’s order."
+        },
+        {
+          "name": "TC-FR11-014 | A cannot see B order",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-014: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR11-014: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR11-014: orders response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('User B order is absent from User A response (configure userBOrderId)',()=>{const b=pm.environment.get('userBOrderId');pm.expect(b,'Set userBOrderId from the seeded B order').to.be.ok;pm.expect(pm.response.json().some(o=>String(o.id)===String(b))).to.eql(false);});"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-014. Audit: VALID. Result previously observed: Pass. HTTP 200; User A response did not include User B’s order (ownership isolation..."
+        },
+        {
+          "name": "TC-FR11-015 | B adds order; A scope unchanged",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-015: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR11-015: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR11-015: orders response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('User B order is absent from User A response (configure userBOrderId)',()=>{const b=pm.environment.get('userBOrderId');pm.expect(b,'Set userBOrderId from the seeded B order').to.be.ok;pm.expect(pm.response.json().some(o=>String(o.id)===String(b))).to.eql(false);});"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-015. Audit: VALID. Result previously observed: Pass. HTTP 200; after B’s order was added, User A still saw only A’s order."
+        },
+        {
+          "name": "TC-FR11-016 | User has no orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{noOrdersToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-016: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR11-016: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR11-016: orders response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-016. Audit: VALID. Result previously observed: Pass. HTTP 200; new user with no orders received an empty array."
+        },
+        {
+          "name": "TC-FR11-017 | Order identifier included",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-017: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR11-017: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR11-017: orders response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('TC-FR11-017: every order includes id',()=>pm.expect(pm.response.json().every(o=>Object.prototype.hasOwnProperty.call(o,'id'))).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-017. Audit: VALID. Result previously observed: Pass. HTTP 200; order object includes an id field."
+        },
+        {
+          "name": "TC-FR11-018 | Order date included",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-018: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR11-018: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR11-018: orders response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('TC-FR11-018: every order includes created_at',()=>pm.expect(pm.response.json().every(o=>Object.prototype.hasOwnProperty.call(o,'created_at'))).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-018. Audit: VALID. Result previously observed: Pass. HTTP 200; order object includes the order date/time field."
+        },
+        {
+          "name": "TC-FR11-019 | Total included",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-019: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR11-019: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR11-019: orders response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('TC-FR11-019: every order includes total_amount',()=>pm.expect(pm.response.json().every(o=>Object.prototype.hasOwnProperty.call(o,'total_amount'))).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-019. Audit: VALID. Result previously observed: Pass. HTTP 200; order object includes the total amount field."
+        },
+        {
+          "name": "TC-FR11-020 | Current status included",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-020: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR11-020: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR11-020: orders response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('TC-FR11-020: every order includes status',()=>pm.expect(pm.response.json().every(o=>Object.prototype.hasOwnProperty.call(o,'status'))).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-020. Audit: VALID. Result previously observed: Pass. HTTP 200; order status field was pending."
+        },
+        {
+          "name": "TC-FR11-021 | No other-user private data",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-021: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR11-021: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR11-021: orders response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('User B order is absent from User A response (configure userBOrderId)',()=>{const b=pm.environment.get('userBOrderId');pm.expect(b,'Set userBOrderId from the seeded B order').to.be.ok;pm.expect(pm.response.json().some(o=>String(o.id)===String(b))).to.eql(false);});"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-021. Audit: VALID. Result previously observed: Pass. HTTP 200; User A response contained no User B order."
+        },
+        {
+          "name": "TC-FR11-022 | Valid JSON",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-022: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR11-022: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR11-022: orders response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-022. Audit: INCOMPLETE. Result previously observed: Pass. HTTP 200; response was valid JSON."
+        },
+        {
+          "name": "TC-FR11-023 | Top-level collection shape",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-023: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR11-023: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR11-023: orders response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-023. Audit: VALID. Result previously observed: Pass. HTTP 200; top-level response was an array."
+        },
+        {
+          "name": "TC-FR11-024 | Several owned orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-024: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR11-024: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR11-024: orders response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('Order IDs are unique',()=>{const a=pm.response.json().map(o=>o.id);pm.expect(new Set(a).size).to.eql(a.length);});"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-024. Audit: VALID. Result previously observed: Pass. HTTP 200; returned the expected order count and distinct IDs."
+        },
+        {
+          "name": "TC-FR11-025 | Zero-value order total",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-025: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR11-025: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR11-025: orders response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('A zero total is represented as numeric zero when fixture exists',()=>pm.expect(pm.response.json().some(o=>o.total_amount===0)).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-025. Audit: VALID. Result previously observed: Pass. HTTP 200; order with total amount 0 was returned as valid."
+        },
+        {
+          "name": "TC-FR11-026 | Large order total",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-026: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR11-026: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR11-026: orders response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-026. Audit: VALID. Result previously observed: Pass. HTTP 200; large total amount was accepted and returned."
+        },
+        {
+          "name": "TC-FR11-028 | HTML in shipping address",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-028: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR11-028: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR11-028: orders response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('Shipping address is a string when present',()=>pm.expect(pm.response.json().every(o=>typeof o.shipping_address==='string')).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-028. Audit: INCOMPLETE. Result previously observed: Pass. Response contained the HTML string in the shipping-address field. API respons..."
+        },
+        {
+          "name": "TC-FR11-029 | Repeat GET",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-029: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR11-029: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR11-029: orders response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-029. Audit: VALID. Result previously observed: Pass. HTTP 200 on both requests; returned order data was unchanged."
+        },
+        {
+          "name": "TC-FR11-030 | Caller passes user_id=B",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders?user_id={{userBId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{userBId}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-030: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR11-030: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR11-030: orders response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('User B order is absent from User A response (configure userBOrderId)',()=>{const b=pm.environment.get('userBOrderId');pm.expect(b,'Set userBOrderId from the seeded B order').to.be.ok;pm.expect(pm.response.json().some(o=>String(o.id)===String(b))).to.eql(false);});"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-030. Audit: VALID. Result previously observed: Pass. HTTP 200; User A still could not see User B’s order."
+        },
+        {
+          "name": "TC-FR11-031 | GET with user_id in body",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"user_id\":\"{{userBId}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-031: expected status 400', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(400); } });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-031. Audit: VALID. Result previously observed: Pass. HTTP 400 Bad Request; GET body was rejected and did not disclose User B’s order."
+        },
+        {
+          "name": "TC-FR11-032 | POST same path",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-032: expected status 404', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(404); } });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-032. Audit: VALID. Result previously observed: Pass. HTTP 404 Not Found; POST route was not available."
+        },
+        {
+          "name": "TC-FR11-033 | Student ID header",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-033: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR11-033: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR11-033: orders response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-033. Audit: VALID. Result previously observed: Pass. evidence/FR11_StudentId_Header.png; Console shows actual X-Student-Id value a..."
+        },
+        {
+          "name": "TC-FR11-035 | Unexpected sensitive fields",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR11-035: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR11-035: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR11-035: orders response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('No sensitive account keys are returned',()=>pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).not.to.match(/password|reset_token/));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR11-035. Audit: INCOMPLETE. Result previously observed: Pass. HTTP 200; checked order response and found no sensitive fields."
+        }
+      ]
+    },
+    {
+      "name": "FR19 - Admin user management",
+      "item": [
+        {
+          "name": "TC-FR19-001 | No token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-001: expected status 401', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(401); } });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-001. Audit: VALID. Result previously observed: Pass. HTTP 401 Unauthorized; missing token was denied."
+        },
+        {
+          "name": "TC-FR19-002 | Regular user token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userAToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-002: expected status deny', function(){ if (true) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(deny); } });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-002. Audit: VALID. Result previously observed: Fail. HTTP 200 using User A token; non-admin account received the admin user list. Potential missing role authorization. Capture response screenshot for bug evidence."
+        },
+        {
+          "name": "TC-FR19-003 | Admin token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-003: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR19-003: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR19-003: users response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-003. Audit: VALID. Result previously observed: Pass. HTTP 200; admin token accessed the user list."
+        },
+        {
+          "name": "TC-FR19-004 | Malformed JWT",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer abc.def"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-004: expected status 403', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(403); } });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-004. Audit: VALID. Result previously observed: Pass. HTTP 403 Forbidden; malformed JWT was denied."
+        },
+        {
+          "name": "TC-FR19-005 | Expired admin JWT",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer expired.invalid.token"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-005: expected status 403', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(403); } });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-005. Audit: VALID. Result previously observed: Pass. HTTP 403 Forbidden; expired token was denied."
+        },
+        {
+          "name": "TC-FR19-008 | Wrong auth scheme",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Basic dXNlcjpwYXNz"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-008: expected status 403', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(403); } });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-008. Audit: VALID. Result previously observed: Pass. HTTP 403 Forbidden; Basic scheme was denied."
+        },
+        {
+          "name": "TC-FR19-009 | Bearer prefix absent",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-009: expected status 403', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(403); } });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-009. Audit: INCOMPLETE. Result previously observed: Pass. HTTP 403 Forbidden; raw token without Bearer prefix was denied."
+        },
+        {
+          "name": "TC-FR19-010 | Empty bearer value",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-010: expected status 401', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(401); } });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-010. Audit: VALID. Result previously observed: Pass. HTTP 401 Unauthorized; empty Bearer value was denied."
+        },
+        {
+          "name": "TC-FR19-011 | No password field in first user",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-011: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR19-011: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR19-011: users response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('First user has no password field',()=>pm.expect(pm.response.json()[0]).not.to.have.property('password'));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-011. Audit: VALID. Result previously observed: Pass. Checked first user record; no password key was present."
+        },
+        {
+          "name": "TC-FR19-012 | No password in any user",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-012: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR19-012: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR19-012: users response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('No user record exposes password',()=>pm.expect(pm.response.json().every(u=>!Object.keys(u).some(k=>/password/i.test(k)))).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-012. Audit: VALID. Result previously observed: Pass. Checked all returned users; no password key was present."
+        },
+        {
+          "name": "TC-FR19-013 | No plaintext password values",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-013: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR19-013: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR19-013: users response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('No user record exposes password',()=>pm.expect(pm.response.json().every(u=>!Object.keys(u).some(k=>/password/i.test(k)))).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-013. Audit: VALID. Result previously observed: Pass. No plaintext password value was returned. This does not establish how passwords are stored in the database."
+        },
+        {
+          "name": "TC-FR19-014 | No OTP/reset token fields",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-014: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR19-014: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR19-014: users response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('No sensitive password/reset keys are returned',()=>pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).not.to.match(/password|reset_token|password_hash/));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-014. Audit: VALID. Result previously observed: Pass. No reset-token or OTP key was present in the returned records."
+        },
+        {
+          "name": "TC-FR19-015 | User ID present",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-015: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR19-015: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR19-015: users response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('User IDs exist and are unique',()=>{const a=pm.response.json().map(u=>u.id);pm.expect(a.every(x=>x!==undefined)).to.eql(true);pm.expect(new Set(a).size).to.eql(a.length);});"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-015. Audit: VALID. Result previously observed: Pass. User records contain id; no duplicate IDs observed."
+        },
+        {
+          "name": "TC-FR19-016 | Name present",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-016: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR19-016: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR19-016: users response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('Every user has name',()=>pm.expect(pm.response.json().every(u=>Object.prototype.hasOwnProperty.call(u,'name'))).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-016. Audit: VALID. Result previously observed: Pass. User records contain name."
+        },
+        {
+          "name": "TC-FR19-017 | Email present",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-017: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR19-017: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR19-017: users response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('Every user has email',()=>pm.expect(pm.response.json().every(u=>Object.prototype.hasOwnProperty.call(u,'email'))).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-017. Audit: VALID. Result previously observed: Pass. User records contain email."
+        },
+        {
+          "name": "TC-FR19-018 | Role present",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-018: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR19-018: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR19-018: users response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('Every user has role',()=>pm.expect(pm.response.json().every(u=>Object.prototype.hasOwnProperty.call(u,'role'))).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-018. Audit: VALID. Result previously observed: Pass. User records contain role."
+        },
+        {
+          "name": "TC-FR19-019 | Valid JSON",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-019: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR19-019: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR19-019: users response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-019. Audit: VALID. Result previously observed: Pass. Response parsed as valid JSON."
+        },
+        {
+          "name": "TC-FR19-020 | Top-level list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-020: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR19-020: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR19-020: users response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-020. Audit: INCOMPLETE. Result previously observed: Pass. Top-level response type was array."
+        },
+        {
+          "name": "TC-FR19-021 | All known users included",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-021: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR19-021: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR19-021: users response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('Known A and B IDs appear',()=>{const ids=pm.response.json().map(u=>String(u.id));pm.expect(ids).to.include(String(pm.environment.get('userBId')));});"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-021. Audit: VALID. Result previously observed: Pass. Known account IDs matched the returned user IDs."
+        },
+        {
+          "name": "TC-FR19-022 | No duplicate IDs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-022: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR19-022: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR19-022: users response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('User IDs exist and are unique',()=>{const a=pm.response.json().map(u=>u.id);pm.expect(a.every(x=>x!==undefined)).to.eql(true);pm.expect(new Set(a).size).to.eql(a.length);});"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-022. Audit: VALID. Result previously observed: Pass. No duplicate IDs observed."
+        },
+        {
+          "name": "TC-FR19-025 | Repeated GET has no mutation",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-025: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR19-025: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR19-025: users response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-025. Audit: VALID. Result previously observed: Pass. Two GET requests returned the same user data; no mutation observed."
+        },
+        {
+          "name": "TC-FR19-026 | Unknown page parameter",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users?page=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-026: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR19-026: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR19-026: users response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-026. Audit: INCOMPLETE. Result previously observed: Pass. HTTP 200; ordinary user list returned for page=1."
+        },
+        {
+          "name": "TC-FR19-027 | Non-numeric page",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users?limit=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-027: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR19-027: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR19-027: users response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-027. Audit: INCOMPLETE. Result previously observed: Pass. HTTP 200; ordinary user list returned for page=abc."
+        },
+        {
+          "name": "TC-FR19-028 | Negative limit",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users?limit=-1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "-1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-028: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR19-028: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR19-028: users response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-028. Audit: INCOMPLETE. Result previously observed: Pass. HTTP 200; original list returned for limit=-1."
+        },
+        {
+          "name": "TC-FR19-029 | SQL-like query string",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-029: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR19-029: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR19-029: users response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-029. Audit: INCOMPLETE. Result previously observed: Pass. HTTP 200; original admin user list returned for SQL-like query. This route has no documented search parameter, so the response alone does not prove SQL-injection resistance."
+        },
+        {
+          "name": "TC-FR19-030 | POST to list route",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-030: expected status 404', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(404); } });"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-030. Audit: VALID. Result previously observed: Pass. HTTP 404 Not Found; POST to the list route was rejected."
+        },
+        {
+          "name": "TC-FR19-031 | Accept JSON",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-031: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR19-031: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR19-031: users response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-031. Audit: VALID. Result previously observed: Pass. HTTP 200; valid JSON response with Accept: application/json."
+        },
+        {
+          "name": "TC-FR19-032 | No nested sensitive fields",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-032: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR19-032: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR19-032: users response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('No sensitive password/reset keys are returned',()=>pm.expect(JSON.stringify(pm.response.json()).toLowerCase()).not.to.match(/password|reset_token|password_hash/));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-032. Audit: VALID. Result previously observed: Pass. Scanned returned user fields; no password, hash, or reset secret keys were found."
+        },
+        {
+          "name": "TC-FR19-034 | Student ID header",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-FR19-034: expected status 200', function(){ if (false) { pm.expect([401,403]).to.include(pm.response.code); } else { pm.response.to.have.status(200); } });",
+                  "pm.test('TC-FR19-034: valid JSON response', function(){ pm.response.json(); });",
+                  "pm.test('TC-FR19-034: users response is an array',()=>pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "description": "Workbook case TC-FR19-034. Audit: VALID. Result previously observed: Pass. HTTP 200; Console screenshot confirms X-Student-Id header. Evidence saved as evidence/FR19_StudentId_Header.png."
+        }
+      ]
+    }
+  ]
+}

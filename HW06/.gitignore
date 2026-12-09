@@ -1,0 +1,3 @@
+# Keep local credentials out of Git and the public submission.
+EShop_HW06.postman_environment.local.json
+reports/
