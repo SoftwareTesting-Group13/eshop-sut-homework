@@ -2,30 +2,28 @@
 
 ## Pipeline configuration
 
-The student's two branch-scoped workflows are `newman-ci-pass-23120102.yml` and `newman-ci-fail-23120102.yml`; the CI collection is `EShop_HW06_CI.postman_collection.json`. They ran on branch `ci/newman-evidence`, separate from another group member's pull-request check. Each workflow starts the backend in GitHub Actions and runs Newman against `http://127.0.0.1:3000`; it does not connect to the student's local computer.
+The student's branch-specific workflows are `.github/workflows/newman-ci-pass-23120102.yml` and `.github/workflows/newman-ci-fail-23120102.yml`; the test collection is `HW06/EShop_HW06_CI.postman_collection.json`. They ran on branch `ci/newman-evidence`, separately from another group member's pull-request check. Each workflow starts the backend in GitHub Actions and runs Newman against `http://127.0.0.1:3000`.
 
-- **Repository:** [Add public GitHub URL]
+- **Repository:** https://github.com/SoftwareTesting-Group13/eshop-sut-homework
 - **Branch:** `ci/newman-evidence`
-- **Commit shown for pass run:** `0eff74a`
-- **Workflows:** `.github/workflows/newman-ci-pass-23120102.yml`, `.github/workflows/newman-ci-fail-23120102.yml`
+- **Commit shown for the passing run:** `0eff74a`
 - **Trigger:** push to the evidence branch
-- **Runtime:** Node.js 20; GitHub displayed a deprecation warning for the Node 20 Actions runtime, but the passing run completed successfully.
+- **Runtime:** Node.js 20. GitHub displayed a deprecation warning for the Actions Node 20 runtime; the pass workflow still completed successfully.
 - **Student ID header:** collection pre-request script supplies `X-Student-Id` from GitHub Actions secret `STUDENT_ID`.
 - **Backend:** workflow starts `node backend/server.js`; the runner uses seeded backend data.
-- **Artifact:** Newman HTML report is configured to upload from each run; download links have not yet been added here.
+- **Artifact:** both workflows configure Newman HTML artifact upload. Direct run and artifact URLs still need to be added.
 
 ## Run evidence
 
-| Run | Actual result | Evidence currently available | Run URL / artifact |
+| Run | Observed result | Screenshot currently in `HW06/evidence/` | Run URL / artifact |
 |---|---|---|---|
-| Passing smoke suite | Success; pass-run summary displayed one artifact | `evidence/CI_23120102_Pass_Summary.png` | [Add GitHub Actions run URL and artifact link] |
-| Expected FR-05 SQL-like failure | Failed at the intended assertion: SQL-like search returned all five products | `evidence/CI_23120102_FR05_Failure_Log.png` shows job log/assertion | [Add GitHub Actions run URL and artifact link] |
+| Passing smoke suite | Success; summary shows one uploaded artifact | `CI_Pass.png` | Add actual GitHub Actions run URL and artifact link |
+| Expected FR-05 SQL-like failure | Failed at the intended assertion because the query returned all five products | `CI_Fail.png` shows the workflow failure and assertion log | Add actual GitHub Actions run URL and artifact link |
 
-The failure log screenshot shows the actual request, HTTP 200, JSON array, and failed assertion. Capture the failing run summary page with workflow name/status/artifact count and attach it as well. The known failure is intentional evidence of the observed product-search behavior; it is not evidence that the passing smoke workflow failed.
+The pass and failure are separate workflows. The failure screenshot is the job log; capture a run-summary screenshot with the workflow name, status, and artifact count if the assignment requires a summary image.
 
 ## Before final submission
 
-1. Add the public repository URL and both run URLs.
-2. Download and retain the HTML artifact from each run.
-3. Add the failure-summary screenshot if not already present.
-4. Verify the run SHA, branch, workflow names, and artifact filenames against GitHub before submitting.
+1. Add both actual run URLs and links to downloaded HTML artifacts.
+2. Capture the failing run summary page if it is not already included.
+3. Verify each run's SHA, branch, workflow, and artifact name against GitHub.

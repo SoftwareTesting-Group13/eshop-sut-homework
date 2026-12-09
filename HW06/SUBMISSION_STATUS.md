@@ -15,8 +15,9 @@
 - Run Newman again with the latest collection and valid fixtures; replace the old HTML and record the final counts.
 - Add public repository and both GitHub run URLs, and download/retain the CI HTML artifacts. Capture the failing workflow summary screenshot if still missing.
 - Add the FR19-002 request/response screenshot and genuine issue URL if filed.
-- Confirm the student's diagram is present next to the pseudocode; the kit currently has the diagram area but no verified image file.
+- The student-drawn diagram is included as `evidence/Diagram.png`; verify that this is the final version.
 - Complete the AI interaction log, review the critique length/content, add actual commit IDs, and complete the self-assessment.
 - Regenerate final PDFs from reviewed Markdown and make the final assignment-named ZIP.
 
 **Readiness:** ready for student review; not yet safe to describe as fully rubric-complete. `README.md` and `Main_Report.md` separate work already evidenced from items awaiting final proof.
+
