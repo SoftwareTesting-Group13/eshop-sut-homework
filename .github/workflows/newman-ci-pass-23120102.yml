@@ -3,7 +3,7 @@ name: HW06 CI Pass - 23120102
 on:
   push:
     branches:
-      - hw04/23120102
+      - ci/newman-evidence
 
 permissions:
   contents: read
